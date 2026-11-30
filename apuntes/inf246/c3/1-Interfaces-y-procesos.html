@@ -389,11 +389,13 @@ table.compacta td,table.compacta th{padding:6px 10px}
 <a class="sec" href="#sistema"><span class="nt">El sistema y el kernel</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
 <a class="sec" href="#proceso"><span class="nt">Proceso y espacio de trabajo</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
 <a class="sec" href="#estados"><span class="nt">Estados y cuándo se pierde la CPU</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#descriptor"><span class="nt">Descriptor de proceso</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
 <a class="sec" href="#mecanismos"><span class="nt">Puertos de E/S e interrupciones</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
 <a class="sec" href="#int-exc"><span class="nt">Interrupción, excepción y TRAP</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
 <a class="sec" href="#mask"><span class="nt">Atómica, MASK y el controlador</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
 <a class="sec" href="#rutina"><span class="nt">La rutina de interrupción</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
 <a class="sec" href="#contexto"><span class="nt">Contexto y conmutación de tarea</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#conmutacion"><span class="nt">Conmutación en Linux e Intel</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
 <a class="sec" href="#modos"><span class="nt">Modo usuario y modo sistema</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
 <a class="sec" href="#syscall"><span class="nt">System call y TRAP</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
 <a class="sec" href="#pilas"><span class="nt">Pila usuario y pila sistema</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
@@ -404,48 +406,65 @@ table.compacta td,table.compacta th{padding:6px 10px}
 <main class="content">
 <header class="pagehead"><div class="kicker">SO · Certamen 3 · Página 1</div><h1>Interfaces y procesos</h1>
 <p class="lead">Interrupciones, excepciones, contexto, modos de ejecución y llamadas al sistema. Es la Parte 1 de la ayudantía de repaso: cinco de sus siete preguntas salen de esta página.</p>
-<div class="box warn"><div class="bt">Las láminas de esta parte no llegaron</div>
-<p>Llegaron LinuxProcess.pdf y DiskManagement.pdf, pero no las láminas de «Interfaces y Procesos» (las cuatro primeras clases de la unidad). Esta página se armó con lo que sí hay: el resumen y las figuras de la ayudantía de repaso, que salen de esas láminas; las pautas del profe de los C1 2014 y 2015, que tenían una sección «Interfaces y Procesos»; el C1 2016; y dos apuntes del profe que están en <code>documentos e informaciones adicionales</code> («Repaso sobre la gestión de interrupciones» y «Gestión de pila de ejecución»). Si alguien te pasa esas láminas, revisa que no traigan algo más.</p></div>
+<p>Fuente principal: <code>c3/Interfaces_and_Processes.pdf</code> (45 láminas, llegaron el 30 nov). Las citas «lámina N» son su numeración. Además: la ayudantía de repaso (copia varias de estas figuras), las pautas del profe de los C1 2014 y 2015, el C1 2016 y dos apuntes del profe que están en <code>documentos e informaciones adicionales</code> («Repaso sobre la gestión de interrupciones» y «Gestión de pila de ejecución»).</p>
+<div class="box tip"><div class="bt">Lo nuevo que trajeron las láminas (30 nov)</div>
+<p>Casi todo coincide con lo que ya estaba armado desde la ayudantía. Lo que se agregó: qué debe hacer el sistema y sus servicios básicos, la definición exacta de espacio de trabajo, el <a href="#descriptor">descriptor de proceso</a> y los estados de Linux en el código del kernel, la <a href="#conmutacion">conmutación en Linux e Intel</a> (con <code>schedule()</code> y los TSS), los nombres «REAL MODE» y «Protected mode» de los <a href="#modos">modos</a>, y cómo se pasan el código y los argumentos de una <a href="#syscall">system call</a>, con el ejemplo en ensamblador.</p></div>
 </header>
 
 <section id="sistema" data-nav="El sistema y el kernel" data-grp="Interfaces y procesos" data-p="2">
 <h2>El sistema y el kernel</h2>
-<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Pasar por encima.</strong> La ayudantía lo resume en una lámina, pero no hizo ninguna pregunta sobre esto y ningún certamen anterior lo pregunta.</p>
-<p>El profe ordena lo que hace un sistema operativo en tres niveles, según cada cuánto hay que hacerlo:</p>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Pasar por encima.</strong> Láminas 2 a 6. La ayudantía lo resume, pero no hizo ninguna pregunta sobre esto y ningún certamen anterior lo pregunta.</p>
+<p>Según la lámina 2, el sistema operativo debe:</p>
+<ul>
+<li><b>Controlar la ejecución correcta de múltiples tareas</b> y el funcionamiento del hardware: asignar la memoria, crear, inicializar y terminar tareas, controlar las instrucciones que ejecuta el procesador y los accesos a la memoria.</li>
+<li><b>Gestionar los recursos</b> físicos y lógicos, y controlar los periféricos.</li>
+<li><b>Reaccionar a eventos múltiples</b>: system calls, fallas de las tareas, interrupciones y excepciones.</li>
+</ul>
+<p>Y ofrece dos <b>servicios básicos</b> (lámina 4):</p>
+<div class="dos">
+<div><h4>1. Interfaz con el hardware</h4><ul><li>Control de los periféricos.</li><li>Reloj y temporizadores (tiempo compartido, tiempo real, wakeup).</li><li>Tratamiento de las fallas de direccionamiento y de cálculo.</li><li>Asignación de memoria transparente para las tareas (memoria virtual, direcciones virtuales y reales).</li><li>Tratamiento de la falta de recursos.</li></ul></div>
+<div><h4>2. Interfaz con los usuarios y las tareas</h4><ul><li>Inicialización y ejecución de procesos.</li><li>Tratamiento de los system calls.</li><li>Mecanismo de protección (System Mode, User Mode).</li></ul></div>
+</div>
+<p>El profe ordena lo que hace un sistema operativo en tres niveles, según cada cuánto hay que hacerlo (lámina 3):</p>
 <div class="tablewrap"><table class="compacta"><thead><tr><th>Nivel</th><th>Qué se gestiona</th></tr></thead><tbody>
 <tr><td><b>Corto plazo</b></td><td>Reacciones a eventos (interrupciones), inicialización de tareas, protección.</td></tr>
 <tr><td><b>Mediano plazo</b></td><td>Memoria y discos, intercambios con los periféricos, reducir el <i>Idle Wait</i> del procesador, scheduling, concurrencia entre tareas.</td></tr>
 <tr><td><b>Largo plazo</b></td><td>Gestión global de los recursos, creación e inicialización de tareas, asignación de recursos.</td></tr>
 </tbody></table></div>
-<p>El <b>kernel</b> es la parte del sistema que hace las operaciones básicas de gestión del hardware y de las tareas: controla que las instrucciones sean correctas, los accesos a la memoria, los periféricos y el tiempo. Pero <b>el hardware hace gran parte del trabajo</b> y el sistema interviene de forma excepcional, cuando el hardware detecta una falla. Cada periférico tiene un <b>controlador</b> que genera una <b>interrupción</b> cuando necesita que el sistema intervenga.</p>
+<p>El <b>kernel</b> es la parte del sistema que hace las operaciones básicas de gestión del hardware y de las tareas (lámina 5). Sus acciones son de dos tipos:</p>
+<ol>
+<li><b>Acciones básicas de control</b> (las difíciles): corrección de las instrucciones, accesos a la memoria, control de los periféricos y gestión del tiempo. Aquí <b>el hardware hace gran parte del trabajo</b> y el sistema interviene de forma excepcional, cuando el hardware detecta una falla.</li>
+<li><b>Otras acciones</b>, a mediano y largo plazo: gestión de la memoria, de los discos, contabilidad, etc.</li>
+</ol>
+<p>El kernel interactúa con el <b>procesador</b> (ejecución de tareas, system calls, control de las instrucciones), con la <b>memoria</b> (asignación y protección, memoria virtual, paginación, segmentación, tablas) y con los <b>periféricos</b> (E/S, almacenamiento, temporizador y reloj). Cada periférico tiene un <b>controlador</b> que genera una <b>interrupción</b> cuando necesita que el sistema intervenga (lámina 6).</p>
 <div class="box tip"><div class="bt">La idea que amarra toda la unidad</div>
 <p>El sistema operativo no está «corriendo» todo el tiempo al lado de tus programas. Entra solo cuando algo lo llama: una <b>interrupción</b> (un periférico o el reloj), una <b>excepción</b> (un error) o una <b>llamada al sistema</b> (el proceso pide un servicio). Todo lo que sigue en esta página es cómo entra, qué guarda al entrar y cómo vuelve.</p></div>
 </section>
 
 <section id="proceso" data-nav="Proceso y espacio de trabajo" data-p="3">
 <h2>Proceso y espacio de trabajo</h2>
-<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> Salió como pregunta de conocimiento en el C1 2016 (4.1) y la ayudantía le dedica una lámina.</p>
-<div class="box formula"><div class="bt">Definición</div>
-<p>Un <b>proceso</b> es la <b>ejecución secuencial de las instrucciones de un programa</b>, dentro de un <b>espacio de trabajo</b> y con un conjunto de datos. El sistema le asigna un <b>identificador único</b> al crearlo (en Linux, el PID).</p></div>
-<p>El <b>espacio de trabajo</b> (<i>workspace</i>) de un proceso tiene:</p>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> Láminas 8 a 11. Salió como pregunta de conocimiento en el C1 2016 (4.1).</p>
+<div class="box formula"><div class="bt">Definición (lámina 8)</div>
+<p>Un <b>proceso</b> es la <b>ejecución secuencial de las instrucciones de un programa</b>, dentro de un <b>espacio de trabajo</b> (memoria) y con un <b>conjunto de variables</b> (datos). Tiene una <b>identificación única</b> que le asigna el sistema al crearlo (en UNIX/Linux, el PID).</p></div>
+<p>En su zona de memoria, el proceso tiene el <b>código ejecutable</b> del programa, una <b>pila de ejecución</b>, <b>variables y constantes</b> (eventualmente compartidas) y una <b>lista de archivos y periféricos abiertos</b>.</p>
+<div class="box formula"><div class="bt">Espacio de trabajo (workspace), lámina 9</div>
+<p>Es el <b>conjunto de direcciones de instrucciones y de variables a las que un proceso puede acceder directamente</b>. Un registro, el <b>PC</b> (Program Counter), tiene la dirección de la instrucción corriente; la <b>memoria</b> del proceso está organizada en segmentos o páginas.</p></div>
 <ul>
-<li>el <b>código ejecutable</b>,</li>
-<li>la <b>pila de ejecución</b>,</li>
-<li>las <b>variables y constantes</b>,</li>
-<li>la <b>lista de archivos y periféricos abiertos</b>.</li>
+<li>Con <b>cada instrucción</b> el espacio de trabajo cambia de estado (como mínimo, el PC). La secuencia de esos estados es la <b>historia (huella)</b> de la ejecución del proceso (lámina 10).</li>
+<li>Para ejecutar un proceso, el sistema le asigna una parte de la memoria, con una tabla de asignación (ver gestión de memoria). <b>El sistema solo le puede dar el procesador a un proceso si su espacio de trabajo está en memoria</b>; con memoria virtual, no hace falta todo: solo las partes útiles en ese instante (lámina 11).</li>
 </ul>
-<p>El registro <b>PC</b> apunta a la instrucción actual, y con cada instrucción el espacio de trabajo cambia de estado. Por eso <b>varias ejecuciones del mismo programa son procesos distintos</b>: el programa es el archivo en el disco; cada ejecución tiene su propio espacio de trabajo, su propio PC y su propio PID.</p>
-<p class="yasalio"><span class="pill c">Salió en C1 2016 · 4.1</span> «Definir la noción de espacio de trabajo para un proceso.» Con la lista de arriba y la frase del PC está completa.</p>
+<p>Por eso <b>varias ejecuciones del mismo programa son procesos distintos</b>: el programa es el archivo en el disco; cada ejecución tiene su propio espacio de trabajo, su propio PC y su propio PID.</p>
+<p class="yasalio"><span class="pill c">Salió en C1 2016 · 4.1</span> «Definir la noción de espacio de trabajo para un proceso.» Respuesta: el conjunto de direcciones de instrucciones y variables a las que el proceso accede directamente (código, pila, variables, archivos abiertos), con el PC apuntando a la instrucción actual; cambia de estado con cada instrucción y tiene que estar en memoria (al menos sus partes útiles) para que el proceso se ejecute.</p>
 
 </section>
 
 <section id="estados" data-nav="Estados y cuándo se pierde la CPU" data-p="3">
 <h2>Estados de un proceso y cuándo pierde el procesador</h2>
 <p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> C1 2016 4.2 («los 4 casos donde un proceso pierde el procesador»), C2 2015 3.2 (READY contra SLEEPING) y C1 2015 1.7 (LISTO_NO_EN_MEMORIA).</p>
-<div class="tablewrap"><table class="compacta"><thead><tr><th>Estado</th><th>Qué significa</th></tr></thead><tbody>
-<tr><td><b>Listo</b> (READY)</td><td>No espera ningún evento. Es <b>candidato</b> para el scheduler.</td></tr>
-<tr><td><b>Bloqueado</b> (SLEEPING)</td><td>Espera algo: el fin de una E/S, un timer o una sincronización. <b>No es candidato.</b></td></tr>
-<tr><td><b>En ejecución</b> (RUNNING)</td><td>El scheduler lo eligió. Si se le acaba el quantum, vuelve a Listo.</td></tr>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Estado (láminas 12 a 14)</th><th>Qué significa</th></tr></thead><tbody>
+<tr><td><b>Listo</b> (READY)</td><td>No espera ningún evento (ni fin de E/S, ni fin de un timer, ni fin de una sincronización con otro proceso). Es <b>candidato</b> para el algoritmo de scheduling.</td></tr>
+<tr><td><b>Bloqueado</b> (SLEEPING)</td><td>Espera que termine una E/S, que se cumpla el tiempo de un timer, o una operación de sincronización con otro proceso o con el propio sistema. <b>No es candidato.</b></td></tr>
+<tr><td><b>En ejecución</b> (RUNNING)</td><td>El procesador estaba libre y el scheduler lo eligió. Si se le acaba el quantum, vuelve a Listo.</td></tr>
 </tbody></table></div>
 <p>El proceso se queda con el procesador hasta que <b>se bloquea</b>, hasta que <b>el sistema quiere ejecutar otro</b> (fin de quantum o requisición) o hasta que <b>falla</b> (acceso prohibido, excepción). Con eso se arma la respuesta de los cuatro casos:</p>
 <div class="tablewrap"><table class="compacta"><thead><tr><th>Pierde el procesador porque…</th><th>Pasa a</th></tr></thead><tbody>
@@ -456,8 +475,8 @@ table.compacta td,table.compacta th{padding:6px 10px}
 </tbody></table></div>
 <p>Las pautas del profe dicen lo mismo con otras palabras: en 2024 «se termina, hace una E/S, fin de quantum de tiempo, error fatal»; en 2014 «se termina el quantum, deja voluntariamente el procesador, hace una E/S, se termina».</p>
 <h3>El grafo completo, con swap</h3>
-<p>La ayudantía mostró el grafo general de la unidad. Agrega los estados de un proceso que está <b>listo o dormido, pero en el disco</b> (fue descargado con un <i>Swap Out</i>):</p>
-<figure class="fig"><img src="img/ay-estados-general.png" alt="Grafo de estados con CREATED, READY IN MEMORY, READY NOT IN MEMORY, RUNNING, SLEEPING y TERMINATED"><figcaption>Ayudantía de repaso, lámina «Procesos · Estados». <b>Errata de la figura:</b> los dos recuadros verdes dicen «SLEEPING IN MEMORY»; el de la izquierda es <b>SLEEPING NOT IN MEMORY</b> (dormido y descargado al disco).</figcaption></figure>
+<p>La lámina 15 (también en la ayudantía) muestra el grafo general. Agrega los estados de un proceso que está <b>listo o dormido, pero en el disco</b> (fue descargado con un <i>Swap Out</i>):</p>
+<figure class="fig"><img src="img/ay-estados-general.png" alt="Grafo de estados con CREATED, READY IN MEMORY, READY NOT IN MEMORY, RUNNING, SLEEPING y TERMINATED"><figcaption>Lámina 15, «Procesos · Estados». <b>Errata de la figura (está así en la lámina del profe):</b> los dos recuadros verdes dicen «SLEEPING IN MEMORY»; el de la izquierda es <b>SLEEPING NOT IN MEMORY</b> (dormido y descargado al disco).</figcaption></figure>
 <ul>
 <li><b>CREATED → READY IN MEMORY</b> si hay memoria; si no, <b>READY NOT IN MEMORY</b>.</li>
 <li><b>READY IN MEMORY → RUNNING</b> cuando el scheduler lo elige; <b>RUNNING → READY IN MEMORY</b> por fin de quantum o requisición.</li>
@@ -469,9 +488,40 @@ table.compacta td,table.compacta th{padding:6px 10px}
 <div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=b64aQFORunM" target="_blank" rel="noopener">Sistemas Operativos - Jerarquía y estados de un proceso</a><div class="meta">UCAM Universidad Católica de Murcia · 8:47 · español</div><div class="why">Árbol de procesos desde init con fork, y los estados listo, ejecutando y bloqueado. Desde el minuto 4:15 agrega los suspendidos (en disco): es el grafo con swap de la ayudantía.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=NYS85kHRW1g" target="_blank" rel="noopener">ISI485 - Sistemas Operativos - C5P3 - Estados de los Procesos</a><div class="meta">Sistemas Operativos UdeA · 6:33 · español · opcional</div><div class="why">Los estados en el ciclo de vida de un proceso, con las transiciones. Opcional si el anterior te quedó claro.</div></div></div></div>
 </section>
 
+<section id="descriptor" data-nav="Descriptor de proceso" data-p="3">
+<h2>El descriptor de proceso</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo y aprenderse la lista.</strong> Lámina 16 (nueva respecto de la ayudantía, que solo lo nombra en la pregunta 6). Es la versión general de lo que en Linux es la task.</p>
+<p>Para cada proceso, el sistema maneja un <b>descriptor de proceso</b> con toda la información para gestionarlo:</p>
+<ul>
+<li>El <b>usuario propietario</b> del proceso.</li>
+<li>El <b>estado</b> del proceso (Listo, Bloqueado, etc.).</li>
+<li>Un <b>espacio para salvar el estado de los registros</b> antes de cambiar de proceso (conmutación): el valor de los registros y del <b>Program Counter</b>.</li>
+<li>La <b>descripción del espacio de memoria</b> (segmentos, páginas).</li>
+<li>Los <b>recursos usados</b>: archivos abiertos, E/S en ejecución.</li>
+</ul>
+<p><b>En Linux, el descriptor es la estructura task</b> (<code>struct task_struct</code>), que se ve en detalle en la <a href="2-Procesos-Linux.html#lx-task">página 2</a>.</p>
+<h3>Cómo se ve en el código de Linux (láminas 17 a 20)</h3>
+<p>No hay que memorizar código, pero sirve para reconocer los estados y campos si aparecen en una pregunta:</p>
+<div class="dos">
+<div><h4>Estados (<code>tsk-&gt;state</code>)</h4><ul>
+<li><code>TASK_RUNNING</code>: listo o ejecutándose (Linux no los separa: los dos son «runnable»).</li>
+<li><code>TASK_INTERRUPTIBLE</code> y <code>TASK_UNINTERRUPTIBLE</code>: dormido (SLEEPING); el segundo no despierta con señales.</li>
+<li><code>__TASK_STOPPED</code>, <code>__TASK_TRACED</code>: detenido o depurándose.</li>
+<li><code>EXIT_ZOMBIE</code> y <code>EXIT_DEAD</code> (en <code>tsk-&gt;exit_state</code>): ZOMBIE y TERMINATED del grafo.</li></ul></div>
+<div><h4>Algunos campos de <code>task_struct</code></h4><ul>
+<li><code>state</code>: −1 no ejecutable, 0 ejecutable, &gt;0 detenido.</li>
+<li><code>prio</code>, <code>static_prio</code>, <code>normal_prio</code>, <code>rt_priority</code>: prioridades.</li>
+<li><code>pid</code> y <code>tgid</code>: PID del proceso y de su grupo.</li>
+<li><code>nvcsw</code>, <code>nivcsw</code>: número de conmutaciones voluntarias e involuntarias.</li>
+<li><code>utime</code>, <code>stime</code>: tiempo en modo usuario y en modo sistema (los del C1).</li>
+<li><code>min_flt</code>, <code>maj_flt</code>: page faults menores y mayores (los del C2).</li></ul></div>
+</div>
+<p class="yasalio">Las interpretaciones de los campos que no explica la lámina (por ejemplo, qué es interrumpible) son del código de Linux, no del profe.</p>
+</section>
+
 <section id="mecanismos" data-nav="Puertos de E/S e interrupciones" data-p="2">
 <h2>Cómo se comunica el sistema con el hardware</h2>
-<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Leer.</strong> La E/S paso a paso salió en el C1 2014 (3.5 y 3.6, con pauta) y vuelve en discos, cuando el controlador avisa con una interrupción.</p>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Leer.</strong> Lámina 21. La E/S paso a paso salió en el C1 2014 (3.5 y 3.6, con pauta) y vuelve en discos, cuando el controlador avisa con una interrupción.</p>
 <div class="dos">
 <div><h4>1. Puertos de entrada/salida</h4><p>Cada periférico y circuito tiene uno o más puertos de E/S. El procesador tiene <b>instrucciones especiales</b> para leer y escribir datos a través de esos puertos. Así el sistema le da órdenes al controlador.</p></div>
 <div><h4>2. Interrupciones</h4><p>Así el hardware le avisa al sistema: un periférico terminó una E/S, ocurrió un error (excepción) o el reloj marcó un tick.</p></div>
@@ -491,15 +541,15 @@ table.compacta td,table.compacta th{padding:6px 10px}
 
 <section id="int-exc" data-nav="Interrupción, excepción y TRAP" data-p="3">
 <h2>Interrupción, excepción y TRAP</h2>
-<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo y aprenderse los ejemplos.</strong> Preguntas 1 y 2 de la ayudantía, C1 2015 4.2 (con pauta) y C1 2016 4.3. Es lo más repetido de la unidad.</p>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo y aprenderse los ejemplos.</strong> Láminas 22 y 23. Preguntas 1 y 2 de la ayudantía, C1 2015 4.2 (con pauta) y C1 2016 4.3. Es lo más repetido de la unidad.</p>
 <div class="dos">
 <div><h4>Interrupción</h4><p>Evento de hardware <b>esperado</b> por el sistema.</p><ul><li>Fin de una E/S (el controlador del disco avisa).</li><li>El reloj (cada TICK).</li></ul></div>
 <div><h4>Excepción</h4><p>Evento de hardware <b>inesperado</b>, producto de un <b>error</b>.</p><ul><li>División por cero.</li><li>Violación de derechos de acceso.</li><li>Error de un periférico.</li></ul></div>
 </div>
 <p>Las dos son eventos de hardware y usan el mismo mecanismo; <b>la diferencia es si el sistema los espera o no</b>. Las excepciones, a su vez, se separan en dos:</p>
 <div class="tablewrap"><table class="compacta"><thead><tr><th>Excepción</th><th>Quién la provoca</th><th>Ejemplos</th></tr></thead><tbody>
-<tr><td><b>Sincrónica</b></td><td>Una <b>instrucción</b> del proceso</td><td>Violación de protección, división por cero, falta de datos en memoria (la página no está: <i>page fault</i>)</td></tr>
-<tr><td><b>Asincrónica</b></td><td><b>No</b> la provoca la instrucción que se estaba ejecutando</td><td>Error de periférico (sector malo), falla de hardware (placa de memoria dañada), falla eléctrica</td></tr>
+<tr><td><b>Sincrónica</b></td><td>Una <b>instrucción</b> del proceso</td><td>Violaciones de protección (<i>segmentation violation</i>, error de la FPU), errores de cálculo (<i>zero divide</i>), falta de datos en memoria (la página no está: <i>page fault</i>)</td></tr>
+<tr><td><b>Asincrónica</b></td><td><b>No</b> la provoca la instrucción que se estaba ejecutando</td><td>Errores de un periférico (leer un sector fallado del disco), fallas del hardware (una placa de memoria, un procesador), fallas de alimentación eléctrica</td></tr>
 </tbody></table></div>
 <div class="box tip"><div class="bt">Truco para clasificar</div>
 <p>Pregúntate: <b>si vuelvo a correr el programa con los mismos datos, ¿vuelve a pasar en la misma instrucción?</b> Si sí, la provocó la instrucción: es sincrónica. Si depende de algo externo (el disco, la luz, una placa), es asincrónica.</p></div>
@@ -512,7 +562,7 @@ table.compacta td,table.compacta th{padding:6px 10px}
 
 <section id="mask" data-nav="Atómica, MASK y el controlador" data-p="3">
 <h2>Operación atómica y enmascarar interrupciones</h2>
-<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> Pregunta 3 de la ayudantía. El reloj enmascarado salió en el C1 2014 (1.3 y 1.4, con pauta) y el «tratamiento corto» en el C1 2016 (1.4) y el C1 2024 (1.5).</p>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> Láminas 24 y 25. Pregunta 3 de la ayudantía. El reloj enmascarado salió en el C1 2014 (1.3 y 1.4, con pauta) y el «tratamiento corto» en el C1 2016 (1.4) y el C1 2024 (1.5).</p>
 <div class="box formula"><div class="bt">Definición</div>
 <p>Una operación <b>atómica</b> se hace <b>completa o no se hace</b> (ni siquiera empieza): una vez que empieza, <b>no se puede interrumpir</b>.</p></div>
 <p>Para asegurarlo, el sistema usa el <b>controlador de interrupciones</b> (IRQ controller):</p>
@@ -521,7 +571,7 @@ table.compacta td,table.compacta th{padding:6px 10px}
 <li><b>UNMASKING</b>: las vuelve a permitir.</li>
 </ul>
 <p><b>Una interrupción que llega enmascarada no se pierde</b>: queda en la <b>lista de interrupciones pendientes</b> (<i>pending</i>) y se atiende cuando se hace el unmask.</p>
-<figure class="fig media"><img src="img/ay-irq.png" alt="Controlador de interrupciones con registro INTR, MASK, lista de pendientes y la señal INTR hacia la CPU"><figcaption>Ayudantía, «IRQ Masking». El registro INTR (lo que pidió el hardware) pasa por un AND con la MASK; si la interrupción está enmascarada, se agrega a la lista de pendientes. El sistema hace MASKING y UNMASKING; el UNMASK libera las pendientes.</figcaption></figure>
+<figure class="fig media"><img src="img/ay-irq.png" alt="Controlador de interrupciones con registro INTR, MASK, lista de pendientes y la señal INTR hacia la CPU"><figcaption>Lámina 25, «IRQ Masking» (también en la ayudantía). El registro INTR (lo que pidió el hardware) pasa por un AND con la MASK; si la interrupción está enmascarada, se agrega a la lista de pendientes. El sistema hace MASKING y UNMASKING; el UNMASK libera las pendientes.</figcaption></figure>
 <p>El apunte del profe sobre interrupciones agrega dos tareas del controlador:</p>
 <ol>
 <li><b>Ordenar las interrupciones por prioridad</b>: IRQ-0 es la más prioritaria. En teoría podría haber inanición de las de baja prioridad, pero en la práctica no ocurre.</li>
@@ -539,10 +589,10 @@ table.compacta td,table.compacta th{padding:6px 10px}
 
 <section id="rutina" data-nav="La rutina de interrupción" data-p="3">
 <h2>La rutina de interrupción, paso a paso</h2>
-<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer y saber dibujar la secuencia.</strong> La ayudantía le dedica una lámina («Salvar el contexto») y es la base de la pregunta 4.</p>
-<figure class="fig media"><img src="img/ay-rutina.png" alt="INTR, rutina de servicio, masking, salvar contexto, tratamiento, restaurar contexto, unmask y retorno"><figcaption>Ayudantía, «Salvar el contexto · Rutina de interrupción». Todo lo que está a la derecha es el «tiempo para procesar la interrupción».</figcaption></figure>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer y saber dibujar la secuencia.</strong> Láminas 26 y 27; es la base de la pregunta 4 de la ayudantía.</p>
+<figure class="fig media"><img src="img/ay-rutina.png" alt="INTR, rutina de servicio, masking, salvar contexto, tratamiento, restaurar contexto, unmask y retorno"><figcaption>Lámina 27, «Rutina de Interrupción» (también en la ayudantía). Todo lo que está a la derecha es el «tiempo para procesar la interrupción».</figcaption></figure>
 <div class="flow"><span class="st">Llega INTR</span><span class="ar">→</span><span class="st">Rutina de servicio</span><span class="ar">→</span><span class="st">MASKING</span><span class="ar">→</span><span class="st">Salvar contexto</span><span class="ar">→</span><span class="st">El SO trata la interrupción</span><span class="ar">→</span><span class="st">Restaurar contexto</span><span class="ar">→</span><span class="st">UNMASK</span><span class="ar">→</span><span class="st">Retorno (IRET)</span></div>
-<p>Al principio de la rutina se salva el contexto del proceso interrumpido: <b>todos los registros usuario del procesador</b>, <b>el modo de ejecución</b> y <b>algunas tablas de gestión de memoria</b>.</p>
+<p>Lámina 26: cuando ocurre una interrupción <b>o una excepción</b>, el sistema salva el contexto del proceso en ejecución <b>al principio de la rutina</b>: <b>todos los registros usuario del procesador</b>, <b>el modo de ejecución</b> y <b>algunas tablas de gestión de memoria</b>. Cuando termina la interrupción o la excepción, <b>restaura esas mismas tres cosas al final de la rutina</b>.</p>
 <h3>Cómo encuentra el procesador la rutina</h3>
 <p>Del apunte del profe: en cada ciclo, después del FETCH, la lógica de control del procesador mira si hay una señal de interrupción. Si la hay, busca la dirección de la rutina en la tabla de vectores: <code>m = MEM[n·b/8]</code>, donde n es el número de la interrupción y b el tamaño en bits de las direcciones. Luego hace el equivalente de un <code>CALL m</code>, y la rutina termina con un <code>RET</code>.</p>
 <ul>
@@ -553,12 +603,28 @@ table.compacta td,table.compacta th{padding:6px 10px}
 
 <section id="contexto" data-nav="Contexto y conmutación de tarea" data-p="3">
 <h2>Contexto y conmutación de tarea</h2>
-<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo.</strong> Pregunta 4 de la ayudantía (a, b y c), C1 2015 4.3 (8 puntos, con pauta) y C1 2016 4.4.</p>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo.</strong> Láminas 28 a 30. Pregunta 4 de la ayudantía (a, b y c), C1 2015 4.3 (8 puntos, con pauta) y C1 2016 4.4.</p>
 <div class="dos">
 <div><h4>Contexto de un proceso en el instante t</h4><ul><li>El valor de <b>todos los registros del procesador</b>.</li><li>Su <b>espacio de trabajo en memoria</b> (address space).</li><li>Sus <b>pilas de ejecución</b> (la del proceso y la del sistema).</li></ul></div>
 <div><h4>Conmutación de tarea (task switching)</h4><ol><li><b>Salvar</b> el contexto del proceso actual.</li><li><b>Elegir</b> el siguiente proceso (scheduler).</li><li><b>Restaurar</b> el contexto del siguiente.</li></ol></div>
 </div>
 <p><b>¿Dónde guarda Linux los registros?</b> Muchos procesadores tienen instrucciones especiales para salvar el contexto, pero <b>son lentas y no salvan necesariamente todos los registros</b>. Linux usa una <b>solución software</b>: los registros se guardan en la <b>pila de ejecución sistema</b> del proceso, <b>no en la pila usuario</b>. Esa pila está en la <a href="2-Procesos-Linux.html#lx-zonau">Zona U</a>, que solo se puede tocar en modo sistema; por eso la lámina de Procesos Linux dice «salvar el contexto hardware en la Zona U».</p>
+<p>La lámina 29 muestra cómo lo hace Linux en 32 bits: la macro <code>SAVE_ALL</code>, que al entrar al kernel <b>apila (push) los registros</b> uno por uno en la pila sistema y después carga los segmentos del kernel. No hay que aprenderse el código; basta con reconocer que «salvar el contexto» es eso, una serie de <code>push</code>.</p>
+<pre class="code">.macro SAVE_ALL
+  cld
+  PUSH_GS
+  pushl %fs        /* registros de segmento */
+  pushl %es
+  pushl %ds
+  pushl %eax       /* registros generales */
+  pushl %ebp
+  pushl %edi
+  pushl %esi
+  pushl %edx
+  pushl %ecx
+  pushl %ebx
+  movl $(__USER_DS), %edx  ...   /* después carga los segmentos del kernel */
+.endm</pre>
 <div class="box ana"><div class="bt">¿Por qué no en la pila usuario?</div>
 <p>La pila usuario la maneja el propio proceso en modo usuario: podría estar llena, corrupta o con un stack pointer inválido, y otro código de usuario podría modificarla. La pila sistema está en la Zona U, a la que solo se accede en modo sistema; así nadie puede tocar las direcciones de retorno ni los registros guardados (apunte «Gestión de pila de ejecución»).</p></div>
 <h3>La versión de la pauta 2015</h3>
@@ -568,14 +634,46 @@ table.compacta td,table.compacta th{padding:6px 10px}
 <div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=piQt4MPc8Lc" target="_blank" rel="noopener">ISI485 - Sistemas Operativos - C5P4 - PCB, cambio de proceso, hilos</a><div class="meta">Sistemas Operativos UdeA · 14:19 · español</div><div class="why">El bloque de control de proceso (lo que en Linux es la task) y, desde el minuto 6:13, qué hay que guardar (PC y registros) para detener un proceso y reanudarlo: el cambio de contexto.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=vTgccrbYHYs" target="_blank" rel="noopener">Context Switch</a><div class="meta">Neso Academy · 10:33 · inglés, con doblaje automático al español · opcional</div><div class="why">Qué es un cambio de contexto, cuándo ocurre y qué guarda, muy ordenado. Opcional.</div></div></div></div>
 </section>
 
+<section id="conmutacion" data-nav="Conmutación en Linux e Intel" data-p="2">
+<h2>La conmutación en Linux y en los procesadores Intel</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Leer y entender los dos diagramas.</strong> Láminas 31 a 33, nuevas respecto de la ayudantía. Sirven para explicar «cuándo» y «cómo» ocurre una conmutación con un ejemplo real.</p>
+<figure class="fig media"><img src="img/ip-conmutacion.png" alt="clock_intr: si se acabó el quantum va a Schedule(); otros casos también; si al entrar en E/S el proceso se bloquea va a Schedule(); Schedule elige Next Task, context_switch y switch_to, y termina con INTR Return con el nuevo contexto"><figcaption>Lámina 31. Las tres puertas de entrada al scheduler y el camino hasta el retorno con el contexto del proceso nuevo.</figcaption></figure>
+<ol>
+<li><b>Cuándo se llama al scheduler</b> (<code>schedule()</code>): en la interrupción del reloj (<code>clock_intr()</code>) <b>si se terminó el quantum</b>; cuando un proceso <b>entra en una E/S y queda bloqueado</b>; y en otros casos (por ejemplo, un <code>sleep</code> o una requisición). Si el quantum no terminó o el proceso no se bloqueó, se vuelve sin cambiar de proceso.</li>
+<li><code>schedule()</code> elige la <b>siguiente tarea</b> (<code>pick_next_task</code>, lámina 33). Si es distinta de la actual, llama a <code>context_switch()</code>.</li>
+<li><code>context_switch()</code> usa <code>switch_to()</code>, que <b>depende de la arquitectura</b> (x86, MIPS…): es la parte que de verdad cambia registros y pila.</li>
+<li>Se termina con el <b>retorno de la interrupción (IRET)</b>, pero ya con el <b>contexto nuevo</b>: pila, registros y espacio de direcciones del proceso elegido. Por eso el proceso nuevo «vuelve» de una interrupción, justo donde había quedado.</li>
+</ol>
+<pre class="code">static void __schedule(bool preempt) {           /* lámina 33, resumida */
+  struct task_struct *prev, *next;
+  prev = rq-&gt;curr;                               /* el proceso actual */
+  next = pick_next_task(rq, prev, &amp;rf);          /* el algoritmo de scheduling elige */
+  if (prev != next)
+    rq = context_switch(rq, prev, next, &amp;rf);    /* salvar prev, restaurar next */
+}</pre>
+<figure class="fig media"><img src="img/ip-tss.png" alt="Task State Segments TSS 0 a N; SS y ESP apuntan a la pila sistema de la tarea i y de la j, con registros salvados y dirección de retorno; cr3 recibe task[j]->mm_struct; Switch To de la pila i a la j y Return"><figcaption>Lámina 32, conmutación en un procesador Intel.</figcaption></figure>
+<p>En un procesador Intel (lámina 32), cada tarea tiene un <b>TSS</b> (<i>Task State Segment</i>). Al conmutar de la tarea i a la j:</p>
+<ul>
+<li>los registros de i quedan salvados en su <b>pila sistema</b>, junto con la <b>dirección de retorno</b> (de dónde venía, por ejemplo <code>clock_intr()</code>);</li>
+<li><b>SS y ESP</b> (segmento y puntero de pila) pasan a apuntar a la pila sistema de j;</li>
+<li>el registro <b>cr3</b> recibe la tabla de páginas de j (<code>task[j]-&gt;mm_struct</code>): cambia el espacio de direcciones;</li>
+<li>el <b>Return</b> saca la dirección de retorno de la pila de j, y j sigue donde había quedado.</li>
+</ul>
+<div class="box tip"><div class="bt">Cómo usarlo en una respuesta</div>
+<p>Si piden explicar la conmutación, los tres pasos (salvar, elegir, restaurar) bastan. Si quieres sumar un detalle concreto: «en Linux, la interrupción del reloj llama a schedule() cuando se termina el quantum; schedule() elige la siguiente tarea y context_switch() cambia de pila sistema y de tabla de páginas (cr3), y el retorno de la interrupción continúa el nuevo proceso».</p></div>
+</section>
+
 <section id="modos" data-nav="Modo usuario y modo sistema" data-p="3">
 <h2>Modo usuario y modo sistema</h2>
-<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> C1 2014 1.2 (con pauta), C1 2016 1.5 y C1 2015 4.1 (el 8086, con pauta).</p>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> Láminas 34 a 36 y 38. C1 2014 1.2 (con pauta), C1 2016 1.5 y C1 2015 4.1 (el 8086, con pauta).</p>
+<p>Los procesadores modernos (desde el i386) tienen <b>dos modos de funcionamiento</b> (lámina 34):</p>
 <div class="dos">
-<div><h4>Modo SYSTEM</h4><p><b>Todas</b> las instrucciones, incluidas las <b>privilegiadas</b> (tablas de páginas, timers, tabla de interrupciones). Ve las <b>direcciones reales</b>. Aquí corre el sistema operativo.</p></div>
-<div><h4>Modo USER</h4><p>Solo instrucciones <b>no privilegiadas</b>. No ve direcciones reales. <b>Un proceso corre en USER, salvo durante una system call.</b></p></div>
+<div><h4>Modo SYSTEM (el profe también lo llama REAL MODE)</h4><p>Acceso al conjunto <b>completo</b> de instrucciones, incluidas las <b>privilegiadas</b>: manipular las tablas de gestión de memoria (page table), modificar registros de gestión del procesador (timers…), modificar las tablas de gestión de interrupciones. Ve las <b>direcciones reales</b> de la memoria, no las virtuales. <b>El sistema operativo se ejecuta en modo SYSTEM.</b></p></div>
+<div><h4>Modo USER (Protected mode)</h4><p>Solo un conjunto <b>restringido</b> de instrucciones: <b>no puede</b> manipular las tablas de memoria, ni los registros de gestión (timers), ni las tablas de interrupciones, ni ver las direcciones reales. <b>Un proceso se ejecuta en modo USER, excepto durante una llamada de sistema.</b></p></div>
 </div>
-<figure class="fig chica"><img src="img/ay-modos.png" alt="Grafo con SYSTEM MODE y USER MODE: traps sincrónicos e interrupciones asincrónicas suben a sistema; creación o retornos bajan a usuario"><figcaption>Ayudantía, «Control». De USER se sube a SYSTEM por un <b>trap</b> (sincrónico) o una <b>interrupción</b> (asincrónica); se baja con la creación de un proceso o un retorno. En SYSTEM las interrupciones se pueden enmascarar y los traps son muy raros.</figcaption></figure>
+<div class="box warn"><div class="bt">Ojo con los nombres</div>
+<p>En los manuales de Intel, «real mode» y «protected mode» son otra cosa (modos de direccionamiento del procesador). En el certamen usa los nombres del profe: <b>SYSTEM = REAL MODE</b> y <b>USER = Protected mode</b>, y explica siempre qué puede hacer cada uno, que es lo que suma puntos.</p></div>
+<figure class="fig chica"><img src="img/ay-modos.png" alt="Grafo con SYSTEM MODE y USER MODE: traps sincrónicos e interrupciones asincrónicas suben a sistema; creación o retornos bajan a usuario"><figcaption>Lámina 38, «Control» (también en la ayudantía). De USER se sube a SYSTEM por un <b>trap</b> (sincrónico) o una <b>interrupción</b> (asincrónica); se baja con la creación de un proceso o un retorno. En SYSTEM las interrupciones se pueden enmascarar y los traps son muy raros.</figcaption></figure>
 <p class="yasalio"><span class="pill c">Salió en C1 2016 · 1.5</span> «Definir el modo de ejecución SISTEMA. ¿Cuándo un proceso se puede ejecutar en modo sistema?» Respuesta: es el modo con todas las instrucciones, incluidas las privilegiadas, y acceso a las direcciones reales. Un proceso pasa a modo sistema cuando hace una <b>llamada al sistema</b> (o cuando un TRAP o una interrupción hace que se ejecute código del sistema por él), y vuelve a modo usuario al retornar.</p>
 <p class="yasalio"><span class="pill c">Salió en C1 2015 · 4.1</span> En el 8086 había un solo modo, el sistema, y el DOS dejaba a las aplicaciones correr en él. ¿Por qué es peligroso? Pauta: en modo sistema una tarea tiene acceso a <b>todas las instrucciones</b>, puede hacer cualquier operación, <b>modificar el sistema operativo</b> o <b>acceder a la memoria de otra aplicación</b>. El sistema no puede ejercer ningún control sobre la ejecución de una aplicación.</p>
 <div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=2beOYY4S0B8" target="_blank" rel="noopener">How Operating Systems ACTUALLY work (kernel mode vs. user mode)</a><div class="meta">Ben Dicken · 20:22 · inglés, con doblaje automático al español · opcional</div><div class="why">Modo usuario contra modo kernel y cómo un programa entra al kernel con system calls (desde el minuto 4:23). Muy visual. Opcional.</div></div></div></div>
@@ -583,11 +681,34 @@ table.compacta td,table.compacta th{padding:6px 10px}
 
 <section id="syscall" data-nav="System call y TRAP" data-p="3">
 <h2>System call y TRAP</h2>
-<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo.</strong> Pregunta 5 de la ayudantía («¿el TRAP siempre termina el proceso?») y aparece en la pregunta 7 (el <code>read</code>).</p>
-<div class="box formula"><div class="bt">Definición</div>
-<p>Una <b>system call</b> es el <b>punto de entrada al sistema operativo</b> para un proceso: pide un servicio que necesita <b>instrucciones privilegiadas</b>. Es una <b>interrupción de software</b> y usa la <b>misma tabla</b> que las interrupciones de hardware. El procesador pasa a <b>modo SYSTEM</b> hasta el retorno de la rutina (<b>IRET</b>).</p></div>
-<figure class="fig media"><img src="img/ay-syscall.png" alt="El proceso llama al wrapper de la biblioteca C, que usa INT 0x80, SYSENTER o SYSCALL según la arquitectura, y vuelve con IRET, SYSEXIT o SYSRET"><figcaption>Ayudantía, «System Call». El proceso llama a la función de la biblioteca C (el <i>wrapper</i>), que entra al kernel con la instrucción de la arquitectura: <code>INT 0x80</code> → <code>IRET</code> (todos los IA-32), <code>SYSENTER</code> → <code>SYSEXIT</code> (Intel) o <code>SYSCALL</code> → <code>SYSRET</code> (64 bits). Detalle de lámina: no hace falta memorizarlo.</figcaption></figure>
-<h3>¿Un TRAP siempre termina el proceso?</h3>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo.</strong> Láminas 37 a 45. Pregunta 5 de la ayudantía («¿el TRAP siempre termina el proceso?») y aparece en la pregunta 7 (el <code>read</code>).</p>
+<div class="box formula"><div class="bt">TRAP (lámina 37)</div>
+<p>Un evento <b>sincrónico provocado por la ejecución de una instrucción</b>. Corresponde a: <b>1. Errores</b>: de cálculo (overflow, zero divide), violaciones de protección (memoria virtual) y fallas de hardware en general. <b>2. Las llamadas de sistema</b>: todos los servicios que el sistema ofrece a los procesos.</p></div>
+<div class="box formula"><div class="bt">System call (lámina 40)</div>
+<p>Una <b>system call</b> es el <b>punto de entrada al sistema operativo</b> para un proceso: una petición de servicio que necesita <b>instrucciones privilegiadas</b>. Es una <b>interrupción de software</b> (algunos procesadores tienen una instrucción especial; otros usan una instrucción de interrupción) y usa la <b>misma tabla de interrupciones</b> que las de hardware. El hardware la detecta y el procesador pasa a <b>modo SYSTEM</b> hasta la instrucción <b>IRET</b> (retorno de rutina).</p></div>
+<h3>Cómo se hace una system call en Linux (láminas 41 a 45)</h3>
+<ul>
+<li>Cada system call tiene un <b>código propio</b> (código de servicio) y sus <b>argumentos</b>.</li>
+<li>El código se pasa en un <b>registro</b> (lo genera el compilador).</li>
+<li>Los argumentos se pasan en <b>registros</b> si son pocos, y/o en la <b>pila de ejecución sistema</b> del proceso.</li>
+<li>La instrucción que hace la llamada <b>depende del procesador</b>: Intel de 32 bits, de 64 bits, ARM…</li>
+</ul>
+<p>El ejemplo de las láminas: un programa que escribe «Hello World» y termina.</p>
+<pre class="code">write(1, "Hello World\n", 12);   /* en C */
+_exit(0);
+
+/* IA-32 (32 bits)                       IA-64 (64 bits) */
+movl $4,   %eax  ; write              movq $1,   %rax  ; write
+movl $1,   %ebx  ; a stdout           movq $1,   %rdi  ; a stdout
+movl $msg, %ecx  ; el texto           movq $msg, %rsi  ; el texto
+movl $12,  %edx  ; 12 caracteres      movq $12,  %rdx  ; 12 caracteres
+int  $0x80       ; ¡la llamada!       syscall          ; ¡la llamada!
+movl $1,   %eax  ; _exit              movq $60,  %rax  ; _exit
+movl $0,   %ebx  ; código 0           movq $0,   %rdi  ; código 0
+int  $0x80                            syscall</pre>
+<p>Fíjate que el <b>código de la llamada va en un registro</b> (<code>eax</code> o <code>rax</code>) y que <b>el mismo servicio tiene códigos distintos</b> en 32 y 64 bits (write es 4 o 1; _exit es 1 o 60). La instrucción <code>int $0x80</code> es literalmente una interrupción de software número 0x80.</p>
+<figure class="fig media"><img src="img/ay-syscall.png" alt="El proceso llama al wrapper de la biblioteca C, que usa INT 0x80, SYSENTER o SYSCALL según la arquitectura, y vuelve con IRET, SYSEXIT o SYSRET"><figcaption>Lámina 42 (también en la ayudantía). El proceso llama a la función de la biblioteca C (el <i>wrapper</i>), que entra al kernel con la instrucción de la arquitectura: <code>INT 0x80</code> → <code>IRET</code> (todos los IA-32), <code>SYSENTER</code> → <code>SYSEXIT</code> (Intel) o <code>SYSCALL</code> → <code>SYSRET</code> (64 bits). Detalle de lámina: no hace falta memorizarlo.</figcaption></figure>
+<h3>¿Un TRAP siempre termina el proceso? (lámina 39)</h3>
 <p><b>No.</b> Un TRAP es un evento sincrónico provocado por una instrucción, y puede ser de dos tipos:</p>
 <ul>
 <li><b>System call</b>: se ejecuta la rutina de gestión y <b>el proceso sigue ejecutándose</b>.</li>
