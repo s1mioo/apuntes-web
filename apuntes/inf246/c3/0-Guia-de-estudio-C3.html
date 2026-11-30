@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="author" content="Gabriel Quezada">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de estudio · Certamen 3 SO</title>
+<style>
+
+:root{
+  --bg:#f7f7f5; --panel:#ffffff; --ink:#1f2330; --muted:#5b6172;
+  --line:#e6e6ea; --brand:#1d6fa5; --brand-soft:#e4f0f8;
+  --accent:#0e7a5f; --accent-soft:#e3f4ee;
+  --warn:#c2410c; --warn-soft:#fdecdf;
+  --ex:#7c3aed; --ex-soft:#f1eafe;
+  --ana:#b4306e; --ana-soft:#fce8f1;
+  --cert:#a16207; --cert-soft:#fdf5d8;
+  --ok:#0e7a5f; --ok-soft:#dff3ea; --no:#c0392b; --no-soft:#fbe4e1;
+  --code:#f0f1f4;
+  --g-mov:#f3f3f6; --g-sal:#edf1ff; --g-inv:#e6f5ef; --g-res:#fdf0e6;
+  --shadow:0 1px 3px rgba(20,20,40,.06),0 6px 24px rgba(20,20,40,.05);
+  --sidew:300px;
+}
+:root[data-theme="dark"]{
+  --bg:#14161c; --panel:#1b1e26; --ink:#e8eaf0; --muted:#a2a8ba;
+  --line:#2a2e39; --brand:#63b3e8; --brand-soft:#152a3a;
+  --accent:#4fd1ab; --accent-soft:#16302a;
+  --warn:#f5a15f; --warn-soft:#3a2413;
+  --ex:#c4a6ff; --ex-soft:#271c3d;
+  --ana:#ff9ec4; --ana-soft:#3a1a2a;
+  --cert:#f2c94c; --cert-soft:#332a10;
+  --ok:#4fd1ab; --ok-soft:#153129; --no:#ff8a80; --no-soft:#3a1c1a;
+  --code:#232733;
+  --g-mov:#20232c; --g-sal:#1d2436; --g-inv:#162a24; --g-res:#2f2318;
+  --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14161c; --panel:#1b1e26; --ink:#e8eaf0; --muted:#a2a8ba;
+    --line:#2a2e39; --brand:#63b3e8; --brand-soft:#152a3a;
+    --accent:#4fd1ab; --accent-soft:#16302a;
+    --warn:#f5a15f; --warn-soft:#3a2413;
+    --ex:#c4a6ff; --ex-soft:#271c3d;
+    --ana:#ff9ec4; --ana-soft:#3a1a2a;
+    --cert:#f2c94c; --cert-soft:#332a10;
+    --ok:#4fd1ab; --ok-soft:#153129; --no:#ff8a80; --no-soft:#3a1c1a;
+    --code:#232733;
+    --g-mov:#20232c; --g-sal:#1d2436; --g-inv:#162a24; --g-res:#2f2318;
+    --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.62;font-size:16.5px;-webkit-font-smoothing:antialiased}
+.layout{display:flex;align-items:flex-start}
+.sidebar{width:var(--sidew);flex:0 0 var(--sidew);position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--panel);border-right:1px solid var(--line);padding:22px 14px 60px}
+.content{flex:1 1 auto;min-width:0;padding:38px clamp(16px,4vw,64px) 120px;max-width:1040px;margin:0 auto}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.brand .dot{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--accent));
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:0 0 auto}
+.brand h1{font-size:15px;margin:0;line-height:1.2}
+.brand small{color:var(--muted);font-size:12px;display:block}
+nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 8px 6px;font-weight:700}
+nav a{display:block;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:7px;font-size:13.5px;opacity:.85}
+nav a:hover{background:var(--brand-soft);opacity:1}
+nav a.active{background:var(--brand-soft);color:var(--brand);font-weight:600;opacity:1}
+nav a.sec{display:flex;align-items:baseline;gap:6px}
+nav a .nt{flex:1 1 auto;min-width:0}
+nav a.page{display:flex;gap:8px;align-items:baseline}
+nav a.page .pn{font-size:11px;font-weight:700;color:var(--muted);min-width:14px}
+nav a.page.cur{background:var(--brand);color:#fff;opacity:1;font-weight:600}
+nav a.page.cur .pn{color:#fff}
+.toolbar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 10px;
+  font-size:12.5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-family:inherit}
+.btn:hover{background:var(--brand-soft)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.primary:hover{filter:brightness(1.08)}
+h2{font-size:26px;margin:8px 0 4px;letter-spacing:-.01em;scroll-margin-top:20px;line-height:1.25}
+h3{font-size:20px;margin:30px 0 6px;scroll-margin-top:20px}
+h4{font-size:16px;margin:20px 0 4px;color:var(--brand)}
+p{margin:10px 0}
+.lead{color:var(--muted);font-size:17px;margin:2px 0 8px}
+.pagehead{margin-bottom:10px}
+.pagehead .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.pagehead h1{font-size:32px;margin:4px 0 6px;letter-spacing:-.015em;line-height:1.15}
+section{border-top:1px solid var(--line);padding-top:34px;margin-top:46px}
+section:first-of-type{border-top:0;margin-top:10px}
+a{color:var(--brand)}
+ul,ol{margin:10px 0;padding-left:22px}
+li{margin:5px 0}
+code{background:var(--code);border-radius:5px;padding:1px 6px;font-size:.9em;font-family:"SF Mono",Menlo,Consolas,monospace}
+.mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--brand-soft);
+  color:var(--brand);margin-right:6px;vertical-align:middle;white-space:nowrap}
+.pill.a{background:var(--accent-soft);color:var(--accent)}
+.pill.w{background:var(--warn-soft);color:var(--warn)}
+.pill.e{background:var(--ex-soft);color:var(--ex)}
+.pill.c{background:var(--cert-soft);color:var(--cert)}
+.pill.hi{background:var(--no-soft);color:var(--no)}
+/* prioridad */
+.prio{margin:2px 0 18px;font-size:14.5px;color:var(--muted)}
+.prio strong{color:var(--ink)}
+.lv{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:1px 8px;border-radius:5px;border:1px solid var(--line);color:var(--ink);margin-right:8px;vertical-align:1px;white-space:nowrap}
+.lv.p3{color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}
+.lv.p2{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.lv.p1{color:var(--muted);border-style:dashed}
+td .lv{margin-right:0}
+.pd{display:inline-flex;gap:3px;align-items:center;color:var(--muted);vertical-align:1px;flex:0 0 auto}
+.pd i{display:inline-block;width:6px;height:6px;border-radius:50%;border:1px solid currentColor;box-sizing:border-box}
+.pd i.on{background:currentColor}
+.pd.p3{color:var(--brand)}
+.pd.p2{color:var(--accent)}
+/* cajas */
+.box{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:14px 16px;margin:16px 0;
+  background:var(--panel);box-shadow:var(--shadow)}
+.box .bt{font-weight:700;font-size:13px;letter-spacing:.02em;margin-bottom:2px}
+.box.formula{border-left-color:var(--brand);background:var(--brand-soft)} .box.formula .bt{color:var(--brand)}
+.box.tip{border-left-color:var(--accent);background:var(--accent-soft)} .box.tip .bt{color:var(--accent)}
+.box.warn{border-left-color:var(--warn);background:var(--warn-soft)} .box.warn .bt{color:var(--warn)}
+.box.ana{border-left-color:var(--ana);background:var(--ana-soft)} .box.ana .bt{color:var(--ana)}
+.box.cert{border-left-color:var(--cert);background:var(--cert-soft)} .box.cert .bt{color:var(--cert)}
+.box > :last-child{margin-bottom:0}
+.fx{display:block;text-align:center;font-size:17px;margin:14px 0;padding:10px 12px;background:var(--panel);
+  border:1px solid var(--line);border-radius:9px;font-variant-numeric:tabular-nums;overflow-x:auto}
+.fx b{color:var(--brand)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 5px}
+.frac .top{border-bottom:1.5px solid currentColor;padding:0 6px;font-size:.9em}
+.frac .bot{padding:0 6px;font-size:.9em}
+.tsec{font-size:12px;color:var(--muted)}
+/* ejercicios */
+details.ex{border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:10px;margin:16px 0;
+  background:var(--panel);overflow:hidden;box-shadow:var(--shadow)}
+details.ex>summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none;background:var(--ex-soft);color:var(--ex);flex-wrap:wrap;
+  display:flex;gap:10px;align-items:center}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary .tag{font-size:11px;background:var(--panel);color:var(--muted);padding:1px 8px;border-radius:999px;
+  border:1px solid var(--line);margin-left:auto}
+details.ex>summary::before{content:"\25B8";font-size:12px;transition:transform .15s}
+details.ex[open]>summary::before{transform:rotate(90deg)}
+details.ex .body{padding:6px 18px 16px}
+.enun{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel);box-shadow:var(--shadow);margin:16px 0}
+.enun .et{font-weight:700;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.enun ol[type="a"]{padding-left:26px}
+.step{margin:14px 0;overflow-x:auto}
+.step .n{display:inline-block;background:var(--ex);color:#fff;border-radius:6px;font-size:11px;font-weight:700;padding:1px 7px;margin-right:6px}
+.ans{display:inline-block;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:0 7px}
+/* tablas */
+.tablewrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px}
+.tablewrap.narrow{max-width:560px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:420px;background:var(--panel)}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--brand-soft);color:var(--brand);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.z{color:var(--muted);opacity:.6}
+tr.tot td{font-weight:700;border-top:2px solid var(--line);background:var(--code)}
+tr.sub td{font-weight:600;background:var(--code)}
+td.ind{padding-left:28px}
+td.grp{font-style:italic;color:var(--muted);font-size:13.5px}
+td.b{font-weight:700}
+td details summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:13.5px}
+td details[open] summary{margin-bottom:4px}
+.vf{font-weight:700} .vf.v{color:var(--ok)} .vf.f{color:var(--no)}
+.up{color:var(--ok);font-weight:700} .dn{color:var(--no);font-weight:700} .eq{color:var(--muted);font-weight:700}
+/* balance de 8 columnas */
+table.b8{font-size:13.5px;min-width:860px}
+table.b8 th,table.b8 td{padding:6px 9px}
+table.b8 th{text-align:center}
+table.b8 th.g-mov,table.b8 td:nth-child(3),table.b8 td:nth-child(4){background:var(--g-mov)}
+table.b8 th.g-sal{background:var(--g-sal);color:var(--accent)}
+table.b8 th.g-inv{background:var(--g-inv);color:var(--brand)}
+table.b8 th.g-res{background:var(--g-res);color:var(--warn)}
+table.b8 th.g-mov{color:var(--muted)}
+table.b8 tbody tr td:nth-child(5),table.b8 tbody tr td:nth-child(6){background:var(--g-sal)}
+table.b8 tbody tr td:nth-child(7),table.b8 tbody tr td:nth-child(8){background:var(--g-inv)}
+table.b8 tbody tr td:nth-child(9),table.b8 tbody tr td:nth-child(10){background:var(--g-res)}
+table.b8 tr.sub td,table.b8 tr.tot td{font-weight:700}
+table.b8 tr.tot td{border-top:2px solid var(--ink)}
+table.b8 td.sh{background:repeating-linear-gradient(45deg,var(--code),var(--code) 4px,transparent 4px,transparent 8px)!important}
+table.b8 td.hl{font-weight:800;color:var(--no);outline:2px solid var(--no);outline-offset:-3px;border-radius:4px}
+.b8wrap{border-color:var(--line)}
+/* tabla de 4 columnas (solo inventario y resultado) */
+table.b8.c4{min-width:560px}
+table.b8.c4 tbody tr td:nth-child(2),table.b8.c4 tbody tr td:nth-child(3){background:var(--g-inv)}
+table.b8.c4 tbody tr td:nth-child(4),table.b8.c4 tbody tr td:nth-child(5){background:var(--g-res)}
+table.eeff{min-width:0}
+table.eeff tr.sub td{background:var(--code)}
+table.mayor{min-width:0}
+table.rt td:nth-child(3){color:var(--muted)}
+table.esf2{min-width:620px}
+/* esquema de columnas */
+.cols8{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:6px;margin:16px 0;font-size:13.5px;text-align:center}
+.cols8 > div{border-radius:9px;padding:8px 6px;border:1px solid var(--line)}
+.cols8 .h{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.cols8 .k0{background:var(--panel)} .cols8 .k1{background:var(--g-mov)} .cols8 .k2{background:var(--g-sal)}
+.cols8 .k3{background:var(--g-inv)} .cols8 .k4{background:var(--g-res)}
+.cols8 .s{font-size:12px;color:var(--muted)}
+@media (max-width:640px){.cols8{grid-template-columns:1fr 1fr}.cols8 .k0{grid-column:1/3}}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0}
+.flow .st{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 12px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
+.flow .st small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.flow .ar{color:var(--muted);font-weight:700}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+.scale{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.scale h4{margin:0 0 6px}
+.scale .row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.scale .cl{border-radius:8px;padding:6px 8px;font-size:13.5px;text-align:center;border:1px solid var(--line)}
+.scale .cl.inv{background:var(--g-inv)} .scale .cl.res{background:var(--g-res)}
+.scale .cl.add{outline:2px dashed var(--no);outline-offset:-3px;font-weight:700}
+/* tarjetas */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel);box-shadow:var(--shadow)}
+.card .num{font-size:12px;font-weight:700;color:var(--brand)}
+.card h4{margin:2px 0 4px;color:var(--ink)}
+.card p{margin:0;font-size:13.8px;color:var(--muted)}
+a.card{text-decoration:none;color:inherit;display:block}
+a.card:hover{border-color:var(--brand)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+/* chuleta */
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin:16px 0}
+.cheat .cc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.cheat .cc h4{margin:0 0 6px}
+.cheat .cc ul{margin:4px 0;padding-left:18px;font-size:14px}
+.cheat .cc li{margin:3px 0}
+/* videos */
+.videos{margin:18px 0}
+.video{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+  margin:8px 0;background:var(--panel)}
+.video .vi{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--no);color:#fff;display:grid;place-items:center;
+  font-size:13px;margin-top:2px}
+.video a{font-weight:600;text-decoration:none}
+.video a:hover{text-decoration:underline}
+.video .meta{font-size:12.5px;color:var(--muted)}
+.video .why{font-size:14px;margin-top:2px}
+/* plan */
+.day{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0;background:var(--panel);box-shadow:var(--shadow)}
+.day h4{margin:0 0 4px;color:var(--ink)}
+.day .when{font-size:12px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.06em}
+/* quiz */
+.qz-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0;padding:12px 14px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel);position:sticky;top:0;z-index:5;box-shadow:var(--shadow)}
+.qz-bar select{font-family:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.qz-score{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.qz{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--panel);box-shadow:var(--shadow)}
+.qz .qh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.qz .qn{font-weight:800;color:var(--muted);font-size:13px}
+.qz .qt{font-weight:600;margin:0 0 8px}
+.qz .opt{display:flex;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:6px 0;
+  background:var(--panel);color:var(--ink);cursor:pointer;font-family:inherit;font-size:15px;line-height:1.45}
+.qz .opt:hover{border-color:var(--accent)}
+.qz .opt .l{font-weight:700;color:var(--muted);flex:0 0 auto}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.ok .l{color:var(--ok)}
+.qz .opt.bad{background:var(--no-soft);border-color:var(--no)}
+.qz .opt.bad .l{color:var(--no)}
+.qz.done .opt{cursor:default}
+.qz .exp{display:none;margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--code);font-size:14.5px}
+.qz.done .exp{display:block}
+.qz .src{font-size:12px;color:var(--muted);margin-top:4px}
+.menuToggle{display:none}
+@media (max-width:900px){
+  .sidebar{position:fixed;z-index:40;left:0;top:0;transform:translateX(-102%);transition:transform .22s;box-shadow:var(--shadow)}
+  .sidebar.open{transform:none}
+  .menuToggle{display:inline-flex;position:fixed;z-index:50;top:12px;left:12px}
+  .content{padding-top:64px}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+  .scrim.on{display:block}
+  .qz-bar{top:52px}
+}
+.backtop{position:fixed;right:18px;bottom:18px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.backtop.on{opacity:1;pointer-events:auto}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:60px;border-top:1px solid var(--line);padding-top:20px;flex-wrap:wrap}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);max-width:48%}
+.pager a small{display:block;color:var(--muted);font-size:12px}
+@media print{
+  .sidebar,.menuToggle,.backtop,.toolbar,.qz-bar,.pager{display:none}
+  details.ex{break-inside:avoid} details.ex:not([open]) .body{display:block}
+  body{font-size:11pt;background:#fff;color:#000}
+}
+/* ---- Certamen 2: piezas nuevas ---- */
+.tl{width:100%;max-width:660px;display:block;margin:14px auto;color:var(--ink);overflow:visible}
+.tl .ax{stroke:currentColor;stroke-width:1.5}
+.tl .tk{stroke:currentColor;stroke-width:1.2}
+.tl text{fill:currentColor;font-size:13px;font-family:inherit}
+.tl text.sm{font-size:11.5px;fill:var(--muted)}
+.tl text.b{font-weight:700}
+.tl .cap{stroke:var(--accent);fill:none;stroke-width:1.8}
+.tl .act{stroke:var(--no);fill:none;stroke-width:1.8}
+.tl .tcap{fill:var(--accent)}
+.tl .tact{fill:var(--no)}
+.tl .bup{fill:var(--ok);opacity:.85}
+.tl .bdn{fill:var(--no);opacity:.85}
+.tl .bex{fill:var(--accent);opacity:.75}
+.tl .gd{stroke:var(--line);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.legend i.up{background:var(--ok)} .legend i.dn{background:var(--no)} .legend i.ex{background:var(--accent)}
+.lado{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:760px){.lado{grid-template-columns:1fr}}
+.lado > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.lado h4{margin:0 0 6px}
+table.fc td:first-child{white-space:nowrap}
+table.fc{min-width:0}
+.big{font-size:18px;font-weight:700}
+.q{font-weight:600}
+.cuenta{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;background:var(--code);border-radius:8px;padding:10px 12px;
+  margin:10px 0;overflow-x:auto;white-space:pre;line-height:1.55}
+/* práctica */
+.datos{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--panel);box-shadow:var(--shadow);margin:14px 0}
+.datos ul{margin:6px 0}
+.part{border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:10px;padding:12px 16px;margin:14px 0;background:var(--panel)}
+.part .pq{margin:0 0 6px}
+.part .pq b.pn{color:var(--ex);margin-right:4px}
+.chk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.chk label{display:inline-flex;gap:6px;align-items:center;font-size:14.5px;flex-wrap:wrap}
+.chk input{font:inherit;font-size:14.5px;width:160px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.chk input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.chk input.bad{border-color:var(--no);background:var(--no-soft)}
+.chk .res{font-size:13.5px;font-weight:600;flex-basis:100%}
+.chk .res:empty{display:none}
+.chk .res.ok{color:var(--ok)} .chk .res.bad{color:var(--no)}
+.hints{margin:6px 0}
+.hints ol{margin:6px 0;padding-left:22px}
+.hints li{margin:5px 0;font-size:14.5px}
+.hints li[hidden]{display:none}
+.hints .btn[disabled]{opacity:.5;cursor:default}
+details.sol{margin:8px 0 2px;border-top:1px dashed var(--line);padding-top:6px}
+details.sol>summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:14px}
+details.sol[open]>summary{margin-bottom:4px}
+.ronda{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;
+  background:var(--ex);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:3px}
+.marcador{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 0;font-size:14px;color:var(--muted)}
+.marcador b{color:var(--ink);font-variant-numeric:tabular-nums}
+.qz .jtxt{font-size:13.5px;color:var(--muted);margin:2px 0 8px}
+.qz .trampa{display:block;margin-top:6px;font-size:13.5px}
+@media (max-width:900px){.layout{align-items:stretch}.content{width:100%}}
+.par{font-size:1.7em;font-weight:300;vertical-align:-.16em;line-height:1}
+.chk label > span{white-space:nowrap}
+/* ---- Certamen 3 de SO ---- */
+[hidden]{display:none!important}
+figure.fig{margin:18px 0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:var(--shadow)}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto}
+figure.fig.chica img{width:100%;max-width:520px}
+figure.fig.media img{width:100%;max-width:760px}
+figure.fig figcaption{font-size:13px;color:#5b6172;margin-top:6px;text-align:center;line-height:1.45}
+pre.code{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:12px 14px;overflow-x:auto;
+  font-size:13.5px;line-height:1.5;font-family:"SF Mono",Menlo,Consolas,monospace;margin:12px 0;white-space:pre}
+.flow .st.sys{border-color:var(--warn)} .flow .st.usr{border-color:var(--brand)}
+.flow .tr{font-size:12px;color:var(--muted);font-style:italic}
+.yasalio{font-size:13px;color:var(--muted);margin:-4px 0 10px}
+table.compacta td,table.compacta th{padding:6px 10px}
+.videos h4{margin:14px 0 4px}
+.video .min{font-size:13px;color:var(--muted);margin-top:2px}
+.check li{list-style:none;margin-left:-20px}
+.check li::before{content:"\2610";margin-right:8px;color:var(--muted)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media (max-width:760px){.dos{grid-template-columns:1fr}}
+.dos > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.dos h4{margin:0 0 6px}
+
+
+</style>
+</head>
+<body>
+<button class="btn menuToggle" id="menuToggle" type="button">&#9776; Índice</button>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="brand"><div class="dot">C3</div><div><h1>SO · Certamen 3</h1><small>INF-246 · procesos, Linux y discos · mié 2 dic</small></div></div>
+<div class="toolbar"><button class="btn" id="themeBtn" type="button">Claro / oscuro</button><button class="btn" id="printBtn" type="button">Imprimir</button><button class="btn" id="openAll" type="button">Abrir ejercicios</button></div>
+<nav id="nav"><div class="grp">Páginas</div>
+<a class="page cur" href="0-Guia-de-estudio-C3.html"><span class="pn">0</span><span>Guía de estudio</span></a>
+<a class="page" href="1-Interfaces-y-procesos.html"><span class="pn">1</span><span>Interfaces y procesos</span></a>
+<a class="page" href="2-Procesos-Linux.html"><span class="pn">2</span><span>Procesos Linux</span></a>
+<a class="page" href="3-Gestion-de-discos.html"><span class="pn">3</span><span>Gestión de discos</span></a>
+<a class="page" href="4-Ejercicios-por-pregunta.html"><span class="pn">4</span><span>Ejercicios por pregunta</span></a>
+<a class="page" href="5-Flashcards.html"><span class="pn">5</span><span>Flashcards</span></a>
+<div class="grp">Antes de empezar</div>
+<a class="sec" href="#inicio"><span class="nt">Qué entra y cómo viene</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#triage"><span class="nt">Qué leer y qué saltar</span></a>
+<a class="sec" href="#plan"><span class="nt">Plan desde el lunes</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#como"><span class="nt">Cómo estudiar con esto</span></a>
+<div class="grp">Para el último repaso</div>
+<a class="sec" href="#chuleta"><span class="nt">Chuleta en una página</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#trampas"><span class="nt">Errores que cuestan puntos</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#videos"><span class="nt">Todos los videos</span></a>
+<a class="sec" href="#fuentes"><span class="nt">Fuentes y erratas</span></a>
+</nav></aside>
+<main class="content">
+<header class="pagehead"><div class="kicker">SO · INF-246 · Certamen 3 · miércoles 2 de diciembre</div><h1>Guía de estudio del Certamen 3</h1>
+<p class="lead">Unidad 3: interfaces y procesos, procesos Linux y gestión de discos. Seis páginas: esta guía con el plan desde el lunes, una página por tema, el banco de ejercicios con un simulacro y las flashcards.</p>
+<p>Hora asumida: <b>14:40, sala P407</b>, el horario de los miércoles (nadie la ha confirmado). El lunes 30 tienes el Certamen 2 de IMAFI, así que el plan parte el lunes en la tarde.</p>
+</header>
+
+<section id="inicio" data-nav="Qué entra y cómo viene" data-grp="Antes de empezar" data-p="3">
+<h2>Qué entra y cómo viene</h2>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Tema</th><th>Material</th><th>Peso probable</th></tr></thead><tbody>
+<tr><td><b>Interfaces y procesos</b>: interrupciones y excepciones, MASK, contexto, modos, system calls</td><td>Ayudantía de repaso (Parte 1) y las pautas de los C1 2014 y 2015. <b>Las láminas no llegaron.</b></td><td><span class="lv p3">Alto</span></td></tr>
+<tr><td><b>Procesos Linux</b>: task, Zona U, grafo de estados, fork, COW, exec, zombie</td><td>LinuxProcess.pdf, ayudantía (Parte 2), C2 2014 y 2015</td><td><span class="lv p3">Alto</span></td></tr>
+<tr><td><b>Gestión de discos</b>: disco físico, driver y ascensor, buffer cache, FAT, inodes</td><td>DiskManagement.pdf, apunte VFS del profe, C2 2016</td><td><span class="lv p2">Medio</span> (la ayudantía no lo tocó)</td></tr>
+</tbody></table></div>
+<h3>Lo que sabemos del formato</h3>
+<ul>
+<li><b>No está confirmado.</b> Lo más probable, por el C1 y el C2 de este año y los certámenes de 2014 a 2016: <b>70 minutos</b>, unos <b>105 puntos</b>, en <b>tres partes independientes</b>: preguntas de concepto, procesos Linux con un código y disco.</li>
+<li>El profe repite preguntas casi textuales entre años, y la <b>ayudantía de repaso</b> trae siete preguntas «tipo certamen». Como te ha pasado en los otros certámenes, la ayudantía es lo que más se parece: esas siete van primero.</li>
+<li>En 2014-2016 esta materia iba repartida: «Interfaces y Procesos» en el C1, «Gestión de procesos» y «Gestión del Disco» en el C2. Por eso los certámenes viejos que sirven son esas secciones (están todas en las páginas 1 a 4, con pauta cuando existe).</li>
+</ul>
+<div class="cards">
+<a class="card" href="1-Interfaces-y-procesos.html"><div class="num">Página 1</div><h4>Interfaces y procesos</h4><p>Interrupción, excepción, TRAP, MASK, contexto, modos, system call. Ayudantía P1 a P5.</p></a>
+<a class="card" href="2-Procesos-Linux.html"><div class="num">Página 2</div><h4>Procesos Linux</h4><p>Task, Zona U, grafo, fork con COW, contar procesos, exec, ZOMBIE e INIT. Ayudantía P6 y P7.</p></a>
+<a class="card" href="3-Gestion-de-discos.html"><div class="num">Página 3</div><h4>Gestión de discos</h4><p>Cilindro, ascensor, buffer cache, contigua, FAT, indexada, inode y sus cálculos.</p></a>
+<a class="card" href="4-Ejercicios-por-pregunta.html"><div class="num">Página 4</div><h4>Ejercicios y simulacro</h4><p>Por pregunta (P1, P2, P3), conteos con casillas para comprobar, y un simulacro de 70 minutos.</p></a>
+<a class="card" href="5-Flashcards.html"><div class="num">Página 5</div><h4>Flashcards</h4><p>91 tarjetas al azar con cajas de repaso, para las preguntas de concepto.</p></a>
+</div>
+</section>
+
+<section id="triage" data-nav="Qué leer y qué saltar">
+<h2>Qué leer y qué saltar</h2>
+<p>Cada sección de las páginas 1 a 3 tiene arriba una línea con su probabilidad y cómo leerla. Este es el resumen para decidir rápido.</p>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Sección</th><th>Probabilidad</th><th>Cómo leerla</th><th>Por qué</th></tr></thead><tbody>
+<tr><td><a href="1-Interfaces-y-procesos.html#int-exc">Interrupción, excepción y TRAP</a></td><td><span class="lv p3">Muy alta</span></td><td>Completo, con ejemplos</td><td>Ayudantía P1 y P2, C1 2015 y 2016</td></tr>
+<tr><td><a href="1-Interfaces-y-procesos.html#contexto">Contexto y conmutación</a></td><td><span class="lv p3">Muy alta</span></td><td>Completo</td><td>Ayudantía P4, C1 2015 y 2016</td></tr>
+<tr><td><a href="1-Interfaces-y-procesos.html#syscall">System call y TRAP</a></td><td><span class="lv p3">Muy alta</span></td><td>Completo</td><td>Ayudantía P5</td></tr>
+<tr><td><a href="1-Interfaces-y-procesos.html#mask">Atómica y MASK</a></td><td><span class="lv p3">Alta</span></td><td>Completo</td><td>Ayudantía P3, C1 2014</td></tr>
+<tr><td><a href="1-Interfaces-y-procesos.html#modos">Modos usuario y sistema</a></td><td><span class="lv p3">Alta</span></td><td>Completo</td><td>C1 2014, 2015 y 2016</td></tr>
+<tr><td><a href="1-Interfaces-y-procesos.html#estados">Estados y los 4 casos</a></td><td><span class="lv p3">Alta</span></td><td>Completo</td><td>C1 2016, C2 2015, C1 2015</td></tr>
+<tr><td><a href="1-Interfaces-y-procesos.html#sistema">Niveles de gestión y kernel</a></td><td><span class="lv p2">Media</span></td><td>Por encima</td><td>Solo un resumen en la ayudantía</td></tr>
+<tr><td><a href="1-Interfaces-y-procesos.html#pilas">Pila usuario y pila sistema</a></td><td><span class="lv p2">Media</span></td><td>Leer una vez</td><td>Explica la pregunta 7</td></tr>
+<tr><td><a href="2-Procesos-Linux.html#lx-zonau">Task y Zona U</a></td><td><span class="lv p3">Muy alta</span></td><td>Completo, aprenderse la lista</td><td>Ayudantía P6, C2 2015 1.6</td></tr>
+<tr><td><a href="2-Procesos-Linux.html#lx-grafo">Grafo de estados de Linux</a></td><td><span class="lv p3">Muy alta</span></td><td>Saber dibujarlo</td><td>Ayudantía P7</td></tr>
+<tr><td><a href="2-Procesos-Linux.html#lx-fork">fork, COW y contar procesos</a></td><td><span class="lv p3">Muy alta</span></td><td>Completo y hacer ejercicios</td><td>C2 2014 3.1 y 3.2</td></tr>
+<tr><td><a href="2-Procesos-Linux.html#lx-exec">exec</a></td><td><span class="lv p3">Alta</span></td><td>Completo</td><td>C2 2014 3.4</td></tr>
+<tr><td><a href="2-Procesos-Linux.html#lx-fin">ZOMBIE, wait, INIT</a></td><td><span class="lv p3">Muy alta</span></td><td>Completo</td><td>C2 2014 3.3, C2 2015 1.7 y 3.1</td></tr>
+<tr><td><a href="2-Procesos-Linux.html#lx-compartidos">Segmentos compartidos</a></td><td><span class="lv p2">Media</span></td><td>Leer</td><td>C2 2015 3.3</td></tr>
+<tr><td><a href="3-Gestion-de-discos.html#dk-fisica">Cilindro y estructura física</a></td><td><span class="lv p3">Alta</span></td><td>Completo</td><td>C2 2016 4.1</td></tr>
+<tr><td><a href="3-Gestion-de-discos.html#dk-driver">Driver y ascensor</a></td><td><span class="lv p3">Alta</span></td><td>Completo</td><td>C2 2016 4.4</td></tr>
+<tr><td><a href="3-Gestion-de-discos.html#dk-buffer">Buffer cache</a></td><td><span class="lv p3">Alta</span></td><td>Completo, los dos diagramas</td><td>Tres láminas con diagramas propios</td></tr>
+<tr><td><a href="3-Gestion-de-discos.html#dk-contigua">Contigua y desventajas</a></td><td><span class="lv p3">Alta</span></td><td>Completo</td><td>C2 2016 4.2 y 4.3</td></tr>
+<tr><td><a href="3-Gestion-de-discos.html#dk-ufs">Superblock e inode</a></td><td><span class="lv p3">Muy alta</span></td><td>Completo, saber dibujarlo</td><td>C2 2016 4.5</td></tr>
+<tr><td><a href="3-Gestion-de-discos.html#dk-tiempos">Tiempos, controlador, CHS/LBA, particiones, VFS, FAT</a></td><td><span class="lv p2">Media</span></td><td>Leer una vez</td><td>Láminas sin preguntas anteriores</td></tr>
+<tr><td><a href="3-Gestion-de-discos.html#dk-calculos">Cálculos con el inode</a></td><td><span class="lv p2">Media</span></td><td>Hacer un ejemplo</td><td>Pregunta numérica natural del inode</td></tr>
+<tr><td><a href="3-Gestion-de-discos.html#dk-readahead">Read Ahead</a></td><td><span class="lv p1">Baja</span></td><td>No es necesario</td><td>Solo fue pregunta extra en 2016</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="plan" data-nav="Plan desde el lunes" data-p="3">
+<h2>Plan desde el lunes</h2>
+<p>Unas <b>11 horas</b> en total, con lo más probable primero. La regla de cada bloque: <b>leer la sección, cerrar la página y responder en papel</b>; solo leer no sirve. Las flashcards van al final de cada día porque fijan lo leído.</p>
+
+<div class="day"><div class="when">Lunes 30 · después del Certamen 2 de IMAFI · unas 2 h 30</div><h4>Página 1 completa: interfaces y procesos</h4>
+<ul class="check">
+<li>(10 min) Esta página: «Qué entra» y la <a href="#chuleta">chuleta</a> por encima, para ver el mapa.</li>
+<li>(70 min) <a href="1-Interfaces-y-procesos.html">Página 1</a> de arriba a abajo. Lo más importante: interrupción y excepción, MASK, contexto, modos y system call.</li>
+<li>(25 min) Las <a href="1-Interfaces-y-procesos.html#ej-ayud1">preguntas 1 a 5 de la ayudantía</a> en papel, sin mirar. Después corrige.</li>
+<li>(15 min) <a href="5-Flashcards.html">Flashcards</a>, temas «Interrupciones y excepciones» y «Contexto, modos y system calls», en repaso inteligente.</li>
+<li>(opcional, 15 min) Videos si algo no se entendió: «1 03 Excepciones» (7 min) y «3.1 Interrupciones por Hardware» (6 min).</li>
+</ul>
+<p>Si llegas muy cansado de IMAFI: haz solo las preguntas 1 a 5 de la ayudantía con la página abierta y las flashcards. Lo demás se recupera el martes en la mañana.</p></div>
+
+<div class="day"><div class="when">Martes 1 · mañana · unas 3 h 30</div><h4>Página 2: procesos Linux</h4>
+<ul class="check">
+<li>(40 min) <a href="2-Procesos-Linux.html#lx-estructura">Estructura, task y Zona U</a>. Aprende la lista de la Zona U diciéndola en voz alta.</li>
+<li>(40 min) <a href="2-Procesos-Linux.html#lx-grafo">El grafo</a>: dibújalo de memoria dos veces y haz los <a href="2-Procesos-Linux.html#lx-recorridos">cinco recorridos</a> en papel.</li>
+<li>(50 min) <a href="2-Procesos-Linux.html#lx-fork">fork</a>, <a href="2-Procesos-Linux.html#lx-cow">COW</a> y <a href="2-Procesos-Linux.html#lx-contar">contar procesos</a>. Si te cuesta, video de Gus IM «Árboles de procesos (Ejemplo 1)».</li>
+<li>(30 min) <a href="2-Procesos-Linux.html#lx-exec">exec</a> y <a href="2-Procesos-Linux.html#lx-fin">terminación</a>. Video recomendado: WhileTrueThenDream «fork() Parte I» desde el minuto 12.</li>
+<li>(40 min) <a href="2-Procesos-Linux.html#ej-ayud2">Ayudantía P6 y P7</a> y los conteos <a href="4-Ejercicios-por-pregunta.html#p2-fork">E1 a E7</a> con las casillas.</li>
+</ul></div>
+
+<div class="day"><div class="when">Martes 1 · tarde · unas 2 h 30</div><h4>Página 3: gestión de discos</h4>
+<ul class="check">
+<li>(35 min) <a href="3-Gestion-de-discos.html#dk-fisica">Estructura física</a>, tiempos, controlador, CHS/LBA y particiones.</li>
+<li>(45 min) <a href="3-Gestion-de-discos.html#dk-vfs">VFS</a>, <a href="3-Gestion-de-discos.html#dk-driver">driver y ascensor</a> y <a href="3-Gestion-de-discos.html#dk-buffer">buffer cache</a>.</li>
+<li>(45 min) <a href="3-Gestion-de-discos.html#dk-asignacion">Asignación</a>, FAT, indexada e <a href="3-Gestion-de-discos.html#dk-ufs">inode</a>, con el <a href="3-Gestion-de-discos.html#dk-calculos">cálculo</a>.</li>
+<li>(25 min) Las <a href="3-Gestion-de-discos.html#ej-cert3">cinco del C2 2016</a> en papel y los cálculos <a href="4-Ejercicios-por-pregunta.html#p3-calc">D1 a D5</a>.</li>
+</ul>
+<p>Si te confirman que discos no entra, usa esta tarde para repetir la página 2 y los recorridos, y haz el simulacro sin la Parte 3.</p></div>
+
+<div class="day"><div class="when">Martes 1 · noche · unas 2 h</div><h4>Flashcards y simulacro</h4>
+<ul class="check">
+<li>(25 min) Flashcards, todos los temas, repaso inteligente.</li>
+<li>(70 min) <a href="4-Ejercicios-por-pregunta.html#simulacro">Simulacro</a> con reloj, en papel, sin mirar.</li>
+<li>(20 min) Corregir con la pauta y anotar en una hoja lo que te faltó.</li>
+</ul></div>
+
+<div class="day"><div class="when">Miércoles 2 · mañana, hasta las 13:00 · unas 1 h 30</div><h4>Repaso corto y nada nuevo</h4>
+<ul class="check">
+<li>(25 min) Flashcards con «Solo las que me cuestan» y un examen de 10.</li>
+<li>(30 min) Las siete preguntas de la ayudantía en voz alta, y el grafo de Linux dibujado una vez más.</li>
+<li>(20 min) La <a href="#chuleta">chuleta</a>, los <a href="#trampas">errores que cuestan puntos</a> y tu hoja de lo que faltó en el simulacro.</li>
+<li>(opcional) E5 y D4 otra vez si los fallaste.</li>
+<li>Después de las 13:00, nada más. Almuerza y llega con tiempo.</li>
+</ul></div>
+</section>
+
+<section id="como" data-nav="Cómo estudiar con esto">
+<h2>Cómo estudiar con esto</h2>
+<h3>¿Flashcards o alternativas?</h3>
+<p><b>Flashcards.</b> Los certámenes del profe no traen alternativas: todo es de desarrollo («explicar», «definir», «justificar»), y en la ayudantía también. Lo que hay que entrenar es <b>decir la respuesta de memoria con sus palabras clave</b>, y eso es justo lo que hace una flashcard: lees la pregunta, respondes sin mirar y comparas con lo que está en negrita. Para no perder lo bueno de las alternativas, las tarjetas traen un recuadro <b>«En alternativas, descarta»</b> con las afirmaciones falsas típicas (las confusiones que restan puntos en un desarrollo) y por qué no son correctas.</p>
+<ul>
+<li><b>Repaso inteligente:</b> las que no sabes vuelven más seguido. Úsalo al final de cada día.</li>
+<li><b>Solo las que ya salieron:</b> las que vienen de la ayudantía o de certámenes anteriores. Si tienes muy poco tiempo, solo esas.</li>
+<li><b>Examen de 10:</b> diez al azar con nota. Para el miércoles en la mañana.</li>
+</ul>
+<h3>Los videos</h3>
+<p>Son para cuando algo no se entiende leyendo, no para ver todos. Se bajaron y se transcribieron los 36 para comprobar qué explican y en qué minuto; cuando un video usa una definición distinta a la del profe, lo dice al lado. Cada sección tiene los suyos al final, y abajo está la <a href="#videos">lista completa</a>.</p>
+<h3>Si quieres ver los fork corriendo</h3>
+<p>Todos los códigos de fork de las páginas 2 y 4 se probaron en Linux. El script está en <code>Material C3/fuentes/probar_fork.sh</code>: en una terminal de Ubuntu (WSL), entra a esa carpeta y corre <code>bash probar_fork.sh</code>. Imprime la salida de cada ejercicio.</p>
+</section>
+
+<section id="chuleta" data-nav="Chuleta en una página" data-grp="Para el último repaso" data-p="3">
+<h2>Chuleta en una página</h2>
+<p class="prio"><span class="lv p3">Para el miércoles en la mañana</span>Lo mínimo de cada tema. Si algo de aquí no te suena, vuelve a su página.</p>
+<div class="cheat">
+<div class="cc"><h4>Interrupción, excepción, TRAP</h4><ul>
+<li><b>Interrupción</b>: esperada (fin de E/S, reloj).</li>
+<li><b>Excepción</b>: inesperada, por error (÷0, acceso sin derechos, error de periférico).</li>
+<li><b>Sincrónica</b>: la provoca la instrucción (÷0, protección, page fault). <b>Asincrónica</b>: no (sector malo, hardware, luz).</li>
+<li><b>TRAP</b>: sincrónico por instrucción: error o system call. No siempre termina el proceso.</li></ul></div>
+<div class="cc"><h4>Atómica y MASK</h4><ul>
+<li>Atómica: completa o nada, sin interrupción.</li>
+<li>Controlador: MASKING y UNMASKING.</li>
+<li>Enmascarada: <b>no se pierde</b>, queda pendiente.</li>
+<li>Tratamiento corto: es tiempo ocioso. Reloj enmascarado mucho rato: se pierde un tick, la hora deriva.</li></ul></div>
+<div class="cc"><h4>Contexto y modos</h4><ul>
+<li>Contexto: registros + address space + pilas.</li>
+<li>Conmutación: salvar, elegir, restaurar.</li>
+<li>Linux: en la <b>pila sistema</b> (Zona U); las instrucciones especiales son lentas e incompletas.</li>
+<li>SYSTEM: todas las instrucciones y direcciones reales. USER: no privilegiadas; se sube por TRAP o INTR.</li>
+<li>System call: interrupción de software, misma tabla, modo SYSTEM hasta el IRET.</li></ul></div>
+<div class="cc"><h4>Task y Zona U</h4><ul>
+<li>Task: descriptor; apunta a código, datos, pila y Zona U.</li>
+<li>Zona U: contexto hardware (PC, SP, PSW, modo, memoria, FPU), UID/GID, argumentos y error del syscall, señales, archivos abiertos, directorio y terminal, estadísticas, pila sistema.</li>
+<li>Zona sistema, solo modo sistema, <b>puede ir a swap</b>.</li></ul></div>
+<div class="cc"><h4>Grafo de Linux</h4><ul>
+<li>fork → READY → task_switch → RUN SYSTEM ⇄ RUN USER.</li>
+<li>RUN SYSTEM → sleep → SLEEPING → wakeup → <b>READY</b>.</li>
+<li>RUN SYSTEM → exit → ZOMBIE → wait → TERMINATED.</li>
+<li>A usuario siempre se vuelve desde SYSTEM.</li></ul></div>
+<div class="cc"><h4>fork y COW</h4><ul>
+<li>Nuevo PID, task, Zona U copia, comparte código y datos, copia stack y contexto, hijo Listo, COW = 1, retorna 0 al hijo y PID al padre (−1 si falla).</li>
+<li>COW: al escribir se copia la página; cada uno con su variable.</li>
+<li>n fork seguidos: 2ⁿ en total. El hijo sigue el for. break del hijo: abanico; del padre: cadena.</li></ul></div>
+<div class="cc"><h4>exec y terminación</h4><ul>
+<li>exec: mismo PID y archivos abiertos; nuevo código, datos, stack; solo retorna si hay error.</li>
+<li>exit: libera la memoria pero no la task → ZOMBIE → SIGCHLD al padre → wait → TERMINATED.</li>
+<li>Padre muerto: el hijo pasa a INIT, que hace el wait.</li></ul></div>
+<div class="cc"><h4>Disco</h4><ul>
+<li>Cilindro: las pistas de la misma posición en todos los platos (las cabezas se mueven juntas).</li>
+<li>Brazo 5 ms pista a pista, 8-10 ms promedio; hasta 10 000 rpm; hasta 150 MB/s.</li>
+<li>Controlador: varios discos, DMA, cache, interrupción al terminar. CHS contra LBA. Partición = cilindros adyacentes.</li></ul></div>
+<div class="cc"><h4>Driver y buffer cache</h4><ul>
+<li>Driver: colas por disco, reordena, espera un tiempo t.</li>
+<li>Ascensor: una dirección hasta el último pedido y vuelta.</li>
+<li>Buffer cache: hash &lt;disco, sector&gt;; leer: si no está, del disco al cache; escribir: en el cache, marcado modificado; al disco cada ~30 s o con sync; víctima LRU; no depende del sistema de archivos.</li></ul></div>
+<div class="cc"><h4>Asignación</h4><ul>
+<li>Bloques = grupos fijos de sectores. Tabla de bits; block chain table.</li>
+<li>Contigua: FIRST/BEST/WORST_FIT; tamaño fijo, fragmentación externa, no crece, compactar caro.</li>
+<li>FAT: tabla global en memoria; 4 GB con bloques de 4 KB ≈ 4 MB.</li>
+<li>Indexada: lista de bloques en el descriptor; sin fragmentación externa, crece.</li></ul></div>
+<div class="cc"><h4>UFS: superblock e inode</h4><ul>
+<li>Superblock: tipo y tamaño del sistema de archivos, con copias.</li>
+<li>Inode: tipo, links, UID, GID, permisos, tamaño, fechas, 10 directos, indirección simple, doble y triple.</li>
+<li>4 KB y 4 B: 40 KB / 4 MB / 4 GB / 4 TB. Accesos: 1, 2, 3, 4.</li></ul></div>
+</div>
+</section>
+
+<section id="trampas" data-nav="Errores que cuestan puntos" data-p="3">
+<h2>Errores que cuestan puntos</h2>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Lo que se escribe mal</th><th>Lo correcto</th></tr></thead><tbody>
+<tr><td>«De SLEEPING pasa a RUNNING cuando termina la E/S.»</td><td>Pasa a <b>READY</b> y espera al scheduler.</td></tr>
+<tr><td>«El proceso vuelve a modo usuario al despertar.»</td><td>Vuelve a <b>RUNNING SYSTEM MODE</b> para terminar la llamada; después a usuario.</td></tr>
+<tr><td>«exec crea un proceso nuevo» o «exec retorna 0 si funciona».</td><td>Mismo PID; <b>solo retorna si hay error</b>.</td></tr>
+<tr><td>Contar 3 procesos en un for de 3 vueltas con fork.</td><td>El hijo <b>sigue el for</b>: son 2³ = 8 en total (7 creados).</td></tr>
+<tr><td>Responder «creados» cuando piden «en total», o al revés.</td><td>Lee la pregunta: el C2 2014 pide los que <b>crea</b> (7).</td></tr>
+<tr><td>«La interrupción enmascarada se pierde.»</td><td>Queda <b>pendiente</b>. (Lo que se puede perder es un segundo tick del reloj.)</td></tr>
+<tr><td>«El sector malo es sincrónico porque se descubre al leer.»</td><td><b>Asincrónico</b>: es error del periférico.</td></tr>
+<tr><td>«Un TRAP siempre termina el proceso.»</td><td>No: system call y page fault siguen.</td></tr>
+<tr><td>«Linux guarda el contexto en la pila usuario.»</td><td>En la <b>pila sistema</b> (Zona U).</td></tr>
+<tr><td>«La Zona U no puede ir a swap.»</td><td><b>Sí puede.</b></td></tr>
+<tr><td>Confundir ZOMBIE con huérfano.</td><td>Zombie: <b>terminó</b> y espera el wait. Huérfano: <b>vivo</b>, su padre murió, lo adopta INIT.</td></tr>
+<tr><td>«El bit COW indica que la página fue modificada.»</td><td>Ese es el bit <b>D</b>. COW: compartida, se copia al escribir.</td></tr>
+<tr><td>«El ascensor atiende el pedido más cercano.»</td><td>Eso es SSTF. El ascensor <b>mantiene la dirección</b> hasta el último pedido.</td></tr>
+<tr><td>«La escritura va directo al disco.»</td><td>Va al <b>buffer cache</b>; al disco cada ~30 s o con sync.</td></tr>
+<tr><td>«El cilindro es una pista.»</td><td>Es el <b>conjunto</b> de pistas en la misma posición de todos los platos.</td></tr>
+<tr><td>«El inode tiene 12 bloques directos.»</td><td>En el ramo: <b>10</b> (lámina 26).</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="videos" data-nav="Todos los videos">
+<h2>Todos los videos</h2>
+<p>36 videos, todos verificados (bajados y transcritos con Whisper para comprobar qué dicen y en qué minuto). Los títulos son los originales. «Opcional» = solo si te sobra tiempo o el tema no se entendió. Los que están en inglés tienen doblaje automático al español en YouTube (Configuración → Pista de audio).</p>
+<h3>Interfaces y procesos</h3><div class="videos"><h4>Estados de un proceso</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=b64aQFORunM" target="_blank" rel="noopener">Sistemas Operativos - Jerarquía y estados de un proceso</a><div class="meta">UCAM Universidad Católica de Murcia · 8:47 · español</div><div class="why">Árbol de procesos desde init con fork, y los estados listo, ejecutando y bloqueado. Desde el minuto 4:15 agrega los suspendidos (en disco): es el grafo con swap de la ayudantía.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=NYS85kHRW1g" target="_blank" rel="noopener">ISI485 - Sistemas Operativos - C5P3 - Estados de los Procesos</a><div class="meta">Sistemas Operativos UdeA · 6:33 · español · opcional</div><div class="why">Los estados en el ciclo de vida de un proceso, con las transiciones. Opcional si el anterior te quedó claro.</div></div></div></div><div class="videos"><h4>Interrupciones y excepciones</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=CVLCLpHYJxM" target="_blank" rel="noopener">3.1 Interrupciones por Hardware</a><div class="meta">Arquitectura de Computadoras UNLP · 6:35 · español</div><div class="why">Por qué existen las interrupciones y qué hace el procesador al recibir una: es como un CALL que hace el dispositivo. En el minuto 3:55 muestra que se apila el PSW (el contexto) antes de la rutina.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=AyrJSdwG5Ek" target="_blank" rel="noopener">1 02 Interrupciones</a><div class="meta">Curso Sistemas Operativos · 8:22 · español</div><div class="why">Ejemplo concreto de un programa que espera datos del teclado y de la red, y la rutina de servicio de interrupción (minuto 7:32).</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=eKAFhzAglIY" target="_blank" rel="noopener">1 03 Excepciones</a><div class="meta">Curso Sistemas Operativos · 6:55 · español</div><div class="why">Excepciones por error (operación no definida, acceso indebido), la llamada al sistema como forma de pedir algo al SO y el modo dual usuario/núcleo (desde el minuto 3:23). Sirve para las preguntas 1, 5 y modos.</div><div class="min"><b>Ojo:</b> Llama «excepción o trampa» a lo que genera el software; para el profe la excepción es el error y el TRAP incluye también las system calls.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=sGSARVw3kcQ" target="_blank" rel="noopener">ISI485 - Sistemas Operativos - C2P2 - Interrupciones</a><div class="meta">Sistemas Operativos UdeA · 10:06 · español · opcional</div><div class="why">Clase sobre interrupciones, excepciones y traps con el ejemplo de la división por cero (minuto 7:02). Si te sobra tiempo.</div><div class="min"><b>Ojo:</b> Llama «excepción» a toda interrupción de origen software. En el certamen usa la definición del profe: interrupción = esperada, excepción = error inesperado.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=vusZZtiVBqs" target="_blank" rel="noopener">Interrupciones de Sistema, la forma de como tu computadora te pone atención</a><div class="meta">Entorno Simple · 7:25 · español</div><div class="why">El más liviano: la idea de interrupción con ejemplos de la vida diaria. Para partir si el tema te cuesta.</div></div></div></div><div class="videos"><h4>Contexto y conmutación</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=piQt4MPc8Lc" target="_blank" rel="noopener">ISI485 - Sistemas Operativos - C5P4 - PCB, cambio de proceso, hilos</a><div class="meta">Sistemas Operativos UdeA · 14:19 · español</div><div class="why">El bloque de control de proceso (lo que en Linux es la task) y, desde el minuto 6:13, qué hay que guardar (PC y registros) para detener un proceso y reanudarlo: el cambio de contexto.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=vTgccrbYHYs" target="_blank" rel="noopener">Context Switch</a><div class="meta">Neso Academy · 10:33 · inglés, con doblaje automático al español · opcional</div><div class="why">Qué es un cambio de contexto, cuándo ocurre y qué guarda, muy ordenado. Opcional.</div></div></div></div><div class="videos"><h4>Modo usuario y modo kernel</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=2beOYY4S0B8" target="_blank" rel="noopener">How Operating Systems ACTUALLY work (kernel mode vs. user mode)</a><div class="meta">Ben Dicken · 20:22 · inglés, con doblaje automático al español · opcional</div><div class="why">Modo usuario contra modo kernel y cómo un programa entra al kernel con system calls (desde el minuto 4:23). Muy visual. Opcional.</div></div></div></div><div class="videos"><h4>Llamadas al sistema</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=tffvKcs83jE" target="_blank" rel="noopener">LLAMADAS AL SISTEMA | SISTEMAS OPERATIVOS</a><div class="meta">FNE Profesor - Ciencias de la Computación · 7:49 · español</div><div class="why">Modo usuario y modo kernel, y el recorrido completo de un read: la biblioteca, el TRAP al kernel y el retorno (minuto 3:34).</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=EjfJnoJXt9w" target="_blank" rel="noopener">ISI485 - Sistemas Operativos - C3P4 - Llamadas al Sistema Parte 1</a><div class="meta">Sistemas Operativos UdeA · 10:07 · español · opcional</div><div class="why">Más detalle sobre qué son las llamadas al sistema y cómo se pasan los parámetros. Opcional.</div></div></div></div><h3>Procesos Linux</h3><div class="videos"><h4>fork y árboles de procesos</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=22umSM5TEL0" target="_blank" rel="noopener">S. Operativos||Creación de procesos con Función fork();</a><div class="meta">Gus IM · 6:44 · español</div><div class="why">Lo básico: fork crea una réplica, padre e hijo, y qué valor devuelve a cada uno. Corto, para partir.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=VwjP-KFuZCM" target="_blank" rel="noopener">fork(). Parte I: Creación de un nuevo proceso, hijos, padres, zombies y huérfanos</a><div class="meta">WhileTrueThenDream · 15:08 · español</div><div class="why">El mejor de esta parte. Padre e hijo con su PID; en el minuto 12:05 mata al padre y el hijo queda huérfano; en el 13:43 muestra un zombie con estado Z en ps.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=iM5fqosoFas" target="_blank" rel="noopener">S. Operativos||Árboles de Procesos con Función fork() (Ejemplo 1)</a><div class="meta">Gus IM · 12:09 · español</div><div class="why">Para contar procesos: tres fork seguidos dan 8 (2 elevado a n, minuto 2:13) y cómo armar una cadena condicionando con el valor del fork (minuto 6:00).</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=pRMlcy5q6wU" target="_blank" rel="noopener">S. Operativos||Árboles de Procesos con Función fork() (Ejemplo 2)</a><div class="meta">Gus IM · 10:17 · español</div><div class="why">Un padre con tres hijos (abanico) y árboles mezclados, comprobados con ps.</div></div></div></div><div class="videos"><h4>Copy On Write</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=Iwfe5d-DlVU" target="_blank" rel="noopener">Using COW in Unix processes and database B-trees (Copy-on-write)</a><div class="meta">Ben Dicken · 10:27 · inglés, con doblaje automático al español</div><div class="why">Los primeros 2 minutos: cómo el fork comparte las páginas y solo copia la que alguien escribe. El resto es de bases de datos, no hace falta.</div></div></div></div><div class="videos"><h4>exec y la historia completa</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=QWt2cgxQ_jg" target="_blank" rel="noopener">¿Te explicaron bien lo que es un proceso en Linux?</a><div class="meta">Sec2john · 13:00 · español</div><div class="why">Del minuto 4:04 al 6:20 cuenta fork, exec, wait y zombie como una sola historia, con analogías. Muy bueno para amarrar la página.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=yIe_9lqng2I" target="_blank" rel="noopener">execv(...): llamada al sistema, familia «exec». Linux, C</a><div class="meta">WhileTrueThenDream · 11:56 · español</div><div class="why">La familia exec «reemplaza la imagen del proceso» (minuto 0:30) y lo comprueba imprimiendo el PID antes y después: es el mismo.</div></div></div></div><div class="videos"><h4>wait y terminación</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=Dt9z_ohQWHI" target="_blank" rel="noopener">fork(). Parte II. wait, fork, exit status, múltiples hijos</a><div class="meta">WhileTrueThenDream · 10:45 · español</div><div class="why">wait: el padre espera a sus hijos y recibe su estado de salida; un padre con varios hijos.</div></div></div></div><h3>Gestión de discos</h3><div class="videos"><h4>Estructura física del disco</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=IaeF-DjLZW8" target="_blank" rel="noopener">Como funciona el disco duro</a><div class="meta">Group Services Perú · 4:42 · español</div><div class="why">Animación del disco por dentro: platos, cabezas, pistas y sectores. Para imaginarte la lámina 3.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=3tDNazMIGeo" target="_blank" rel="noopener">Discos duros</a><div class="meta">Enrico Lamperti · 4:20 · español</div><div class="why">Pistas, sectores y clusters dibujados a mano, y cómo los usa FAT.</div><div class="min"><b>Ojo:</b> Llama «sectores» a las divisiones radiales del disco; en la lámina el sector es el trozo de una pista.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=gd5vKobmZ3Q" target="_blank" rel="noopener">What are Heads, Tracks, Cylinders &amp; Sectors?</a><div class="meta">Nostalgia Nerd · 5:40 · inglés, con doblaje automático al español · opcional</div><div class="why">Cabezas, pistas, cilindros y sectores con dibujos claros, y al final CHS contra LBA. Opcional.</div></div></div></div><div class="videos"><h4>DMA</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=-58fmXP5xQs" target="_blank" rel="noopener">3.11 Acceso Directo a Memoria (DMA)</a><div class="meta">Arquitectura de Computadoras UNLP · 5:20 · español</div><div class="why">Qué es el DMA y por qué libera al procesador durante las transferencias con el disco.</div></div></div></div><div class="videos"><h4>Swap</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=oHAUyPYHC9c" target="_blank" rel="noopener">¿Qué es una partición SWAP en Linux?</a><div class="meta">KeepCoding - Tech School · 6:31 · español · opcional</div><div class="why">Para qué sirve la partición de swap. Opcional.</div></div></div></div><div class="videos"><h4>VFS</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=vwYNfu8OdGw" target="_blank" rel="noopener">¿Que es el VFS en Linux? (Manejo de almacenamiento)</a><div class="meta">ItsZariep · 10:00 · español · opcional</div><div class="why">El VFS como capa común entre las llamadas al sistema y cada sistema de archivos (superbloque, inodes, dentries). Opcional.</div></div></div></div><div class="videos"><h4>Ascensor (SCAN)</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=wO7vD9Wezyg" target="_blank" rel="noopener">SCAN | ALGORITMO DE PLANIFICACIÓN DE DISCO</a><div class="meta">FNE Profesor - Ciencias de la Computación · 2:24 · español</div><div class="why">El ascensor en dos minutos.</div><div class="min"><b>Ojo:</b> Su SCAN llega hasta el borde del disco antes de devolverse; el ascensor del profe se devuelve en el último pedido.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=P61niS4dEeI" target="_blank" rel="noopener">SO 12 Planificacion de Discos</a><div class="meta">Luis Zelaya UTH · 16:08 · español</div><div class="why">FIFO, SSTF, SCAN y C-SCAN con el ejemplo clásico de Stallings (cabeza en 100); el SCAN desde el minuto 13:03. Es el mismo ejemplo de la Parte 3 del simulacro.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=sFccrx_sYX8" target="_blank" rel="noopener">PLANIFICACIÓN DE DISCO | FIFO | SSTF | LIFO | SCAN | C-SCAN | F-SCAN | LOOK | C-LOOK</a><div class="meta">FNE Profesor - Ciencias de la Computación · 24:22 · español</div><div class="why">Todos los algoritmos de planificación de disco. Solo si te interesa el tema: el ramo pide el ascensor.</div></div></div></div><div class="videos"><h4>Buffer cache</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=Ceic4t1lLdg" target="_blank" rel="noopener">Buffer Cache de Unix System V</a><div class="meta">ISO-SO INFO UNLP · 8:32 · español</div><div class="why">El buffer cache con su hash por dispositivo y bloque, la lista libre y los bloques modificados que se escriben después: es la lámina 12 contada con calma. Los cinco casos de búsqueda desde el minuto 4:36.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=2CIx1zBw7K8" target="_blank" rel="noopener">What are Disk Cache &amp; Buffers?</a><div class="meta">Nostalgia Nerd · 4:29 · inglés, con doblaje automático al español · opcional</div><div class="why">Por qué existe un cache de disco y qué pasa con las escrituras pendientes. Opcional.</div></div></div></div><div class="videos"><h4>Asignación contigua, enlazada e indexada</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=JKWh1ozoCC4" target="_blank" rel="noopener">Sistemas Operativos Empotrados S12 18 Asignación contigua</a><div class="meta">ERA Ingeniería · 2:06 · español</div><div class="why">Asignación contigua: el directorio guarda inicio y largo.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=3uQRIDOwxeI" target="_blank" rel="noopener">Sistemas Operativos Empotrados S11 13 Asignación enlazada</a><div class="meta">ERA Ingeniería · 2:42 · español</div><div class="why">Cada bloque apunta al siguiente: es la idea de la block chain table (en FAT la cadena está en la tabla, no en los bloques).</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=oOgI0EtnxAY" target="_blank" rel="noopener">Sistemas Operativos Empotrados S11 14 Asignación indexada</a><div class="meta">ERA Ingeniería · 2:38 · español</div><div class="why">Un bloque índice con la lista de bloques del archivo: la tabla indexada.</div></div></div></div><div class="videos"><h4>FAT</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=GaKwFW_n7GM" target="_blank" rel="noopener">El sistema de archivos FAT</a><div class="meta">Universitat Politècnica de València - UPV · 8:05 · español</div><div class="why">Clusters, la tabla FAT como cadena y sus límites de tamaño. Bien explicado.</div></div></div></div><div class="videos"><h4>Inode</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=5FuTrvSWPwc" target="_blank" rel="noopener">Sistemas Operativos Empotrados S12 21 Inode</a><div class="meta">ERA Ingeniería · 4:53 · español</div><div class="why">La idea del inode: metadatos, bloques directos y las indirecciones simple, doble y triple para archivos cada vez más grandes.</div><div class="min"><b>Ojo:</b> Usa 12 bloques directos (como ext2/ext3 reales) y redondea mal el tamaño que alcanza la indirección doble. En el certamen: 10 directos, como la lámina, y el cálculo de la página 3.</div></div></div></div>
+</section>
+
+<section id="fuentes" data-nav="Fuentes y erratas">
+<h2>Fuentes y erratas</h2>
+<h3>De dónde sale cada cosa</h3>
+<ul>
+<li><code>c3/LinuxProcess.pdf</code> (19 láminas) y <code>c3/DiskManagement.pdf</code> (27 láminas), del profe.</li>
+<li><code>c3/Ayudantía SO - Repaso Certamen 3.pdf</code> (Santiago Anwandter): Interfaces y Procesos y Procesos Linux, con siete preguntas y respuestas.</li>
+<li>Certámenes anteriores en <code>certamenes anteriores/</code>: C1 2014 (con pauta), C1 2015 (con pauta), C1 2016, C1 2024 (con pauta), y en <code>c2/</code> los C2 de 2014, 2015, 2016 y 2023.</li>
+<li>Apuntes del profe en <code>documentos e informaciones adicionales/</code>: «Repaso sobre la gestión de interrupciones», «Gestión de pila de ejecución», «Linux Virtual File System» y la estructura task de Linux.</li>
+<li><b>No hay audios de las clases de esta unidad.</b> Si llegan, se pueden transcribir como en el C1 y el C2 para agregar lo que el profe dijo en clase.</li>
+</ul>
+<h3>Erratas y avisos</h3>
+<ul>
+<li><b>Grafo general de la ayudantía</b> (lámina «Procesos · Estados»): los dos recuadros verdes dicen «SLEEPING IN MEMORY»; el de la izquierda es «SLEEPING NOT IN MEMORY».</li>
+<li><b>Lámina 10 de Procesos Linux</b>: dice que padre e hijo «comparten» el contexto hardware y el PC; el algoritmo de la lámina 11 dice «copiar». El hijo parte con una copia.</li>
+<li><b>Lámina 8 (grafo de Linux)</b>: <code>task_switch()</code> solo se dibuja de READY a RUNNING SYSTEM MODE; el paso a READY por fin de quantum no tiene flecha (sí en el grafo general).</li>
+<li><b>Lámina 23 (tabla indexada)</b>: «no hay fragmentación» se refiere a la externa; el último bloque de cada archivo puede quedar a medio llenar.</li>
+<li>El archivo <code>c2/2014_2.pdf</code> dice «Certamen 1 – 2014-1» en el encabezado, pero es el C2 de ese año (memoria y procesos).</li>
+<li>El <b>ascensor</b> del profe se devuelve en el último pedido (en los libros, eso es LOOK); varios videos llaman SCAN al que llega hasta el borde. Si te piden el ascensor, usa la versión del profe.</li>
+</ul>
+</section>
+
+<nav class="pager"><span></span><a href="1-Interfaces-y-procesos.html" style="text-align:right"><small>Siguiente</small>Interfaces y procesos</a></nav>
+</main>
+</div>
+<button class="btn backtop" id="backtop" type="button">↑ Arriba</button>
+<script>
+(function(){
+  var root=document.documentElement;
+  function setTheme(t){ if(t){root.setAttribute('data-theme',t);} try{localStorage.setItem('so-c3-theme',t||'');}catch(e){} }
+  try{var st=localStorage.getItem('so-c3-theme'); if(st) root.setAttribute('data-theme',st);}catch(e){}
+  var tb=document.getElementById('themeBtn');
+  if(tb) tb.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+    setTheme(cur==='dark'?'light':'dark');
+  });
+  var pb=document.getElementById('printBtn'); if(pb) pb.addEventListener('click',function(){
+    document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','');}); window.print();});
+  var ob=document.getElementById('openAll'); if(ob) ob.addEventListener('click',function(){
+    var ds=document.querySelectorAll('details.ex'); var anyClosed=[].some.call(ds,function(d){return !d.open;});
+    ds.forEach(function(d){d.open=anyClosed;}); ob.textContent=anyClosed?'Cerrar ejercicios':'Abrir ejercicios';});
+  var sb=document.getElementById('sidebar'), sc=document.getElementById('scrim'), mt=document.getElementById('menuToggle');
+  function closeM(){sb.classList.remove('open');sc.classList.remove('on');}
+  if(mt) mt.addEventListener('click',function(){sb.classList.toggle('open');sc.classList.toggle('on');});
+  if(sc) sc.addEventListener('click',closeM);
+  var bt=document.getElementById('backtop');
+  if(bt) bt.addEventListener('click',function(){window.scrollTo({top:0});});
+
+  var links=[].slice.call(document.querySelectorAll('#nav a.sec'));
+  links.forEach(function(a){a.addEventListener('click',function(){ if(window.innerWidth<=900) closeM(); });});
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  var ticking=false;
+  function sync(){
+    ticking=false;
+    if(bt) bt.classList.toggle('on',window.scrollY>900);
+    var y=window.scrollY+120, idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top+window.scrollY<=y) idx=i;
+    }
+    if((window.innerHeight+window.scrollY)>=document.body.scrollHeight-4) idx=targets.length-1;
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+    var act=links[idx];
+    if(act && sb && window.innerWidth>900){
+      var top=act.offsetTop, h=act.offsetHeight;
+      if(top<sb.scrollTop+60 || top+h>sb.scrollTop+sb.clientHeight-60){ sb.scrollTop=top-sb.clientHeight/2; }
+    }
+  }
+  window.addEventListener('scroll',function(){ if(!ticking){ticking=true;requestAnimationFrame(sync);} },{passive:true});
+  window.addEventListener('load',sync);
+  sync();
+
+  /* Pistas de a una */
+  document.querySelectorAll('.hints').forEach(function(h){
+    var btn=h.querySelector('.hint-btn'), items=[].slice.call(h.querySelectorAll('li')), n=0;
+    if(!btn) return;
+    function lab(){ btn.textContent = n<items.length ? ('Ver pista '+(n+1)+' de '+items.length) : 'No hay más pistas'; btn.disabled = n>=items.length; }
+    lab();
+    btn.addEventListener('click',function(){ if(n<items.length){ items[n].hidden=false; n++; lab(); } });
+  });
+
+  /* Comprobar resultados */
+  function candidatos(txt){
+    var s=String(txt).trim().replace(/[\s$%]/g,'').replace(/−/g,'-');
+    if(!s) return [];
+    var out=[], a=s.replace(/\./g,'').replace(',','.'), b=s.replace(/,/g,'');
+    [a,b].forEach(function(x){ if(/^-?\d*\.?\d+$/.test(x)){ var v=parseFloat(x); if(!isNaN(v)) out.push(v); } });
+    return out;
+  }
+  function fmt(v,kind){
+    if(kind==='pct') return v.toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:4})+' %';
+    if(kind==='num') return v.toLocaleString('es-CL',{maximumFractionDigits:4});
+    return '$'+Math.round(v).toLocaleString('es-CL');
+  }
+  document.querySelectorAll('.chk').forEach(function(c){
+    var inp=c.querySelector('input,select'), btn=c.querySelector('button'), res=c.querySelector('.res');
+    if(!inp||!btn||!res) return;
+    if(inp.tagName==='SELECT'){
+      btn.addEventListener('click',function(){
+        inp.classList.remove('ok','bad'); res.classList.remove('ok','bad');
+        if(!inp.value){ res.textContent=''; return; }
+        var ok=inp.value===inp.getAttribute('data-ans');
+        inp.classList.add(ok?'ok':'bad'); res.classList.add(ok?'ok':'bad');
+        res.textContent=ok?'Correcto.':('No es. '+(inp.getAttribute('data-msg')||'Revisa la pista.'));
+      });
+      return;
+    }
+    var ans=parseFloat(inp.getAttribute('data-ans')), tol=parseFloat(inp.getAttribute('data-tol')||'0');
+    var kind=inp.getAttribute('data-kind')||'money', errs=[];
+    try{ errs=JSON.parse(inp.getAttribute('data-errs')||'[]'); }catch(e){ errs=[]; }
+    function cerca(v,x,t){ return Math.abs(v-x)<=t; }
+    function revisar(){
+      var cs=candidatos(inp.value);
+      inp.classList.remove('ok','bad'); res.classList.remove('ok','bad');
+      if(!cs.length){ res.textContent=''; return; }
+      var prueba=[];
+      cs.forEach(function(v){ prueba.push(v); if(kind==='pct') prueba.push(v*100); });
+      var bien=prueba.some(function(v){ return cerca(v,ans,tol); });
+      if(bien){
+        inp.classList.add('ok'); res.classList.add('ok');
+        res.textContent='Correcto. La pauta da '+fmt(ans,kind)+'.';
+        return;
+      }
+      inp.classList.add('bad'); res.classList.add('bad');
+      var msg=null;
+      errs.forEach(function(e){ if(msg) return; if(prueba.some(function(v){ return cerca(v,e[0],e[1]); })) msg=e[2]; });
+      res.textContent = msg ? ('No es. '+msg) : ('No coincide. '+(inp.getAttribute('data-msg')||'Revisa el procedimiento con las pistas.'));
+    }
+    btn.addEventListener('click',revisar);
+    inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); revisar(); } });
+  });
+
+  /* Banco de verdadero o falso */
+  if(window.VFBANK){
+    var TAGS=window.VFTAGS||{}, KEY='imafi-c2vf-wrong';
+    var loadW=function(){ try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return {};} };
+    var saveW=function(w){ try{localStorage.setItem(KEY,JSON.stringify(w));}catch(e){} };
+    var shuffle=function(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; };
+    document.querySelectorAll('.vfquiz').forEach(function(box){
+      var BANK=window.VFBANK, stt={ok:0,done:0,total:0}, current=BANK.slice();
+      var bar='<div class="qz-bar"><select class="qz-tag"><option value="all">Todos los temas ('+BANK.length+')</option>';
+      Object.keys(TAGS).forEach(function(k){ var c=BANK.filter(function(q){return q.t===k;}).length; if(c) bar+='<option value="'+k+'">'+TAGS[k]+' ('+c+')</option>'; });
+      var nAy=BANK.filter(function(q){return q.ay;}).length;
+      bar+='</select><select class="qz-src"><option value="all">Todas las fuentes</option><option value="ay">Solo las de las ayudantías ('+nAy+')</option><option value="new">Solo las nuevas ('+(BANK.length-nAy)+')</option></select>'+
+        '<button class="btn primary qz-sim">Simulacro: 10 al azar</button><button class="btn qz-wrong">Solo las que fallé</button>'+
+        '<button class="btn qz-show">Ver todas las respuestas</button><button class="btn qz-re">Reiniciar</button><span class="qz-score"></span></div><div class="qz-list"></div>';
+      box.innerHTML=bar;
+      function upd(){ box.querySelector('.qz-score').textContent=stt.ok+' / '+stt.done+' correctas · '+stt.total+' afirmaciones'; }
+      function reveal(d,q){ d.classList.add('done'); d.querySelectorAll('.opt')[q.a?0:1].classList.add('ok'); }
+      function render(list, mostrar){
+        var cont=box.querySelector('.qz-list'); cont.innerHTML=''; stt.ok=0; stt.done=0; stt.total=list.length; upd();
+        list.forEach(function(q,i){
+          var d=document.createElement('div'); d.className='qz'; d.setAttribute('data-id',q.id);
+          d.innerHTML='<div class="qh"><span class="qn">'+(i+1)+'.</span><span class="pill a">'+(TAGS[q.t]||q.t)+'</span>'+(q.ay?'<span class="pill c">Ayudantía</span>':'')+'</div><p class="qt">'+q.q+'</p>'+
+            '<p class="jtxt">Antes de elegir, di (o escribe) tu justificación.</p>'+
+            '<button class="opt" data-v="1"><span class="l">V</span><span>Verdadero</span></button><button class="opt" data-v="0"><span class="l">F</span><span>Falso</span></button>'+
+            '<div class="exp"><b>'+(q.a?'Verdadero.':'Falso.')+'</b> '+q.j+(q.tr?'<span class="trampa"><b>La trampa:</b> '+q.tr+'</span>':'')+'<div class="src">Fuente: '+q.src+'</div></div>';
+          d.querySelectorAll('.opt').forEach(function(b){ b.addEventListener('click',function(){
+            if(d.classList.contains('done')) return;
+            var v=b.getAttribute('data-v')==='1'; reveal(d,q); var w=loadW();
+            if(v!==q.a){ b.classList.add('bad'); w[q.id]=1; } else { stt.ok++; delete w[q.id]; }
+            saveW(w); stt.done++; upd(); });});
+          if(mostrar) reveal(d,q);
+          cont.appendChild(d);
+        });
+      }
+      var sel=box.querySelector('.qz-tag'), src=box.querySelector('.qz-src');
+      function pool(){ return BANK.filter(function(q){
+        return (sel.value==='all'||q.t===sel.value) && (src.value==='all'||(src.value==='ay')===!!q.ay); }); }
+      render(current,false);
+      sel.addEventListener('change',function(){ current=pool(); render(current,false); });
+      src.addEventListener('change',function(){ current=pool(); render(current,false); });
+      box.querySelector('.qz-re').addEventListener('click',function(){ render(current,false); });
+      box.querySelector('.qz-show').addEventListener('click',function(){ render(current,true); });
+      box.querySelector('.qz-sim').addEventListener('click',function(){ current=shuffle(pool()).slice(0,10); render(current,false); box.scrollIntoView(); });
+      box.querySelector('.qz-wrong').addEventListener('click',function(){ var w=loadW(); var l=BANK.filter(function(q){return w[q.id];});
+        if(!l.length){ alert('No tienes afirmaciones falladas guardadas (o tu navegador no guarda datos locales).'); return; } current=l; render(current,false); });
+    });
+  }
+})();
+
+</script>
+</body>
+</html>

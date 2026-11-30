@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="author" content="Gabriel Quezada">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión de discos · Certamen 3 SO</title>
+<style>
+
+:root{
+  --bg:#f7f7f5; --panel:#ffffff; --ink:#1f2330; --muted:#5b6172;
+  --line:#e6e6ea; --brand:#1d6fa5; --brand-soft:#e4f0f8;
+  --accent:#0e7a5f; --accent-soft:#e3f4ee;
+  --warn:#c2410c; --warn-soft:#fdecdf;
+  --ex:#7c3aed; --ex-soft:#f1eafe;
+  --ana:#b4306e; --ana-soft:#fce8f1;
+  --cert:#a16207; --cert-soft:#fdf5d8;
+  --ok:#0e7a5f; --ok-soft:#dff3ea; --no:#c0392b; --no-soft:#fbe4e1;
+  --code:#f0f1f4;
+  --g-mov:#f3f3f6; --g-sal:#edf1ff; --g-inv:#e6f5ef; --g-res:#fdf0e6;
+  --shadow:0 1px 3px rgba(20,20,40,.06),0 6px 24px rgba(20,20,40,.05);
+  --sidew:300px;
+}
+:root[data-theme="dark"]{
+  --bg:#14161c; --panel:#1b1e26; --ink:#e8eaf0; --muted:#a2a8ba;
+  --line:#2a2e39; --brand:#63b3e8; --brand-soft:#152a3a;
+  --accent:#4fd1ab; --accent-soft:#16302a;
+  --warn:#f5a15f; --warn-soft:#3a2413;
+  --ex:#c4a6ff; --ex-soft:#271c3d;
+  --ana:#ff9ec4; --ana-soft:#3a1a2a;
+  --cert:#f2c94c; --cert-soft:#332a10;
+  --ok:#4fd1ab; --ok-soft:#153129; --no:#ff8a80; --no-soft:#3a1c1a;
+  --code:#232733;
+  --g-mov:#20232c; --g-sal:#1d2436; --g-inv:#162a24; --g-res:#2f2318;
+  --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14161c; --panel:#1b1e26; --ink:#e8eaf0; --muted:#a2a8ba;
+    --line:#2a2e39; --brand:#63b3e8; --brand-soft:#152a3a;
+    --accent:#4fd1ab; --accent-soft:#16302a;
+    --warn:#f5a15f; --warn-soft:#3a2413;
+    --ex:#c4a6ff; --ex-soft:#271c3d;
+    --ana:#ff9ec4; --ana-soft:#3a1a2a;
+    --cert:#f2c94c; --cert-soft:#332a10;
+    --ok:#4fd1ab; --ok-soft:#153129; --no:#ff8a80; --no-soft:#3a1c1a;
+    --code:#232733;
+    --g-mov:#20232c; --g-sal:#1d2436; --g-inv:#162a24; --g-res:#2f2318;
+    --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.62;font-size:16.5px;-webkit-font-smoothing:antialiased}
+.layout{display:flex;align-items:flex-start}
+.sidebar{width:var(--sidew);flex:0 0 var(--sidew);position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--panel);border-right:1px solid var(--line);padding:22px 14px 60px}
+.content{flex:1 1 auto;min-width:0;padding:38px clamp(16px,4vw,64px) 120px;max-width:1040px;margin:0 auto}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.brand .dot{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--accent));
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:0 0 auto}
+.brand h1{font-size:15px;margin:0;line-height:1.2}
+.brand small{color:var(--muted);font-size:12px;display:block}
+nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 8px 6px;font-weight:700}
+nav a{display:block;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:7px;font-size:13.5px;opacity:.85}
+nav a:hover{background:var(--brand-soft);opacity:1}
+nav a.active{background:var(--brand-soft);color:var(--brand);font-weight:600;opacity:1}
+nav a.sec{display:flex;align-items:baseline;gap:6px}
+nav a .nt{flex:1 1 auto;min-width:0}
+nav a.page{display:flex;gap:8px;align-items:baseline}
+nav a.page .pn{font-size:11px;font-weight:700;color:var(--muted);min-width:14px}
+nav a.page.cur{background:var(--brand);color:#fff;opacity:1;font-weight:600}
+nav a.page.cur .pn{color:#fff}
+.toolbar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 10px;
+  font-size:12.5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-family:inherit}
+.btn:hover{background:var(--brand-soft)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.primary:hover{filter:brightness(1.08)}
+h2{font-size:26px;margin:8px 0 4px;letter-spacing:-.01em;scroll-margin-top:20px;line-height:1.25}
+h3{font-size:20px;margin:30px 0 6px;scroll-margin-top:20px}
+h4{font-size:16px;margin:20px 0 4px;color:var(--brand)}
+p{margin:10px 0}
+.lead{color:var(--muted);font-size:17px;margin:2px 0 8px}
+.pagehead{margin-bottom:10px}
+.pagehead .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.pagehead h1{font-size:32px;margin:4px 0 6px;letter-spacing:-.015em;line-height:1.15}
+section{border-top:1px solid var(--line);padding-top:34px;margin-top:46px}
+section:first-of-type{border-top:0;margin-top:10px}
+a{color:var(--brand)}
+ul,ol{margin:10px 0;padding-left:22px}
+li{margin:5px 0}
+code{background:var(--code);border-radius:5px;padding:1px 6px;font-size:.9em;font-family:"SF Mono",Menlo,Consolas,monospace}
+.mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--brand-soft);
+  color:var(--brand);margin-right:6px;vertical-align:middle;white-space:nowrap}
+.pill.a{background:var(--accent-soft);color:var(--accent)}
+.pill.w{background:var(--warn-soft);color:var(--warn)}
+.pill.e{background:var(--ex-soft);color:var(--ex)}
+.pill.c{background:var(--cert-soft);color:var(--cert)}
+.pill.hi{background:var(--no-soft);color:var(--no)}
+/* prioridad */
+.prio{margin:2px 0 18px;font-size:14.5px;color:var(--muted)}
+.prio strong{color:var(--ink)}
+.lv{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:1px 8px;border-radius:5px;border:1px solid var(--line);color:var(--ink);margin-right:8px;vertical-align:1px;white-space:nowrap}
+.lv.p3{color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}
+.lv.p2{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.lv.p1{color:var(--muted);border-style:dashed}
+td .lv{margin-right:0}
+.pd{display:inline-flex;gap:3px;align-items:center;color:var(--muted);vertical-align:1px;flex:0 0 auto}
+.pd i{display:inline-block;width:6px;height:6px;border-radius:50%;border:1px solid currentColor;box-sizing:border-box}
+.pd i.on{background:currentColor}
+.pd.p3{color:var(--brand)}
+.pd.p2{color:var(--accent)}
+/* cajas */
+.box{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:14px 16px;margin:16px 0;
+  background:var(--panel);box-shadow:var(--shadow)}
+.box .bt{font-weight:700;font-size:13px;letter-spacing:.02em;margin-bottom:2px}
+.box.formula{border-left-color:var(--brand);background:var(--brand-soft)} .box.formula .bt{color:var(--brand)}
+.box.tip{border-left-color:var(--accent);background:var(--accent-soft)} .box.tip .bt{color:var(--accent)}
+.box.warn{border-left-color:var(--warn);background:var(--warn-soft)} .box.warn .bt{color:var(--warn)}
+.box.ana{border-left-color:var(--ana);background:var(--ana-soft)} .box.ana .bt{color:var(--ana)}
+.box.cert{border-left-color:var(--cert);background:var(--cert-soft)} .box.cert .bt{color:var(--cert)}
+.box > :last-child{margin-bottom:0}
+.fx{display:block;text-align:center;font-size:17px;margin:14px 0;padding:10px 12px;background:var(--panel);
+  border:1px solid var(--line);border-radius:9px;font-variant-numeric:tabular-nums;overflow-x:auto}
+.fx b{color:var(--brand)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 5px}
+.frac .top{border-bottom:1.5px solid currentColor;padding:0 6px;font-size:.9em}
+.frac .bot{padding:0 6px;font-size:.9em}
+.tsec{font-size:12px;color:var(--muted)}
+/* ejercicios */
+details.ex{border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:10px;margin:16px 0;
+  background:var(--panel);overflow:hidden;box-shadow:var(--shadow)}
+details.ex>summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none;background:var(--ex-soft);color:var(--ex);flex-wrap:wrap;
+  display:flex;gap:10px;align-items:center}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary .tag{font-size:11px;background:var(--panel);color:var(--muted);padding:1px 8px;border-radius:999px;
+  border:1px solid var(--line);margin-left:auto}
+details.ex>summary::before{content:"\25B8";font-size:12px;transition:transform .15s}
+details.ex[open]>summary::before{transform:rotate(90deg)}
+details.ex .body{padding:6px 18px 16px}
+.enun{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel);box-shadow:var(--shadow);margin:16px 0}
+.enun .et{font-weight:700;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.enun ol[type="a"]{padding-left:26px}
+.step{margin:14px 0;overflow-x:auto}
+.step .n{display:inline-block;background:var(--ex);color:#fff;border-radius:6px;font-size:11px;font-weight:700;padding:1px 7px;margin-right:6px}
+.ans{display:inline-block;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:0 7px}
+/* tablas */
+.tablewrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px}
+.tablewrap.narrow{max-width:560px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:420px;background:var(--panel)}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--brand-soft);color:var(--brand);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.z{color:var(--muted);opacity:.6}
+tr.tot td{font-weight:700;border-top:2px solid var(--line);background:var(--code)}
+tr.sub td{font-weight:600;background:var(--code)}
+td.ind{padding-left:28px}
+td.grp{font-style:italic;color:var(--muted);font-size:13.5px}
+td.b{font-weight:700}
+td details summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:13.5px}
+td details[open] summary{margin-bottom:4px}
+.vf{font-weight:700} .vf.v{color:var(--ok)} .vf.f{color:var(--no)}
+.up{color:var(--ok);font-weight:700} .dn{color:var(--no);font-weight:700} .eq{color:var(--muted);font-weight:700}
+/* balance de 8 columnas */
+table.b8{font-size:13.5px;min-width:860px}
+table.b8 th,table.b8 td{padding:6px 9px}
+table.b8 th{text-align:center}
+table.b8 th.g-mov,table.b8 td:nth-child(3),table.b8 td:nth-child(4){background:var(--g-mov)}
+table.b8 th.g-sal{background:var(--g-sal);color:var(--accent)}
+table.b8 th.g-inv{background:var(--g-inv);color:var(--brand)}
+table.b8 th.g-res{background:var(--g-res);color:var(--warn)}
+table.b8 th.g-mov{color:var(--muted)}
+table.b8 tbody tr td:nth-child(5),table.b8 tbody tr td:nth-child(6){background:var(--g-sal)}
+table.b8 tbody tr td:nth-child(7),table.b8 tbody tr td:nth-child(8){background:var(--g-inv)}
+table.b8 tbody tr td:nth-child(9),table.b8 tbody tr td:nth-child(10){background:var(--g-res)}
+table.b8 tr.sub td,table.b8 tr.tot td{font-weight:700}
+table.b8 tr.tot td{border-top:2px solid var(--ink)}
+table.b8 td.sh{background:repeating-linear-gradient(45deg,var(--code),var(--code) 4px,transparent 4px,transparent 8px)!important}
+table.b8 td.hl{font-weight:800;color:var(--no);outline:2px solid var(--no);outline-offset:-3px;border-radius:4px}
+.b8wrap{border-color:var(--line)}
+/* tabla de 4 columnas (solo inventario y resultado) */
+table.b8.c4{min-width:560px}
+table.b8.c4 tbody tr td:nth-child(2),table.b8.c4 tbody tr td:nth-child(3){background:var(--g-inv)}
+table.b8.c4 tbody tr td:nth-child(4),table.b8.c4 tbody tr td:nth-child(5){background:var(--g-res)}
+table.eeff{min-width:0}
+table.eeff tr.sub td{background:var(--code)}
+table.mayor{min-width:0}
+table.rt td:nth-child(3){color:var(--muted)}
+table.esf2{min-width:620px}
+/* esquema de columnas */
+.cols8{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:6px;margin:16px 0;font-size:13.5px;text-align:center}
+.cols8 > div{border-radius:9px;padding:8px 6px;border:1px solid var(--line)}
+.cols8 .h{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.cols8 .k0{background:var(--panel)} .cols8 .k1{background:var(--g-mov)} .cols8 .k2{background:var(--g-sal)}
+.cols8 .k3{background:var(--g-inv)} .cols8 .k4{background:var(--g-res)}
+.cols8 .s{font-size:12px;color:var(--muted)}
+@media (max-width:640px){.cols8{grid-template-columns:1fr 1fr}.cols8 .k0{grid-column:1/3}}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0}
+.flow .st{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 12px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
+.flow .st small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.flow .ar{color:var(--muted);font-weight:700}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+.scale{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.scale h4{margin:0 0 6px}
+.scale .row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.scale .cl{border-radius:8px;padding:6px 8px;font-size:13.5px;text-align:center;border:1px solid var(--line)}
+.scale .cl.inv{background:var(--g-inv)} .scale .cl.res{background:var(--g-res)}
+.scale .cl.add{outline:2px dashed var(--no);outline-offset:-3px;font-weight:700}
+/* tarjetas */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel);box-shadow:var(--shadow)}
+.card .num{font-size:12px;font-weight:700;color:var(--brand)}
+.card h4{margin:2px 0 4px;color:var(--ink)}
+.card p{margin:0;font-size:13.8px;color:var(--muted)}
+a.card{text-decoration:none;color:inherit;display:block}
+a.card:hover{border-color:var(--brand)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+/* chuleta */
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin:16px 0}
+.cheat .cc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.cheat .cc h4{margin:0 0 6px}
+.cheat .cc ul{margin:4px 0;padding-left:18px;font-size:14px}
+.cheat .cc li{margin:3px 0}
+/* videos */
+.videos{margin:18px 0}
+.video{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+  margin:8px 0;background:var(--panel)}
+.video .vi{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--no);color:#fff;display:grid;place-items:center;
+  font-size:13px;margin-top:2px}
+.video a{font-weight:600;text-decoration:none}
+.video a:hover{text-decoration:underline}
+.video .meta{font-size:12.5px;color:var(--muted)}
+.video .why{font-size:14px;margin-top:2px}
+/* plan */
+.day{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0;background:var(--panel);box-shadow:var(--shadow)}
+.day h4{margin:0 0 4px;color:var(--ink)}
+.day .when{font-size:12px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.06em}
+/* quiz */
+.qz-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0;padding:12px 14px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel);position:sticky;top:0;z-index:5;box-shadow:var(--shadow)}
+.qz-bar select{font-family:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.qz-score{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.qz{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--panel);box-shadow:var(--shadow)}
+.qz .qh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.qz .qn{font-weight:800;color:var(--muted);font-size:13px}
+.qz .qt{font-weight:600;margin:0 0 8px}
+.qz .opt{display:flex;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:6px 0;
+  background:var(--panel);color:var(--ink);cursor:pointer;font-family:inherit;font-size:15px;line-height:1.45}
+.qz .opt:hover{border-color:var(--accent)}
+.qz .opt .l{font-weight:700;color:var(--muted);flex:0 0 auto}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.ok .l{color:var(--ok)}
+.qz .opt.bad{background:var(--no-soft);border-color:var(--no)}
+.qz .opt.bad .l{color:var(--no)}
+.qz.done .opt{cursor:default}
+.qz .exp{display:none;margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--code);font-size:14.5px}
+.qz.done .exp{display:block}
+.qz .src{font-size:12px;color:var(--muted);margin-top:4px}
+.menuToggle{display:none}
+@media (max-width:900px){
+  .sidebar{position:fixed;z-index:40;left:0;top:0;transform:translateX(-102%);transition:transform .22s;box-shadow:var(--shadow)}
+  .sidebar.open{transform:none}
+  .menuToggle{display:inline-flex;position:fixed;z-index:50;top:12px;left:12px}
+  .content{padding-top:64px}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+  .scrim.on{display:block}
+  .qz-bar{top:52px}
+}
+.backtop{position:fixed;right:18px;bottom:18px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.backtop.on{opacity:1;pointer-events:auto}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:60px;border-top:1px solid var(--line);padding-top:20px;flex-wrap:wrap}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);max-width:48%}
+.pager a small{display:block;color:var(--muted);font-size:12px}
+@media print{
+  .sidebar,.menuToggle,.backtop,.toolbar,.qz-bar,.pager{display:none}
+  details.ex{break-inside:avoid} details.ex:not([open]) .body{display:block}
+  body{font-size:11pt;background:#fff;color:#000}
+}
+/* ---- Certamen 2: piezas nuevas ---- */
+.tl{width:100%;max-width:660px;display:block;margin:14px auto;color:var(--ink);overflow:visible}
+.tl .ax{stroke:currentColor;stroke-width:1.5}
+.tl .tk{stroke:currentColor;stroke-width:1.2}
+.tl text{fill:currentColor;font-size:13px;font-family:inherit}
+.tl text.sm{font-size:11.5px;fill:var(--muted)}
+.tl text.b{font-weight:700}
+.tl .cap{stroke:var(--accent);fill:none;stroke-width:1.8}
+.tl .act{stroke:var(--no);fill:none;stroke-width:1.8}
+.tl .tcap{fill:var(--accent)}
+.tl .tact{fill:var(--no)}
+.tl .bup{fill:var(--ok);opacity:.85}
+.tl .bdn{fill:var(--no);opacity:.85}
+.tl .bex{fill:var(--accent);opacity:.75}
+.tl .gd{stroke:var(--line);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.legend i.up{background:var(--ok)} .legend i.dn{background:var(--no)} .legend i.ex{background:var(--accent)}
+.lado{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:760px){.lado{grid-template-columns:1fr}}
+.lado > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.lado h4{margin:0 0 6px}
+table.fc td:first-child{white-space:nowrap}
+table.fc{min-width:0}
+.big{font-size:18px;font-weight:700}
+.q{font-weight:600}
+.cuenta{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;background:var(--code);border-radius:8px;padding:10px 12px;
+  margin:10px 0;overflow-x:auto;white-space:pre;line-height:1.55}
+/* práctica */
+.datos{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--panel);box-shadow:var(--shadow);margin:14px 0}
+.datos ul{margin:6px 0}
+.part{border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:10px;padding:12px 16px;margin:14px 0;background:var(--panel)}
+.part .pq{margin:0 0 6px}
+.part .pq b.pn{color:var(--ex);margin-right:4px}
+.chk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.chk label{display:inline-flex;gap:6px;align-items:center;font-size:14.5px;flex-wrap:wrap}
+.chk input{font:inherit;font-size:14.5px;width:160px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.chk input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.chk input.bad{border-color:var(--no);background:var(--no-soft)}
+.chk .res{font-size:13.5px;font-weight:600;flex-basis:100%}
+.chk .res:empty{display:none}
+.chk .res.ok{color:var(--ok)} .chk .res.bad{color:var(--no)}
+.hints{margin:6px 0}
+.hints ol{margin:6px 0;padding-left:22px}
+.hints li{margin:5px 0;font-size:14.5px}
+.hints li[hidden]{display:none}
+.hints .btn[disabled]{opacity:.5;cursor:default}
+details.sol{margin:8px 0 2px;border-top:1px dashed var(--line);padding-top:6px}
+details.sol>summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:14px}
+details.sol[open]>summary{margin-bottom:4px}
+.ronda{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;
+  background:var(--ex);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:3px}
+.marcador{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 0;font-size:14px;color:var(--muted)}
+.marcador b{color:var(--ink);font-variant-numeric:tabular-nums}
+.qz .jtxt{font-size:13.5px;color:var(--muted);margin:2px 0 8px}
+.qz .trampa{display:block;margin-top:6px;font-size:13.5px}
+@media (max-width:900px){.layout{align-items:stretch}.content{width:100%}}
+.par{font-size:1.7em;font-weight:300;vertical-align:-.16em;line-height:1}
+.chk label > span{white-space:nowrap}
+/* ---- Certamen 3 de SO ---- */
+[hidden]{display:none!important}
+figure.fig{margin:18px 0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:var(--shadow)}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto}
+figure.fig.chica img{width:100%;max-width:520px}
+figure.fig.media img{width:100%;max-width:760px}
+figure.fig figcaption{font-size:13px;color:#5b6172;margin-top:6px;text-align:center;line-height:1.45}
+pre.code{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:12px 14px;overflow-x:auto;
+  font-size:13.5px;line-height:1.5;font-family:"SF Mono",Menlo,Consolas,monospace;margin:12px 0;white-space:pre}
+.flow .st.sys{border-color:var(--warn)} .flow .st.usr{border-color:var(--brand)}
+.flow .tr{font-size:12px;color:var(--muted);font-style:italic}
+.yasalio{font-size:13px;color:var(--muted);margin:-4px 0 10px}
+table.compacta td,table.compacta th{padding:6px 10px}
+.videos h4{margin:14px 0 4px}
+.video .min{font-size:13px;color:var(--muted);margin-top:2px}
+.check li{list-style:none;margin-left:-20px}
+.check li::before{content:"\2610";margin-right:8px;color:var(--muted)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media (max-width:760px){.dos{grid-template-columns:1fr}}
+.dos > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.dos h4{margin:0 0 6px}
+
+
+</style>
+</head>
+<body>
+<button class="btn menuToggle" id="menuToggle" type="button">&#9776; Índice</button>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="brand"><div class="dot">C3</div><div><h1>SO · Certamen 3</h1><small>INF-246 · procesos, Linux y discos · mié 2 dic</small></div></div>
+<div class="toolbar"><button class="btn" id="themeBtn" type="button">Claro / oscuro</button><button class="btn" id="printBtn" type="button">Imprimir</button><button class="btn" id="openAll" type="button">Abrir ejercicios</button></div>
+<nav id="nav"><div class="grp">Páginas</div>
+<a class="page" href="0-Guia-de-estudio-C3.html"><span class="pn">0</span><span>Guía de estudio</span></a>
+<a class="page" href="1-Interfaces-y-procesos.html"><span class="pn">1</span><span>Interfaces y procesos</span></a>
+<a class="page" href="2-Procesos-Linux.html"><span class="pn">2</span><span>Procesos Linux</span></a>
+<a class="page cur" href="3-Gestion-de-discos.html"><span class="pn">3</span><span>Gestión de discos</span></a>
+<a class="page" href="4-Ejercicios-por-pregunta.html"><span class="pn">4</span><span>Ejercicios por pregunta</span></a>
+<a class="page" href="5-Flashcards.html"><span class="pn">5</span><span>Flashcards</span></a>
+<div class="grp">El disco</div>
+<a class="sec" href="#dk-para"><span class="nt">Para qué sirve</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
+<a class="sec" href="#dk-fisica"><span class="nt">Plato, pista, sector, cilindro</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#dk-tiempos"><span class="nt">Tiempos de acceso</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
+<a class="sec" href="#dk-controlador"><span class="nt">El controlador del disco</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
+<a class="sec" href="#dk-direcciones"><span class="nt">CHS, LBA y sectores fallados</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
+<a class="sec" href="#dk-particiones"><span class="nt">Particiones y swap</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
+<div class="grp">Linux</div>
+<a class="sec" href="#dk-vfs"><span class="nt">Linux VFS</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
+<a class="sec" href="#dk-driver"><span class="nt">Device driver y ascensor</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#dk-buffer"><span class="nt">El buffer cache</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<div class="grp">Sistemas de archivos</div>
+<a class="sec" href="#dk-asignacion"><span class="nt">Bloques y tablas de asignación</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#dk-contigua"><span class="nt">Contigua y por grupos</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#dk-fat"><span class="nt">FAT</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
+<a class="sec" href="#dk-indexada"><span class="nt">Tabla indexada</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#dk-ufs"><span class="nt">UNIX: superblock e inodes</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#dk-calculos"><span class="nt">Cálculos con el inode</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
+<a class="sec" href="#dk-readahead"><span class="nt">Read Ahead</span><span class="pd p1" title="Probabilidad baja"><i class="on"></i><i></i><i></i></span></a>
+<div class="grp">Para practicar</div>
+<a class="sec" href="#ej-cert3"><span class="nt">Lo que preguntaron otros años</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+</nav></aside>
+<main class="content">
+<header class="pagehead"><div class="kicker">SO · Certamen 3 · Página 3</div><h1>Gestión de discos</h1>
+<p class="lead">Estructura física, controlador, particiones y swap, el VFS de Linux, el device driver con el algoritmo del ascensor, el buffer cache y cómo se asigna el espacio a los archivos (FAT, tabla indexada e inodes).</p>
+<div class="box warn"><div class="bt">Cuánto pesa esta parte</div>
+<p>La ayudantía de repaso <b>no tocó discos</b>: solo Interfaces y Procesos Linux. Puede ser que el ayudante no alcanzó o que discos pese menos. Como las láminas sí te llegaron para el C3 y el calendario las pone antes del certamen, aquí se toma como materia que entra, con menos peso que procesos. El modelo de pregunta es el C2 2016, que traía una sección «Gestión del Disco» de 25 puntos (5 preguntas de concepto) y una pregunta extra.</p></div>
+<p>Fuentes: <code>c3/DiskManagement.pdf</code> (27 láminas) y el apunte del profe «Linux Virtual File System» (<code>documentos e informaciones adicionales/VFS</code>), que explica en prosa el driver, el buffer cache y los inodes.</p>
+</header>
+
+<section id="dk-para" data-nav="Para qué sirve" data-grp="El disco" data-p="2">
+<h2>Para qué sirve la gestión de discos</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Pasar por encima.</strong> Lámina 2.</p>
+<ul>
+<li>Es fundamental para implementar los <b>sistemas de archivos</b>: particiones y formatos (EXT4, XFS, ReiserFS, UFS, NTFS, FAT, FAT32…).</li>
+<li>Permite la <b>persistencia</b> de los datos.</li>
+<li>Permite la gestión del <b>swapping</b> (la zona de swap).</li>
+<li>Necesita conocer la <b>estructura física</b> del disco.</li>
+</ul>
+</section>
+
+<section id="dk-fisica" data-nav="Plato, pista, sector, cilindro" data-p="3">
+<h2>Estructura física: plato, pista, sector y cilindro</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> Salió en el C2 2016 (4.1): «Explicar la noción de cilindro en un disco duro».</p>
+<figure class="fig media"><img src="img/dk-cilindro.png" alt="Varios platos apilados; una pista, un sector y el cilindro como conjunto de pistas"><figcaption>Lámina 3.</figcaption></figure>
+<ul>
+<li>El disco tiene varios <b>platos</b>; cada cara se lee con una <b>cabeza</b>.</li>
+<li>Una <b>pista</b> es un círculo de la superficie; cada pista se divide en <b>sectores</b> (la unidad que se lee o escribe).</li>
+<li>Un <b>cilindro</b> es el <b>conjunto de pistas que están a la misma distancia del centro en todos los platos</b> (la misma pista en cada cara).</li>
+</ul>
+<div class="box formula"><div class="bt">Cilindro, en una frase (C2 2016 4.1)</div>
+<p>Como <b>todas las cabezas se mueven juntas</b> en el mismo brazo, en una posición del brazo cada cabeza queda sobre una pista; ese <b>conjunto de pistas, una por cara, es un cilindro</b>. Leer cualquier cosa del mismo cilindro <b>no requiere mover el brazo</b>, que es lo más lento.</p></div>
+<figure class="fig chica"><img src="img/dk-cabeza.png" alt="Plato con una pista marcada, un sector y el brazo con la cabeza de lectura"><figcaption>Lámina 4. La cabeza de lectura en el extremo del brazo.</figcaption></figure>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=IaeF-DjLZW8" target="_blank" rel="noopener">Como funciona el disco duro</a><div class="meta">Group Services Perú · 4:42 · español</div><div class="why">Animación del disco por dentro: platos, cabezas, pistas y sectores. Para imaginarte la lámina 3.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=3tDNazMIGeo" target="_blank" rel="noopener">Discos duros</a><div class="meta">Enrico Lamperti · 4:20 · español</div><div class="why">Pistas, sectores y clusters dibujados a mano, y cómo los usa FAT.</div><div class="min"><b>Ojo:</b> Llama «sectores» a las divisiones radiales del disco; en la lámina el sector es el trozo de una pista.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=gd5vKobmZ3Q" target="_blank" rel="noopener">What are Heads, Tracks, Cylinders &amp; Sectors?</a><div class="meta">Nostalgia Nerd · 5:40 · inglés, con doblaje automático al español · opcional</div><div class="why">Cabezas, pistas, cilindros y sectores con dibujos claros, y al final CHS contra LBA. Opcional.</div></div></div></div>
+</section>
+
+<section id="dk-tiempos" data-nav="Tiempos de acceso" data-p="2">
+<h2>Tiempos de acceso</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Leer y entender el cálculo.</strong> Lámina 5. Ningún certamen anterior pide calcular, pero explica por qué existen el ascensor y el buffer cache.</p>
+<div class="dos">
+<div><h4>Ir de una pista a otra</h4><ul><li>Hay que <b>mover el brazo</b>: todas las cabezas se mueven juntas y hay que cruzar todas las pistas de entremedio.</li><li>Pista a pista: <b>unos 5 ms</b>. Promedio: <b>8 a 10 ms</b>.</li></ul></div>
+<div><h4>Leer o escribir un sector</h4><ul><li>Hay que esperar que el sector pase bajo la cabeza: <b>tiempo de rotación</b>.</li><li>Rotación: hasta <b>10 000 vueltas por minuto</b>. Lectura/escritura: hasta <b>150 MB/s</b>.</li><li>Un controlador puede manejar varios discos en paralelo.</li></ul></div>
+</div>
+<h3>Cuánto se demora leer un bloque de 4 KB</h3>
+<div class="cuenta">Una vuelta a 10 000 rpm:   60 s / 10 000 = 6 ms
+Espera media de rotación:  media vuelta   = 3 ms
+Mover el brazo (promedio):                  8 a 10 ms
+Transferir 4 KB a 150 MB/s: 4096 / 150·10⁶ ≈ 0,027 ms
+Total ≈ 9 + 3 + 0,03 ≈ 12 ms por acceso al azar</div>
+<p>Casi todo el tiempo se va en <b>mover el brazo</b> y <b>esperar la rotación</b>; transferir los datos es casi gratis. Una lectura en RAM tarda del orden de 100 ns: el disco es <b>unas cien mil veces más lento</b>. De ahí salen las dos ideas de esta página: <b>ordenar las peticiones para mover menos el brazo</b> (ascensor) y <b>no ir al disco si el bloque ya está en memoria</b> (buffer cache).</p>
+</section>
+
+<section id="dk-controlador" data-nav="El controlador del disco" data-p="2">
+<h2>El controlador del disco</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Leer.</strong> Lámina 6. Conecta con las interrupciones de la página 1.</p>
+<ul>
+<li>Puede manejar <b>varios discos en paralelo</b>.</li>
+<li>Tiene acceso <b>DMA</b> (Direct Memory Access) a la memoria principal: copia los datos directo a la RAM, <b>sin ocupar al procesador</b>.</li>
+<li>Tiene una <b>caché rápida</b> (de 8 a 256 MB) para acelerar las lecturas y escrituras de sectores que ya tiene, administrada con algoritmos tipo <b>LRU o LFU</b>.</li>
+<li>Cuando la lectura o escritura está lista, <b>genera una interrupción</b>; el sistema maneja el error o la terminación de la E/S.</li>
+</ul>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=-58fmXP5xQs" target="_blank" rel="noopener">3.11 Acceso Directo a Memoria (DMA)</a><div class="meta">Arquitectura de Computadoras UNLP · 5:20 · español</div><div class="why">Qué es el DMA y por qué libera al procesador durante las transferencias con el disco.</div></div></div></div>
+</section>
+
+<section id="dk-direcciones" data-nav="CHS, LBA y sectores fallados" data-p="2">
+<h2>Cómo se direcciona un sector</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Leer.</strong> Lámina 7.</p>
+<div class="dos">
+<div><h4>CHS (Cylinder Head Sector)</h4><p>Formato <b>&lt;cilindro, cabeza, sector en la pista&gt;</b>: la dirección física.</p></div>
+<div><h4>LBA (Logical Block Address)</h4><p>Formato <b>&lt;número de sector&gt;</b>: los sectores numerados de corrido. El <b>controlador tiene una tabla</b> para traducirlos a la posición física.</p></div>
+</div>
+<p>Una memoria flash del controlador guarda una <b>tabla de sectores fallados</b>, inicializada <b>en la fábrica</b>. El sistema la usa cuando formatea el disco, para <b>sacar esos sectores del sistema de archivos</b>.</p>
+<div class="box ana"><div class="bt">Por si piden pasar de CHS a LBA (no está en la lámina)</div>
+<p>Con H cabezas por cilindro y S sectores por pista (los sectores se numeran desde 1): <code>LBA = (C·H + h)·S + (s − 1)</code>. Ejemplo: H = 16, S = 63, CHS = (2, 3, 4) → (2·16 + 3)·63 + 3 = <b>2208</b>.</p></div>
+</section>
+
+<section id="dk-particiones" data-nav="Particiones y swap" data-p="2">
+<h2>Particiones y zona de swap</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Leer.</strong> Lámina 8. La pregunta del PC sin swap salió en el C2 2015 (2.7).</p>
+<p>El disco se puede dividir lógicamente en <b>particiones</b> = <b>conjuntos de cilindros adyacentes</b>. Una partición sirve para:</p>
+<ul>
+<li>Almacenar <b>un sistema de archivos</b> (y así tener varios en el mismo disco).</li>
+<li>Manejar el espacio de <b>SWAP</b>: guardar las páginas (o segmentos) que el sistema descarga durante la paginación (<b>swapping</b>), y la copia del estado de la memoria cuando se <b>suspende</b> el sistema.</li>
+<li>Tener <b>varios sistemas operativos</b> en el mismo disco (<b>multiple boot</b>).</li>
+</ul>
+<p class="yasalio"><span class="pill c">Salió en C2 2015 · 2.7</span> «Es posible instalar un PC Linux sin zona de swap. ¿Cuál es la consecuencia?» La memoria virtual queda limitada al tamaño de la RAM: cuando se llena, el sistema no tiene dónde descargar páginas víctima (no puede hacer swap out de datos modificados), así que no puede cargar páginas nuevas; un proceso que pide memoria no la obtiene (malloc falla) o el sistema tiene que terminar procesos. Tampoco se puede guardar la memoria para suspender el equipo.</p>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=oHAUyPYHC9c" target="_blank" rel="noopener">¿Qué es una partición SWAP en Linux?</a><div class="meta">KeepCoding - Tech School · 6:31 · español · opcional</div><div class="why">Para qué sirve la partición de swap. Opcional.</div></div></div></div>
+</section>
+
+<section id="dk-vfs" data-nav="Linux VFS" data-grp="Linux" data-p="2">
+<h2>El Virtual File System de Linux</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Leer y entender la figura.</strong> Lámina 9 y el apunte del profe sobre el VFS.</p>
+<figure class="fig chica"><img src="img/dk-vfs.png" alt="Aplicación, biblioteca C, interfaz de system calls, VFS, sistemas de archivos ext4 XFS FAT32 NTFS procfs sockfs, buffer cache, device drivers y discos"><figcaption>Lámina 9. De arriba hacia abajo: la aplicación (directo o vía la biblioteca C) → la interfaz de system calls (open, write, read, close) → el VFS con su caché de inodes y de directorios → cada sistema de archivos → el buffer cache → los device drivers → los discos.</figcaption></figure>
+<ul>
+<li>El <b>VFS</b> le da al kernel una <b>interfaz estándar</b> para acceder a archivos y periféricos (<code>open</code>, <code>close</code>, <code>read</code>, <code>write</code>), <b>sin importar el tipo de sistema de archivos</b> o de periférico. Traduce cada llamada a la operación específica de ext4, FAT32, NTFS…</li>
+<li>Algunos módulos son sistemas de archivos que no están en el disco: <b>procfs</b> (datos del kernel en <code>/proc</code>) y <b>sockfs</b> (la red usada como archivo, con read y write).</li>
+<li>El VFS tiene una <b>caché de inodes</b> y una <b>caché de directorios</b>, que funcionan como el buffer cache (con LRU, y se escriben al disco cada cierto tiempo o con <code>sync</code>).</li>
+</ul>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=vwYNfu8OdGw" target="_blank" rel="noopener">¿Que es el VFS en Linux? (Manejo de almacenamiento)</a><div class="meta">ItsZariep · 10:00 · español · opcional</div><div class="why">El VFS como capa común entre las llamadas al sistema y cada sistema de archivos (superbloque, inodes, dentries). Opcional.</div></div></div></div>
+</section>
+
+<section id="dk-driver" data-nav="Device driver y ascensor" data-p="3">
+<h2>El device driver y el algoritmo del ascensor</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> Salió en el C2 2016 (4.4): «Explicar el algoritmo del Ascensor… y sus implicaciones en el driver de entradas/salidas asociado».</p>
+<p>El <b>device driver</b> hace la interfaz entre el sistema y el hardware (el controlador). <b>Maneja colas</b> de los sectores que hay que leer o escribir en cada disco.</p>
+<figure class="fig media"><img src="img/dk-driver.png" alt="Una cola de sectores por disco; las colas se ordenan para minimizar el costo de acceso; el sistema espera un tiempo t antes de hacer la E/S"><figcaption>Lámina 10. Una cola por disco. «Las colas se ordenan para minimizar el costo de acceso a los discos (reordenamiento)» y «el sistema espera un tiempo t antes de realizar la E/S que corresponden a los sectores de cada disco».</figcaption></figure>
+<p>El <b>algoritmo del ascensor</b> reordena los sectores de la cola para <b>evitar idas y vueltas inútiles</b> de las cabezas. El apunte del profe lo describe así: ordenar los bloques para hacer primero la operación más cercana a la posición de la cabeza, y <b>mover la cabeza en la misma dirección</b>, haciendo todas las operaciones <b>hasta la última que hay en esa dirección</b> (cruzando a veces todo el disco); después se devuelve. Como un ascensor que sube dejando gente en cada piso pedido y recién después baja.</p>
+<figure class="fig media"><img src="img/dk-ascensor.png" alt="Disco con cuatro sectores pedidos i, j, k, p y la cola reordenada como p, k, j, i"><figcaption>Lámina 11. La cola llega como i, j, k, p y se reordena como p, k, j, i según la posición de las cabezas.</figcaption></figure>
+<h3>Un ejemplo con números</h3>
+<p>La cabeza está en el cilindro 50 y va subiendo. Llegan pedidos a los cilindros 82, 17, 43, 140, 24, 16, 190 (en ese orden).</p>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Política</th><th>Orden en que atiende</th><th class="num">Cilindros recorridos</th></tr></thead><tbody>
+<tr><td>FIFO (orden de llegada)</td><td>82, 17, 43, 140, 24, 16, 190</td><td class="num">32 + 65 + 26 + 97 + 116 + 8 + 174 = <b>518</b></td></tr>
+<tr><td><b>Ascensor</b></td><td>sube: 82, 140, 190 · baja: 43, 24, 17, 16</td><td class="num">(190 − 50) + (190 − 16) = <b>314</b></td></tr>
+</tbody></table></div>
+<p>Con el ascensor el brazo recorre un 40 % menos. Si te piden el SCAN «de libro» (que llega hasta el borde del disco antes de devolverse), con 200 cilindros serían (199 − 50) + (199 − 16) = 332.</p>
+<div class="box formula"><div class="bt">Respuesta para el C2 2016 4.4</div>
+<p>El driver mantiene una cola de pedidos por disco. En vez de atenderlos en orden de llegada, <b>los ordena por posición</b> y mueve las cabezas en una sola dirección atendiendo todos los pedidos que encuentra, hasta el último en esa dirección; luego invierte el sentido. Así <b>minimiza el movimiento del brazo</b>, que es lo más caro del acceso. <b>Implicaciones para el driver:</b> tiene que <b>mantener y reordenar las colas</b> (una por disco), <b>esperar un tiempo t</b> para juntar pedidos antes de hacer la E/S, y los pedidos <b>ya no se atienden en orden de llegada</b> (uno puede esperar hasta que pase la cabeza). Al terminar cada E/S, el controlador genera una interrupción y el sistema pone en READY al proceso que la esperaba.</p></div>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=wO7vD9Wezyg" target="_blank" rel="noopener">SCAN | ALGORITMO DE PLANIFICACIÓN DE DISCO</a><div class="meta">FNE Profesor - Ciencias de la Computación · 2:24 · español</div><div class="why">El ascensor en dos minutos.</div><div class="min"><b>Ojo:</b> Su SCAN llega hasta el borde del disco antes de devolverse; el ascensor del profe se devuelve en el último pedido.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=P61niS4dEeI" target="_blank" rel="noopener">SO 12 Planificacion de Discos</a><div class="meta">Luis Zelaya UTH · 16:08 · español</div><div class="why">FIFO, SSTF, SCAN y C-SCAN con el ejemplo clásico de Stallings (cabeza en 100); el SCAN desde el minuto 13:03. Es el mismo ejemplo de la Parte 3 del simulacro.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=sFccrx_sYX8" target="_blank" rel="noopener">PLANIFICACIÓN DE DISCO | FIFO | SSTF | LIFO | SCAN | C-SCAN | F-SCAN | LOOK | C-LOOK</a><div class="meta">FNE Profesor - Ciencias de la Computación · 24:22 · español</div><div class="why">Todos los algoritmos de planificación de disco. Solo si te interesa el tema: el ramo pide el ascensor.</div></div></div></div>
+</section>
+
+<section id="dk-buffer" data-nav="El buffer cache" data-p="3">
+<h2>El buffer cache</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo y saber los dos diagramas.</strong> Láminas 12 a 14 y el apunte del VFS. Ningún certamen anterior lo pregunta (en 2016 no estaba en las láminas), pero ahora tiene tres láminas con diagramas propios: es candidato natural a pregunta.</p>
+<div class="dos">
+<div><h4>Leer un sector</h4><ol><li>Se calcula un <b>hash</b> de &lt;disco, sector&gt;.</li><li>¿Está en el cache? <b>Sí</b> → se entrega de inmediato (INTR «sector OK»).</li><li><b>No</b> → se <b>lee del disco</b> (vía el driver), se <b>agrega al cache</b> y se entrega.</li></ol></div>
+<div><h4>Escribir un sector</h4><ol><li>Hash de &lt;disco, sector&gt;.</li><li>¿Está en el cache? <b>Sí</b> → se escriben los datos <b>en el cache</b> y el bloque queda <b>marcado como modificado</b>.</li><li><b>No</b> → primero se <b>lee del disco</b> y se agrega al cache; luego se escribe en el cache.</li></ol></div>
+</div>
+<div class="dos">
+<figure class="fig"><img src="img/dk-bc-lectura.png" alt="Diagrama de lectura: hash, ¿en cache?, sí entrega, no lee del disco y agrega al cache LRU"><figcaption>Lámina 12, lectura.</figcaption></figure>
+<figure class="fig"><img src="img/dk-bc-escritura.png" alt="Diagrama de escritura: hash, ¿en cache?, si no lee del disco y agrega al cache; luego escribe los datos"><figcaption>Lámina 13, escritura.</figcaption></figure>
+</div>
+<ul>
+<li>El cache <b>no depende del sistema de archivos</b>: es un cache de <b>sectores/bloques</b>.</li>
+<li>Cuando se escribe un bloque del cache, el sistema lo <b>marca como modificado</b> (como el bit D de la paginación).</li>
+<li><b>Cada Δt (unos 30 segundos en Linux)</b> el sistema escribe físicamente en el disco los bloques modificados. El comando <b><code>sync</code></b> lo fuerza antes. Sirve para no perder datos si el sistema tiene una falla grave.</li>
+<li>Si el cache está lleno y hay que agregar un bloque, se saca una <b>víctima con LRU</b> (Least Recently Used), igual que en reemplazo de páginas.</li>
+<li>En Linux el tamaño del cache es <b>dinámico</b>: crece si hay memoria libre y mucha E/S; si hay page faults y falta memoria, se achica (en el extremo, desaparece).</li>
+</ul>
+<div class="box warn"><div class="bt">La pregunta que se puede armar con esto</div>
+<p>«¿Qué pasa si se corta la luz justo antes del sync?» Se pierden todas las escrituras hechas en bloques del cache que todavía no se escribían en el disco: hasta unos 30 segundos de cambios. Por eso existe <code>sync</code>, y por eso apagar el equipo con el interruptor puede dañar archivos.</p></div>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=Ceic4t1lLdg" target="_blank" rel="noopener">Buffer Cache de Unix System V</a><div class="meta">ISO-SO INFO UNLP · 8:32 · español</div><div class="why">El buffer cache con su hash por dispositivo y bloque, la lista libre y los bloques modificados que se escriben después: es la lámina 12 contada con calma. Los cinco casos de búsqueda desde el minuto 4:36.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=2CIx1zBw7K8" target="_blank" rel="noopener">What are Disk Cache &amp; Buffers?</a><div class="meta">Nostalgia Nerd · 4:29 · inglés, con doblaje automático al español · opcional</div><div class="why">Por qué existe un cache de disco y qué pasa con las escrituras pendientes. Opcional.</div></div></div></div>
+</section>
+
+<section id="dk-asignacion" data-nav="Bloques y tablas de asignación" data-grp="Sistemas de archivos" data-p="3">
+<h2>Asignación del espacio: bloques y tablas</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> Láminas 15 a 18.</p>
+<p>Un disco grande tiene muchísimos sectores, así que el sistema trabaja con <b>bloques</b> = un número fijo de sectores. Necesita <b>tablas de asignación</b> para saber qué bloques están <b>ocupados</b> y cuáles <b>libres</b>, y esas tablas tienen que ser de un tamaño razonable (¿caben en la memoria? ¿qué pasa con discos de varios TB?). Además hay un <b>costo de gestión</b>: los algoritmos de asignación de bloques y sus heurísticas.</p>
+<div class="dos">
+<figure class="fig"><img src="img/dk-bits.png" alt="Tabla de bits: un bit por bloque, 0 libre y 1 ocupado"><figcaption>Lámina 16, <b>tabla de bits</b> (tipo FAT16/32): un bit por bloque, 0 = libre, 1 = ocupado.</figcaption></figure>
+<figure class="fig"><img src="img/dk-blockchain.png" alt="Block chain table: cada entrada dice libre o el siguiente bloque del archivo"><figcaption>Lámina 17, <b>block chain table</b>: la misma tabla sirve para los libres y para encadenar los bloques de cada archivo.</figcaption></figure>
+</div>
+<p>Lo que dice la lámina 18 de estas tablas:</p>
+<ul>
+<li>Pueden ser <b>muy grandes</b> y ocupar mucha memoria. Se reducen si se maneja una sola partición, pero con los discos actuales eso no soluciona el problema.</li>
+<li><b>Buscar un bloque libre es fácil</b>; buscar <b>bloques libres adyacentes</b> tiene un <b>costo importante</b>.</li>
+<li>La tabla sirve para el espacio libre <b>y</b> para los archivos, y también para marcar los <b>bloques fallados</b>.</li>
+</ul>
+<h3>Cuánto ocupan (para entender el problema)</h3>
+<div class="cuenta">Disco de 4 GB con bloques de 4 KB:  2³² / 2¹² = 2²⁰ ≈ 1 millón de bloques
+  Tabla de bits (1 bit por bloque):      2²⁰ bits = 128 KB
+  Tabla tipo FAT (4 bytes por bloque):   2²⁰ · 4 B = 4 MB     ← el número de la lámina 22
+Disco de 1 TB con bloques de 4 KB:  2⁴⁰ / 2¹² = 2²⁸ bloques
+  Tabla tipo FAT:                        2²⁸ · 4 B = 1 GB en memoria</div>
+</section>
+
+<section id="dk-contigua" data-nav="Contigua y por grupos" data-p="3">
+<h2>Asignación contigua y por grupos de bloques</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> C2 2016 4.2 («¿Qué tipo de algoritmo debe usar el sistema para asignar espacio de disco a un archivo nuevo?») y 4.3 («desventajas de la gestión continua»).</p>
+<p><b>Asignación contigua (lineal):</b> cada archivo ocupa un conjunto de <b>bloques consecutivos</b>; el descriptor solo necesita dónde empieza y cuántos son.</p>
+<figure class="fig chica"><img src="img/dk-contigua.png" alt="Descriptor de archivo que apunta a tres bloques contiguos del disco"><figcaption>Lámina 19.</figcaption></figure>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Desventajas (lámina 20)</th><th>Ventaja</th></tr></thead><tbody>
+<tr><td><ul>
+<li>Hay que <b>conocer el tamaño del archivo al crearlo</b>: muy poco realista en un sistema moderno.</li>
+<li>Hay que <b>buscar bloques libres contiguos</b> con <b>FIRST_FIT, BEST_FIT o WORST_FIT</b>: costo demasiado alto en un disco duro.</li>
+<li><b>Fragmentación externa</b> del disco.</li>
+<li>El <b>crecimiento del archivo es muy difícil</b> (si el bloque siguiente está ocupado, hay que moverlo).</li>
+<li><b>Compactar</b> el disco (desfragmentar) cuesta muchísimo.</li></ul></td>
+<td>Acceso <b>secuencial y directo fácil</b>: el bloque n está en inicio + n.</td></tr>
+</tbody></table></div>
+<p class="yasalio"><span class="pill c">Salió en C2 2016 · 4.2</span> Respuesta: un algoritmo de asignación de memoria continua: <b>FIRST_FIT</b> (el primer hueco donde cabe), <b>BEST_FIT</b> (el que deja el sobrante más chico) o <b>WORST_FIT</b> (el que deja el sobrante más grande), igual que en memoria lineal del C2, pero sobre bloques del disco.</p>
+<p><b>Asignación por grupos de bloques (clusters):</b> el archivo se guarda en <b>varios grupos</b>; los grupos no son contiguos entre sí, pero los bloques de cada grupo sí. El descriptor tiene la <b>lista de grupos</b>. Es un punto medio: permite crecer agregando grupos.</p>
+<figure class="fig media"><img src="img/dk-clusters.png" alt="Descriptor con Grupo 1, Grupo 2 y Grupo 3, cada uno de bloques contiguos en distintas partes del disco"><figcaption>Lámina 21.</figcaption></figure>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=JKWh1ozoCC4" target="_blank" rel="noopener">Sistemas Operativos Empotrados S12 18 Asignación contigua</a><div class="meta">ERA Ingeniería · 2:06 · español</div><div class="why">Asignación contigua: el directorio guarda inicio y largo.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=3uQRIDOwxeI" target="_blank" rel="noopener">Sistemas Operativos Empotrados S11 13 Asignación enlazada</a><div class="meta">ERA Ingeniería · 2:42 · español</div><div class="why">Cada bloque apunta al siguiente: es la idea de la block chain table (en FAT la cadena está en la tabla, no en los bloques).</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=oOgI0EtnxAY" target="_blank" rel="noopener">Sistemas Operativos Empotrados S11 14 Asignación indexada</a><div class="meta">ERA Ingeniería · 2:38 · español</div><div class="why">Un bloque índice con la lista de bloques del archivo: la tabla indexada.</div></div></div></div>
+</section>
+
+<section id="dk-fat" data-nav="FAT" data-p="2">
+<h2>FAT (File Allocation Table)</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Leer.</strong> Lámina 22.</p>
+<ul>
+<li>Es una estructura de tipo <b>block chain table</b>: un <b>descriptor de archivo simple</b> (solo el primer bloque) y una <b>tabla global en la memoria</b> donde cada entrada dice cuál es el bloque siguiente del archivo.</li>
+<li><b>Problema:</b> con un disco de 4 GB (muy poco) y bloques de 4 KB, la tabla ocupa cerca de <b>4 MB</b>; para discos grandes es demasiado.</li>
+<li>Permite acceso secuencial e indexado, pero <b>poco eficiente</b> (para llegar al bloque n hay que seguir la cadena n veces).</li>
+<li>Por la persistencia del sistema de archivos, hay que <b>escribir frecuentemente la tabla en el disco</b>.</li>
+</ul>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=GaKwFW_n7GM" target="_blank" rel="noopener">El sistema de archivos FAT</a><div class="meta">Universitat Politècnica de València - UPV · 8:05 · español</div><div class="why">Clusters, la tabla FAT como cadena y sus límites de tamaño. Bien explicado.</div></div></div></div>
+</section>
+
+<section id="dk-indexada" data-nav="Tabla indexada" data-p="3">
+<h2>Tabla de archivos indexada</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> Láminas 23 y 24.</p>
+<p>Es el <b>método más usado</b> (Windows, UNIX, Linux): el <b>descriptor de cada archivo contiene directamente la lista de los bloques</b> que ocupa.</p>
+<figure class="fig chica"><img src="img/dk-indexada.png" alt="Descriptor con Bloque 1 a Bloque K apuntando a bloques dispersos del disco"><figcaption>Lámina 24.</figcaption></figure>
+<ul>
+<li><b>No hay fragmentación</b> (externa): los bloques pueden estar en cualquier parte.</li>
+<li>El sistema maneja una tabla de asignación de bloques y la <b>lista de bloques libres</b>; <b>no hay que buscar bloques contiguos</b>: es más eficiente.</li>
+<li>Un archivo <b>puede crecer sin problema</b>.</li>
+<li>Sirve para <b>cualquier capacidad de disco</b>.</li>
+<li><b>Una parte de la tabla está en el disco</b> (no hace falta tenerla entera en memoria, como la FAT).</li>
+</ul>
+</section>
+
+<section id="dk-ufs" data-nav="UNIX: superblock e inodes" data-p="3">
+<h2>UNIX/Linux: superblock e inodes</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo y saber dibujar el inode.</strong> Láminas 25 a 27. C2 2016 4.5: «¿Cuáles son las ventajas del sistema de archivos UFS, que usa hasta 3 niveles de indirección para encontrar los bloques de un archivo?»</p>
+<p>UNIX/Linux usan una <b>tabla de archivo indexada a 3 niveles</b>:</p>
+<ul>
+<li>El <b>SuperBlock</b> contiene la <b>definición del sistema de archivos</b>: el tipo (ext3, ext4, ufs, xfs, reiserfs…) y el tamaño (número de inodes…). Hay <b>copias</b> del superblock repartidas en el disco: si el original se daña, el sistema de archivos se puede recuperar.</li>
+<li>Los <b>inodes</b> son los <b>descriptores de archivos</b>.</li>
+</ul>
+<figure class="fig"><img src="img/dk-superblock.png" alt="Boot Block, Super Block, inodes, Data Blocks, y copias 1 y 2 del Super Block más adelante"><figcaption>Lámina 25: Boot Block, Super Block, la zona de inodes, los bloques de datos y las copias del Super Block.</figcaption></figure>
+<h3>Qué tiene un inode</h3>
+<div class="dos">
+<div><ul>
+<li><b>File Type</b> (archivo, directorio…)</li>
+<li><b>Link Count</b> (cuántos nombres apuntan a él)</li>
+<li><b>UID</b> y <b>GID</b> (dueño y grupo)</li>
+<li><b>Permisos</b></li>
+<li><b>Tamaño</b> del archivo</li>
+<li><b>Fechas</b></li></ul></div>
+<div><ul>
+<li><b>Direcciones de los primeros 10 bloques</b> (directos)</li>
+<li><b>Indirección simple</b>: un bloque lleno de direcciones de bloques</li>
+<li><b>Indirección doble</b>: un bloque de direcciones de bloques de direcciones</li>
+<li><b>Indirección triple</b>: un nivel más</li></ul></div>
+</div>
+<figure class="fig"><img src="img/dk-inode-indir.png" alt="Inode con 10 bloques directos y las indirecciones simple, doble y triple con bloques de nivel 1, 2 y 3"><figcaption>Lámina 27.</figcaption></figure>
+<h3>Del proceso al inode: las tablas de archivos abiertos</h3>
+<figure class="fig media"><img src="img/dk-inode-tablas.png" alt="Tabla de archivos abiertos de cada proceso apuntando a descriptores de la tabla global, con posición de lectura y escritura, que apuntan al inode"><figcaption>Lámina 26. Cada proceso tiene su <b>tabla de archivos abiertos</b>; cada entrada apunta a un <b>descriptor</b> en la <b>tabla global</b> del sistema (<i>System Wide Opened Files Table</i>), que guarda la <b>posición de lectura y de escritura</b> y apunta al <b>inode</b>. Dos procesos pueden tener descriptores distintos del mismo inode.</figcaption></figure>
+<div class="box formula"><div class="bt">Respuesta para el C2 2016 4.5</div>
+<ul>
+<li>Los <b>archivos chicos</b> (hasta 10 bloques) se leen <b>directo desde el inode</b>, sin accesos extra: la mayoría de los archivos son chicos.</li>
+<li>Los <b>archivos grandes</b> también caben: con las indirecciones se llega a <b>terabytes</b> (ver el cálculo de abajo), y el espacio de índices <b>crece solo cuando el archivo crece</b>.</li>
+<li>No hay fragmentación externa, no hay que buscar bloques contiguos y el archivo crece sin moverse.</li>
+<li>A cualquier bloque se llega en <b>pocos accesos</b> (a lo más 4: tres bloques de índices y el dato).</li>
+<li>En memoria solo hace falta el inode de los archivos abiertos, no una tabla gigante de todo el disco como la FAT.</li></ul></div>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=5FuTrvSWPwc" target="_blank" rel="noopener">Sistemas Operativos Empotrados S12 21 Inode</a><div class="meta">ERA Ingeniería · 4:53 · español</div><div class="why">La idea del inode: metadatos, bloques directos y las indirecciones simple, doble y triple para archivos cada vez más grandes.</div><div class="min"><b>Ojo:</b> Usa 12 bloques directos (como ext2/ext3 reales) y redondea mal el tamaño que alcanza la indirección doble. En el certamen: 10 directos, como la lámina, y el cálculo de la página 3.</div></div></div></div>
+</section>
+
+<section id="dk-calculos" data-nav="Cálculos con el inode" data-p="2">
+<h2>Cálculos con el inode</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Hacer una vez.</strong> No está en las láminas como ejercicio, pero es la pregunta numérica natural del inode y sirve para justificar la 4.5.</p>
+<p>Datos típicos: bloques de <b>4 KB</b> y direcciones de <b>4 bytes</b> → un bloque de índices guarda <b>4096 / 4 = 1024 direcciones</b>.</p>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Nivel</th><th class="num">Bloques que alcanza</th><th class="num">Tamaño</th><th>Bloques del archivo (desde 0)</th><th class="num">Accesos a disco</th></tr></thead><tbody>
+<tr><td>Directos</td><td class="num">10</td><td class="num">40 KB</td><td>0 a 9</td><td class="num">1</td></tr>
+<tr><td>Indirección simple</td><td class="num">1024</td><td class="num">4 MB</td><td>10 a 1033</td><td class="num">2</td></tr>
+<tr><td>Indirección doble</td><td class="num">1024² = 1 048 576</td><td class="num">4 GB</td><td>1034 a 1 049 609</td><td class="num">3</td></tr>
+<tr><td>Indirección triple</td><td class="num">1024³ ≈ 1,07·10⁹</td><td class="num">4 TB</td><td>desde 1 049 610</td><td class="num">4</td></tr>
+<tr class="tot"><td>Archivo máximo</td><td class="num">10 + 1024 + 1024² + 1024³</td><td class="num">≈ 4 TB</td><td></td><td></td></tr>
+</tbody></table></div>
+<p>«Accesos a disco» supone que el inode ya está en memoria (en la caché de inodes, porque el archivo está abierto) y cuenta los bloques de índices más el bloque de datos.</p>
+<h3>Ejemplo: ¿cuántos accesos para leer el byte 50 000 000 de un archivo?</h3>
+<ol>
+<li>Bloque del archivo: 50 000 000 / 4096 = <b>12 207</b> (con resto 128).</li>
+<li>12 207 es mayor que 1033 y menor que 1 049 609 → está en la <b>indirección doble</b>.</li>
+<li>Accesos: bloque de índices nivel 1 + bloque de índices nivel 2 + bloque de datos = <b>3 accesos</b>.</li>
+</ol>
+<p>Con bloques de <b>1 KB</b> (256 direcciones por bloque), el máximo es 10 + 256 + 256² + 256³ bloques ≈ <b>16 GB</b>. Cambiar el tamaño de bloque cambia mucho el máximo.</p>
+</section>
+
+<section id="dk-readahead" data-nav="Read Ahead" data-p="1">
+<h2>Lectura anticipada (Read Ahead)</h2>
+<p class="prio"><span class="lv p1">Probabilidad baja</span><strong>Pasar por encima.</strong> Fue la pregunta extra del C2 2016 (5.1, +5 puntos); no está en las láminas de este año.</p>
+<p>Cuando el sistema nota que un proceso lee un archivo <b>de forma secuencial</b>, lee por adelantado los bloques siguientes y los deja en el <b>buffer cache</b>. <b>¿Por qué es interesante?</b> El siguiente <code>read()</code> encuentra los datos en memoria y el proceso no se bloquea esperando al disco; además, leer bloques seguidos aprovecha que el brazo ya está en el lugar (sin búsqueda ni espera de rotación extra), y la E/S se hace mientras el proceso procesa lo anterior.</p>
+</section>
+
+<section id="ej-cert3" data-nav="Lo que preguntaron otros años" data-grp="Para practicar" data-p="3">
+<h2>Lo que preguntaron otros años</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Responder sin mirar.</strong> La sección «Gestión del Disco» del C2 2016 es el mejor modelo que hay para esta parte.</p>
+<details class="ex"><summary>C2 2016 · 4.1 · Explicar la noción de cilindro (5 pts) <span class="tag">sin pauta</span></summary><div class="body">
+<p>Conjunto de pistas ubicadas a la misma distancia del centro en todas las caras de los platos. Como todas las cabezas se mueven juntas, en una posición del brazo se puede leer todo un cilindro sin moverlo, y mover el brazo es lo más caro. Ver <a href="#dk-fisica">estructura física</a>.</p></div></details>
+<details class="ex"><summary>C2 2016 · 4.2 · ¿Qué algoritmo usar para asignar espacio contiguo a un archivo nuevo? (5 pts) <span class="tag">sin pauta</span></summary><div class="body">
+<p>Un algoritmo de asignación continua: FIRST_FIT, BEST_FIT o WORST_FIT sobre los huecos de bloques libres consecutivos (explica cada uno en una línea). Ver <a href="#dk-contigua">contigua</a>.</p></div></details>
+<details class="ex"><summary>C2 2016 · 4.3 · Desventajas de la gestión continua de archivos (5 pts) <span class="tag">sin pauta</span></summary><div class="body">
+<p>Hay que conocer el tamaño al crear; fragmentación externa; crecer es muy difícil; buscar huecos es caro; compactar (desfragmentar) cuesta muchísimo.</p></div></details>
+<details class="ex"><summary>C2 2016 · 4.4 · Algoritmo del ascensor e implicaciones en el driver (5 pts) <span class="tag">sin pauta</span></summary><div class="body">
+<p>Ver la <a href="#dk-driver">respuesta completa</a>: reordenar la cola por posición, barrer en un sentido hasta el último pedido y devolverse; el driver mantiene y ordena colas por disco, espera un tiempo t para juntar pedidos y ya no atiende por orden de llegada.</p></div></details>
+<details class="ex"><summary>C2 2016 · 4.5 · Ventajas de UFS con 3 niveles de indirección (5 pts) <span class="tag">sin pauta</span></summary><div class="body">
+<p>Ver la <a href="#dk-ufs">respuesta completa</a>: archivos chicos en un acceso, archivos enormes posibles, índices que crecen con el archivo, sin fragmentación externa, pocos accesos a cualquier bloque.</p></div></details>
+<details class="ex"><summary>C2 2016 · 5.1 (extra) · ¿Por qué es interesante el Read Ahead? <span class="tag">sin pauta</span></summary><div class="body"><p>Ver <a href="#dk-readahead">Read Ahead</a>.</p></div></details>
+<details class="ex"><summary>C2 2015 · 2.7 · Un PC Linux sin zona de swap <span class="tag">sin pauta</span></summary><div class="body"><p>Ver <a href="#dk-particiones">particiones y swap</a>.</p></div></details>
+</section>
+
+<nav class="pager"><a href="2-Procesos-Linux.html"><small>Anterior</small>Procesos Linux</a><a href="4-Ejercicios-por-pregunta.html" style="text-align:right"><small>Siguiente</small>Ejercicios por pregunta</a></nav>
+</main>
+</div>
+<button class="btn backtop" id="backtop" type="button">↑ Arriba</button>
+<script>
+(function(){
+  var root=document.documentElement;
+  function setTheme(t){ if(t){root.setAttribute('data-theme',t);} try{localStorage.setItem('so-c3-theme',t||'');}catch(e){} }
+  try{var st=localStorage.getItem('so-c3-theme'); if(st) root.setAttribute('data-theme',st);}catch(e){}
+  var tb=document.getElementById('themeBtn');
+  if(tb) tb.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+    setTheme(cur==='dark'?'light':'dark');
+  });
+  var pb=document.getElementById('printBtn'); if(pb) pb.addEventListener('click',function(){
+    document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','');}); window.print();});
+  var ob=document.getElementById('openAll'); if(ob) ob.addEventListener('click',function(){
+    var ds=document.querySelectorAll('details.ex'); var anyClosed=[].some.call(ds,function(d){return !d.open;});
+    ds.forEach(function(d){d.open=anyClosed;}); ob.textContent=anyClosed?'Cerrar ejercicios':'Abrir ejercicios';});
+  var sb=document.getElementById('sidebar'), sc=document.getElementById('scrim'), mt=document.getElementById('menuToggle');
+  function closeM(){sb.classList.remove('open');sc.classList.remove('on');}
+  if(mt) mt.addEventListener('click',function(){sb.classList.toggle('open');sc.classList.toggle('on');});
+  if(sc) sc.addEventListener('click',closeM);
+  var bt=document.getElementById('backtop');
+  if(bt) bt.addEventListener('click',function(){window.scrollTo({top:0});});
+
+  var links=[].slice.call(document.querySelectorAll('#nav a.sec'));
+  links.forEach(function(a){a.addEventListener('click',function(){ if(window.innerWidth<=900) closeM(); });});
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  var ticking=false;
+  function sync(){
+    ticking=false;
+    if(bt) bt.classList.toggle('on',window.scrollY>900);
+    var y=window.scrollY+120, idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top+window.scrollY<=y) idx=i;
+    }
+    if((window.innerHeight+window.scrollY)>=document.body.scrollHeight-4) idx=targets.length-1;
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+    var act=links[idx];
+    if(act && sb && window.innerWidth>900){
+      var top=act.offsetTop, h=act.offsetHeight;
+      if(top<sb.scrollTop+60 || top+h>sb.scrollTop+sb.clientHeight-60){ sb.scrollTop=top-sb.clientHeight/2; }
+    }
+  }
+  window.addEventListener('scroll',function(){ if(!ticking){ticking=true;requestAnimationFrame(sync);} },{passive:true});
+  window.addEventListener('load',sync);
+  sync();
+
+  /* Pistas de a una */
+  document.querySelectorAll('.hints').forEach(function(h){
+    var btn=h.querySelector('.hint-btn'), items=[].slice.call(h.querySelectorAll('li')), n=0;
+    if(!btn) return;
+    function lab(){ btn.textContent = n<items.length ? ('Ver pista '+(n+1)+' de '+items.length) : 'No hay más pistas'; btn.disabled = n>=items.length; }
+    lab();
+    btn.addEventListener('click',function(){ if(n<items.length){ items[n].hidden=false; n++; lab(); } });
+  });
+
+  /* Comprobar resultados */
+  function candidatos(txt){
+    var s=String(txt).trim().replace(/[\s$%]/g,'').replace(/−/g,'-');
+    if(!s) return [];
+    var out=[], a=s.replace(/\./g,'').replace(',','.'), b=s.replace(/,/g,'');
+    [a,b].forEach(function(x){ if(/^-?\d*\.?\d+$/.test(x)){ var v=parseFloat(x); if(!isNaN(v)) out.push(v); } });
+    return out;
+  }
+  function fmt(v,kind){
+    if(kind==='pct') return v.toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:4})+' %';
+    if(kind==='num') return v.toLocaleString('es-CL',{maximumFractionDigits:4});
+    return '$'+Math.round(v).toLocaleString('es-CL');
+  }
+  document.querySelectorAll('.chk').forEach(function(c){
+    var inp=c.querySelector('input,select'), btn=c.querySelector('button'), res=c.querySelector('.res');
+    if(!inp||!btn||!res) return;
+    if(inp.tagName==='SELECT'){
+      btn.addEventListener('click',function(){
+        inp.classList.remove('ok','bad'); res.classList.remove('ok','bad');
+        if(!inp.value){ res.textContent=''; return; }
+        var ok=inp.value===inp.getAttribute('data-ans');
+        inp.classList.add(ok?'ok':'bad'); res.classList.add(ok?'ok':'bad');
+        res.textContent=ok?'Correcto.':('No es. '+(inp.getAttribute('data-msg')||'Revisa la pista.'));
+      });
+      return;
+    }
+    var ans=parseFloat(inp.getAttribute('data-ans')), tol=parseFloat(inp.getAttribute('data-tol')||'0');
+    var kind=inp.getAttribute('data-kind')||'money', errs=[];
+    try{ errs=JSON.parse(inp.getAttribute('data-errs')||'[]'); }catch(e){ errs=[]; }
+    function cerca(v,x,t){ return Math.abs(v-x)<=t; }
+    function revisar(){
+      var cs=candidatos(inp.value);
+      inp.classList.remove('ok','bad'); res.classList.remove('ok','bad');
+      if(!cs.length){ res.textContent=''; return; }
+      var prueba=[];
+      cs.forEach(function(v){ prueba.push(v); if(kind==='pct') prueba.push(v*100); });
+      var bien=prueba.some(function(v){ return cerca(v,ans,tol); });
+      if(bien){
+        inp.classList.add('ok'); res.classList.add('ok');
+        res.textContent='Correcto. La pauta da '+fmt(ans,kind)+'.';
+        return;
+      }
+      inp.classList.add('bad'); res.classList.add('bad');
+      var msg=null;
+      errs.forEach(function(e){ if(msg) return; if(prueba.some(function(v){ return cerca(v,e[0],e[1]); })) msg=e[2]; });
+      res.textContent = msg ? ('No es. '+msg) : ('No coincide. '+(inp.getAttribute('data-msg')||'Revisa el procedimiento con las pistas.'));
+    }
+    btn.addEventListener('click',revisar);
+    inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); revisar(); } });
+  });
+
+  /* Banco de verdadero o falso */
+  if(window.VFBANK){
+    var TAGS=window.VFTAGS||{}, KEY='imafi-c2vf-wrong';
+    var loadW=function(){ try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return {};} };
+    var saveW=function(w){ try{localStorage.setItem(KEY,JSON.stringify(w));}catch(e){} };
+    var shuffle=function(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; };
+    document.querySelectorAll('.vfquiz').forEach(function(box){
+      var BANK=window.VFBANK, stt={ok:0,done:0,total:0}, current=BANK.slice();
+      var bar='<div class="qz-bar"><select class="qz-tag"><option value="all">Todos los temas ('+BANK.length+')</option>';
+      Object.keys(TAGS).forEach(function(k){ var c=BANK.filter(function(q){return q.t===k;}).length; if(c) bar+='<option value="'+k+'">'+TAGS[k]+' ('+c+')</option>'; });
+      var nAy=BANK.filter(function(q){return q.ay;}).length;
+      bar+='</select><select class="qz-src"><option value="all">Todas las fuentes</option><option value="ay">Solo las de las ayudantías ('+nAy+')</option><option value="new">Solo las nuevas ('+(BANK.length-nAy)+')</option></select>'+
+        '<button class="btn primary qz-sim">Simulacro: 10 al azar</button><button class="btn qz-wrong">Solo las que fallé</button>'+
+        '<button class="btn qz-show">Ver todas las respuestas</button><button class="btn qz-re">Reiniciar</button><span class="qz-score"></span></div><div class="qz-list"></div>';
+      box.innerHTML=bar;
+      function upd(){ box.querySelector('.qz-score').textContent=stt.ok+' / '+stt.done+' correctas · '+stt.total+' afirmaciones'; }
+      function reveal(d,q){ d.classList.add('done'); d.querySelectorAll('.opt')[q.a?0:1].classList.add('ok'); }
+      function render(list, mostrar){
+        var cont=box.querySelector('.qz-list'); cont.innerHTML=''; stt.ok=0; stt.done=0; stt.total=list.length; upd();
+        list.forEach(function(q,i){
+          var d=document.createElement('div'); d.className='qz'; d.setAttribute('data-id',q.id);
+          d.innerHTML='<div class="qh"><span class="qn">'+(i+1)+'.</span><span class="pill a">'+(TAGS[q.t]||q.t)+'</span>'+(q.ay?'<span class="pill c">Ayudantía</span>':'')+'</div><p class="qt">'+q.q+'</p>'+
+            '<p class="jtxt">Antes de elegir, di (o escribe) tu justificación.</p>'+
+            '<button class="opt" data-v="1"><span class="l">V</span><span>Verdadero</span></button><button class="opt" data-v="0"><span class="l">F</span><span>Falso</span></button>'+
+            '<div class="exp"><b>'+(q.a?'Verdadero.':'Falso.')+'</b> '+q.j+(q.tr?'<span class="trampa"><b>La trampa:</b> '+q.tr+'</span>':'')+'<div class="src">Fuente: '+q.src+'</div></div>';
+          d.querySelectorAll('.opt').forEach(function(b){ b.addEventListener('click',function(){
+            if(d.classList.contains('done')) return;
+            var v=b.getAttribute('data-v')==='1'; reveal(d,q); var w=loadW();
+            if(v!==q.a){ b.classList.add('bad'); w[q.id]=1; } else { stt.ok++; delete w[q.id]; }
+            saveW(w); stt.done++; upd(); });});
+          if(mostrar) reveal(d,q);
+          cont.appendChild(d);
+        });
+      }
+      var sel=box.querySelector('.qz-tag'), src=box.querySelector('.qz-src');
+      function pool(){ return BANK.filter(function(q){
+        return (sel.value==='all'||q.t===sel.value) && (src.value==='all'||(src.value==='ay')===!!q.ay); }); }
+      render(current,false);
+      sel.addEventListener('change',function(){ current=pool(); render(current,false); });
+      src.addEventListener('change',function(){ current=pool(); render(current,false); });
+      box.querySelector('.qz-re').addEventListener('click',function(){ render(current,false); });
+      box.querySelector('.qz-show').addEventListener('click',function(){ render(current,true); });
+      box.querySelector('.qz-sim').addEventListener('click',function(){ current=shuffle(pool()).slice(0,10); render(current,false); box.scrollIntoView(); });
+      box.querySelector('.qz-wrong').addEventListener('click',function(){ var w=loadW(); var l=BANK.filter(function(q){return w[q.id];});
+        if(!l.length){ alert('No tienes afirmaciones falladas guardadas (o tu navegador no guarda datos locales).'); return; } current=l; render(current,false); });
+    });
+  }
+})();
+
+</script>
+</body>
+</html>

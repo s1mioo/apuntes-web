@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="author" content="Gabriel Quezada">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards · Certamen 3 SO</title>
+<style>
+
+:root{
+  --bg:#f7f7f5; --panel:#ffffff; --ink:#1f2330; --muted:#5b6172;
+  --line:#e6e6ea; --brand:#1d6fa5; --brand-soft:#e4f0f8;
+  --accent:#0e7a5f; --accent-soft:#e3f4ee;
+  --warn:#c2410c; --warn-soft:#fdecdf;
+  --ex:#7c3aed; --ex-soft:#f1eafe;
+  --ana:#b4306e; --ana-soft:#fce8f1;
+  --cert:#a16207; --cert-soft:#fdf5d8;
+  --ok:#0e7a5f; --ok-soft:#dff3ea; --no:#c0392b; --no-soft:#fbe4e1;
+  --code:#f0f1f4;
+  --g-mov:#f3f3f6; --g-sal:#edf1ff; --g-inv:#e6f5ef; --g-res:#fdf0e6;
+  --shadow:0 1px 3px rgba(20,20,40,.06),0 6px 24px rgba(20,20,40,.05);
+  --sidew:300px;
+}
+:root[data-theme="dark"]{
+  --bg:#14161c; --panel:#1b1e26; --ink:#e8eaf0; --muted:#a2a8ba;
+  --line:#2a2e39; --brand:#63b3e8; --brand-soft:#152a3a;
+  --accent:#4fd1ab; --accent-soft:#16302a;
+  --warn:#f5a15f; --warn-soft:#3a2413;
+  --ex:#c4a6ff; --ex-soft:#271c3d;
+  --ana:#ff9ec4; --ana-soft:#3a1a2a;
+  --cert:#f2c94c; --cert-soft:#332a10;
+  --ok:#4fd1ab; --ok-soft:#153129; --no:#ff8a80; --no-soft:#3a1c1a;
+  --code:#232733;
+  --g-mov:#20232c; --g-sal:#1d2436; --g-inv:#162a24; --g-res:#2f2318;
+  --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14161c; --panel:#1b1e26; --ink:#e8eaf0; --muted:#a2a8ba;
+    --line:#2a2e39; --brand:#63b3e8; --brand-soft:#152a3a;
+    --accent:#4fd1ab; --accent-soft:#16302a;
+    --warn:#f5a15f; --warn-soft:#3a2413;
+    --ex:#c4a6ff; --ex-soft:#271c3d;
+    --ana:#ff9ec4; --ana-soft:#3a1a2a;
+    --cert:#f2c94c; --cert-soft:#332a10;
+    --ok:#4fd1ab; --ok-soft:#153129; --no:#ff8a80; --no-soft:#3a1c1a;
+    --code:#232733;
+    --g-mov:#20232c; --g-sal:#1d2436; --g-inv:#162a24; --g-res:#2f2318;
+    --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.62;font-size:16.5px;-webkit-font-smoothing:antialiased}
+.layout{display:flex;align-items:flex-start}
+.sidebar{width:var(--sidew);flex:0 0 var(--sidew);position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--panel);border-right:1px solid var(--line);padding:22px 14px 60px}
+.content{flex:1 1 auto;min-width:0;padding:38px clamp(16px,4vw,64px) 120px;max-width:1040px;margin:0 auto}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.brand .dot{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--accent));
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:0 0 auto}
+.brand h1{font-size:15px;margin:0;line-height:1.2}
+.brand small{color:var(--muted);font-size:12px;display:block}
+nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 8px 6px;font-weight:700}
+nav a{display:block;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:7px;font-size:13.5px;opacity:.85}
+nav a:hover{background:var(--brand-soft);opacity:1}
+nav a.active{background:var(--brand-soft);color:var(--brand);font-weight:600;opacity:1}
+nav a.sec{display:flex;align-items:baseline;gap:6px}
+nav a .nt{flex:1 1 auto;min-width:0}
+nav a.page{display:flex;gap:8px;align-items:baseline}
+nav a.page .pn{font-size:11px;font-weight:700;color:var(--muted);min-width:14px}
+nav a.page.cur{background:var(--brand);color:#fff;opacity:1;font-weight:600}
+nav a.page.cur .pn{color:#fff}
+.toolbar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 10px;
+  font-size:12.5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-family:inherit}
+.btn:hover{background:var(--brand-soft)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.primary:hover{filter:brightness(1.08)}
+h2{font-size:26px;margin:8px 0 4px;letter-spacing:-.01em;scroll-margin-top:20px;line-height:1.25}
+h3{font-size:20px;margin:30px 0 6px;scroll-margin-top:20px}
+h4{font-size:16px;margin:20px 0 4px;color:var(--brand)}
+p{margin:10px 0}
+.lead{color:var(--muted);font-size:17px;margin:2px 0 8px}
+.pagehead{margin-bottom:10px}
+.pagehead .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.pagehead h1{font-size:32px;margin:4px 0 6px;letter-spacing:-.015em;line-height:1.15}
+section{border-top:1px solid var(--line);padding-top:34px;margin-top:46px}
+section:first-of-type{border-top:0;margin-top:10px}
+a{color:var(--brand)}
+ul,ol{margin:10px 0;padding-left:22px}
+li{margin:5px 0}
+code{background:var(--code);border-radius:5px;padding:1px 6px;font-size:.9em;font-family:"SF Mono",Menlo,Consolas,monospace}
+.mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--brand-soft);
+  color:var(--brand);margin-right:6px;vertical-align:middle;white-space:nowrap}
+.pill.a{background:var(--accent-soft);color:var(--accent)}
+.pill.w{background:var(--warn-soft);color:var(--warn)}
+.pill.e{background:var(--ex-soft);color:var(--ex)}
+.pill.c{background:var(--cert-soft);color:var(--cert)}
+.pill.hi{background:var(--no-soft);color:var(--no)}
+/* prioridad */
+.prio{margin:2px 0 18px;font-size:14.5px;color:var(--muted)}
+.prio strong{color:var(--ink)}
+.lv{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:1px 8px;border-radius:5px;border:1px solid var(--line);color:var(--ink);margin-right:8px;vertical-align:1px;white-space:nowrap}
+.lv.p3{color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}
+.lv.p2{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.lv.p1{color:var(--muted);border-style:dashed}
+td .lv{margin-right:0}
+.pd{display:inline-flex;gap:3px;align-items:center;color:var(--muted);vertical-align:1px;flex:0 0 auto}
+.pd i{display:inline-block;width:6px;height:6px;border-radius:50%;border:1px solid currentColor;box-sizing:border-box}
+.pd i.on{background:currentColor}
+.pd.p3{color:var(--brand)}
+.pd.p2{color:var(--accent)}
+/* cajas */
+.box{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:14px 16px;margin:16px 0;
+  background:var(--panel);box-shadow:var(--shadow)}
+.box .bt{font-weight:700;font-size:13px;letter-spacing:.02em;margin-bottom:2px}
+.box.formula{border-left-color:var(--brand);background:var(--brand-soft)} .box.formula .bt{color:var(--brand)}
+.box.tip{border-left-color:var(--accent);background:var(--accent-soft)} .box.tip .bt{color:var(--accent)}
+.box.warn{border-left-color:var(--warn);background:var(--warn-soft)} .box.warn .bt{color:var(--warn)}
+.box.ana{border-left-color:var(--ana);background:var(--ana-soft)} .box.ana .bt{color:var(--ana)}
+.box.cert{border-left-color:var(--cert);background:var(--cert-soft)} .box.cert .bt{color:var(--cert)}
+.box > :last-child{margin-bottom:0}
+.fx{display:block;text-align:center;font-size:17px;margin:14px 0;padding:10px 12px;background:var(--panel);
+  border:1px solid var(--line);border-radius:9px;font-variant-numeric:tabular-nums;overflow-x:auto}
+.fx b{color:var(--brand)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 5px}
+.frac .top{border-bottom:1.5px solid currentColor;padding:0 6px;font-size:.9em}
+.frac .bot{padding:0 6px;font-size:.9em}
+.tsec{font-size:12px;color:var(--muted)}
+/* ejercicios */
+details.ex{border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:10px;margin:16px 0;
+  background:var(--panel);overflow:hidden;box-shadow:var(--shadow)}
+details.ex>summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none;background:var(--ex-soft);color:var(--ex);flex-wrap:wrap;
+  display:flex;gap:10px;align-items:center}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary .tag{font-size:11px;background:var(--panel);color:var(--muted);padding:1px 8px;border-radius:999px;
+  border:1px solid var(--line);margin-left:auto}
+details.ex>summary::before{content:"\25B8";font-size:12px;transition:transform .15s}
+details.ex[open]>summary::before{transform:rotate(90deg)}
+details.ex .body{padding:6px 18px 16px}
+.enun{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel);box-shadow:var(--shadow);margin:16px 0}
+.enun .et{font-weight:700;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.enun ol[type="a"]{padding-left:26px}
+.step{margin:14px 0;overflow-x:auto}
+.step .n{display:inline-block;background:var(--ex);color:#fff;border-radius:6px;font-size:11px;font-weight:700;padding:1px 7px;margin-right:6px}
+.ans{display:inline-block;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:0 7px}
+/* tablas */
+.tablewrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px}
+.tablewrap.narrow{max-width:560px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:420px;background:var(--panel)}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--brand-soft);color:var(--brand);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.z{color:var(--muted);opacity:.6}
+tr.tot td{font-weight:700;border-top:2px solid var(--line);background:var(--code)}
+tr.sub td{font-weight:600;background:var(--code)}
+td.ind{padding-left:28px}
+td.grp{font-style:italic;color:var(--muted);font-size:13.5px}
+td.b{font-weight:700}
+td details summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:13.5px}
+td details[open] summary{margin-bottom:4px}
+.vf{font-weight:700} .vf.v{color:var(--ok)} .vf.f{color:var(--no)}
+.up{color:var(--ok);font-weight:700} .dn{color:var(--no);font-weight:700} .eq{color:var(--muted);font-weight:700}
+/* balance de 8 columnas */
+table.b8{font-size:13.5px;min-width:860px}
+table.b8 th,table.b8 td{padding:6px 9px}
+table.b8 th{text-align:center}
+table.b8 th.g-mov,table.b8 td:nth-child(3),table.b8 td:nth-child(4){background:var(--g-mov)}
+table.b8 th.g-sal{background:var(--g-sal);color:var(--accent)}
+table.b8 th.g-inv{background:var(--g-inv);color:var(--brand)}
+table.b8 th.g-res{background:var(--g-res);color:var(--warn)}
+table.b8 th.g-mov{color:var(--muted)}
+table.b8 tbody tr td:nth-child(5),table.b8 tbody tr td:nth-child(6){background:var(--g-sal)}
+table.b8 tbody tr td:nth-child(7),table.b8 tbody tr td:nth-child(8){background:var(--g-inv)}
+table.b8 tbody tr td:nth-child(9),table.b8 tbody tr td:nth-child(10){background:var(--g-res)}
+table.b8 tr.sub td,table.b8 tr.tot td{font-weight:700}
+table.b8 tr.tot td{border-top:2px solid var(--ink)}
+table.b8 td.sh{background:repeating-linear-gradient(45deg,var(--code),var(--code) 4px,transparent 4px,transparent 8px)!important}
+table.b8 td.hl{font-weight:800;color:var(--no);outline:2px solid var(--no);outline-offset:-3px;border-radius:4px}
+.b8wrap{border-color:var(--line)}
+/* tabla de 4 columnas (solo inventario y resultado) */
+table.b8.c4{min-width:560px}
+table.b8.c4 tbody tr td:nth-child(2),table.b8.c4 tbody tr td:nth-child(3){background:var(--g-inv)}
+table.b8.c4 tbody tr td:nth-child(4),table.b8.c4 tbody tr td:nth-child(5){background:var(--g-res)}
+table.eeff{min-width:0}
+table.eeff tr.sub td{background:var(--code)}
+table.mayor{min-width:0}
+table.rt td:nth-child(3){color:var(--muted)}
+table.esf2{min-width:620px}
+/* esquema de columnas */
+.cols8{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:6px;margin:16px 0;font-size:13.5px;text-align:center}
+.cols8 > div{border-radius:9px;padding:8px 6px;border:1px solid var(--line)}
+.cols8 .h{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.cols8 .k0{background:var(--panel)} .cols8 .k1{background:var(--g-mov)} .cols8 .k2{background:var(--g-sal)}
+.cols8 .k3{background:var(--g-inv)} .cols8 .k4{background:var(--g-res)}
+.cols8 .s{font-size:12px;color:var(--muted)}
+@media (max-width:640px){.cols8{grid-template-columns:1fr 1fr}.cols8 .k0{grid-column:1/3}}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0}
+.flow .st{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 12px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
+.flow .st small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.flow .ar{color:var(--muted);font-weight:700}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+.scale{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.scale h4{margin:0 0 6px}
+.scale .row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.scale .cl{border-radius:8px;padding:6px 8px;font-size:13.5px;text-align:center;border:1px solid var(--line)}
+.scale .cl.inv{background:var(--g-inv)} .scale .cl.res{background:var(--g-res)}
+.scale .cl.add{outline:2px dashed var(--no);outline-offset:-3px;font-weight:700}
+/* tarjetas */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel);box-shadow:var(--shadow)}
+.card .num{font-size:12px;font-weight:700;color:var(--brand)}
+.card h4{margin:2px 0 4px;color:var(--ink)}
+.card p{margin:0;font-size:13.8px;color:var(--muted)}
+a.card{text-decoration:none;color:inherit;display:block}
+a.card:hover{border-color:var(--brand)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+/* chuleta */
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin:16px 0}
+.cheat .cc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.cheat .cc h4{margin:0 0 6px}
+.cheat .cc ul{margin:4px 0;padding-left:18px;font-size:14px}
+.cheat .cc li{margin:3px 0}
+/* videos */
+.videos{margin:18px 0}
+.video{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+  margin:8px 0;background:var(--panel)}
+.video .vi{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--no);color:#fff;display:grid;place-items:center;
+  font-size:13px;margin-top:2px}
+.video a{font-weight:600;text-decoration:none}
+.video a:hover{text-decoration:underline}
+.video .meta{font-size:12.5px;color:var(--muted)}
+.video .why{font-size:14px;margin-top:2px}
+/* plan */
+.day{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0;background:var(--panel);box-shadow:var(--shadow)}
+.day h4{margin:0 0 4px;color:var(--ink)}
+.day .when{font-size:12px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.06em}
+/* quiz */
+.qz-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0;padding:12px 14px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel);position:sticky;top:0;z-index:5;box-shadow:var(--shadow)}
+.qz-bar select{font-family:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.qz-score{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.qz{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--panel);box-shadow:var(--shadow)}
+.qz .qh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.qz .qn{font-weight:800;color:var(--muted);font-size:13px}
+.qz .qt{font-weight:600;margin:0 0 8px}
+.qz .opt{display:flex;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:6px 0;
+  background:var(--panel);color:var(--ink);cursor:pointer;font-family:inherit;font-size:15px;line-height:1.45}
+.qz .opt:hover{border-color:var(--accent)}
+.qz .opt .l{font-weight:700;color:var(--muted);flex:0 0 auto}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.ok .l{color:var(--ok)}
+.qz .opt.bad{background:var(--no-soft);border-color:var(--no)}
+.qz .opt.bad .l{color:var(--no)}
+.qz.done .opt{cursor:default}
+.qz .exp{display:none;margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--code);font-size:14.5px}
+.qz.done .exp{display:block}
+.qz .src{font-size:12px;color:var(--muted);margin-top:4px}
+.menuToggle{display:none}
+@media (max-width:900px){
+  .sidebar{position:fixed;z-index:40;left:0;top:0;transform:translateX(-102%);transition:transform .22s;box-shadow:var(--shadow)}
+  .sidebar.open{transform:none}
+  .menuToggle{display:inline-flex;position:fixed;z-index:50;top:12px;left:12px}
+  .content{padding-top:64px}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+  .scrim.on{display:block}
+  .qz-bar{top:52px}
+}
+.backtop{position:fixed;right:18px;bottom:18px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.backtop.on{opacity:1;pointer-events:auto}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:60px;border-top:1px solid var(--line);padding-top:20px;flex-wrap:wrap}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);max-width:48%}
+.pager a small{display:block;color:var(--muted);font-size:12px}
+@media print{
+  .sidebar,.menuToggle,.backtop,.toolbar,.qz-bar,.pager{display:none}
+  details.ex{break-inside:avoid} details.ex:not([open]) .body{display:block}
+  body{font-size:11pt;background:#fff;color:#000}
+}
+/* ---- Certamen 2: piezas nuevas ---- */
+.tl{width:100%;max-width:660px;display:block;margin:14px auto;color:var(--ink);overflow:visible}
+.tl .ax{stroke:currentColor;stroke-width:1.5}
+.tl .tk{stroke:currentColor;stroke-width:1.2}
+.tl text{fill:currentColor;font-size:13px;font-family:inherit}
+.tl text.sm{font-size:11.5px;fill:var(--muted)}
+.tl text.b{font-weight:700}
+.tl .cap{stroke:var(--accent);fill:none;stroke-width:1.8}
+.tl .act{stroke:var(--no);fill:none;stroke-width:1.8}
+.tl .tcap{fill:var(--accent)}
+.tl .tact{fill:var(--no)}
+.tl .bup{fill:var(--ok);opacity:.85}
+.tl .bdn{fill:var(--no);opacity:.85}
+.tl .bex{fill:var(--accent);opacity:.75}
+.tl .gd{stroke:var(--line);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.legend i.up{background:var(--ok)} .legend i.dn{background:var(--no)} .legend i.ex{background:var(--accent)}
+.lado{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:760px){.lado{grid-template-columns:1fr}}
+.lado > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.lado h4{margin:0 0 6px}
+table.fc td:first-child{white-space:nowrap}
+table.fc{min-width:0}
+.big{font-size:18px;font-weight:700}
+.q{font-weight:600}
+.cuenta{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;background:var(--code);border-radius:8px;padding:10px 12px;
+  margin:10px 0;overflow-x:auto;white-space:pre;line-height:1.55}
+/* práctica */
+.datos{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--panel);box-shadow:var(--shadow);margin:14px 0}
+.datos ul{margin:6px 0}
+.part{border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:10px;padding:12px 16px;margin:14px 0;background:var(--panel)}
+.part .pq{margin:0 0 6px}
+.part .pq b.pn{color:var(--ex);margin-right:4px}
+.chk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.chk label{display:inline-flex;gap:6px;align-items:center;font-size:14.5px;flex-wrap:wrap}
+.chk input{font:inherit;font-size:14.5px;width:160px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.chk input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.chk input.bad{border-color:var(--no);background:var(--no-soft)}
+.chk .res{font-size:13.5px;font-weight:600;flex-basis:100%}
+.chk .res:empty{display:none}
+.chk .res.ok{color:var(--ok)} .chk .res.bad{color:var(--no)}
+.hints{margin:6px 0}
+.hints ol{margin:6px 0;padding-left:22px}
+.hints li{margin:5px 0;font-size:14.5px}
+.hints li[hidden]{display:none}
+.hints .btn[disabled]{opacity:.5;cursor:default}
+details.sol{margin:8px 0 2px;border-top:1px dashed var(--line);padding-top:6px}
+details.sol>summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:14px}
+details.sol[open]>summary{margin-bottom:4px}
+.ronda{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;
+  background:var(--ex);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:3px}
+.marcador{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 0;font-size:14px;color:var(--muted)}
+.marcador b{color:var(--ink);font-variant-numeric:tabular-nums}
+.qz .jtxt{font-size:13.5px;color:var(--muted);margin:2px 0 8px}
+.qz .trampa{display:block;margin-top:6px;font-size:13.5px}
+@media (max-width:900px){.layout{align-items:stretch}.content{width:100%}}
+.par{font-size:1.7em;font-weight:300;vertical-align:-.16em;line-height:1}
+.chk label > span{white-space:nowrap}
+/* ---- Certamen 3 de SO ---- */
+[hidden]{display:none!important}
+figure.fig{margin:18px 0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:var(--shadow)}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto}
+figure.fig.chica img{width:100%;max-width:520px}
+figure.fig.media img{width:100%;max-width:760px}
+figure.fig figcaption{font-size:13px;color:#5b6172;margin-top:6px;text-align:center;line-height:1.45}
+pre.code{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:12px 14px;overflow-x:auto;
+  font-size:13.5px;line-height:1.5;font-family:"SF Mono",Menlo,Consolas,monospace;margin:12px 0;white-space:pre}
+.flow .st.sys{border-color:var(--warn)} .flow .st.usr{border-color:var(--brand)}
+.flow .tr{font-size:12px;color:var(--muted);font-style:italic}
+.yasalio{font-size:13px;color:var(--muted);margin:-4px 0 10px}
+table.compacta td,table.compacta th{padding:6px 10px}
+.videos h4{margin:14px 0 4px}
+.video .min{font-size:13px;color:var(--muted);margin-top:2px}
+.check li{list-style:none;margin-left:-20px}
+.check li::before{content:"\2610";margin-right:8px;color:var(--muted)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media (max-width:760px){.dos{grid-template-columns:1fr}}
+.dos > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.dos h4{margin:0 0 6px}
+
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px;margin:16px 0}
+  .card h5{margin:0 0 6px;font-size:14.5px;color:var(--brand)}
+  .step{counter-increment:st;margin:12px 0 12px 0;padding-left:34px;position:relative}
+  .step::before{content:counter(st);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;
+    background:var(--brand);color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:700}
+  .steps{counter-reset:st}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .kpi b{display:block;font-size:20px;color:var(--brand)}
+  .kpi span{font-size:12.5px;color:var(--muted)}
+  .tw table.mini td,.tw table.mini th{font-size:13.4px;padding:6px 9px}
+  .fc-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin:14px 0;box-shadow:var(--shadow)}
+  .fc-row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .fc-row:last-child{border-bottom:0}
+  .fc-lab{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);min-width:62px}
+  .fc-chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 300px}
+  .fc-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;
+    font-size:13.5px;cursor:pointer;background:var(--bg);color:var(--ink);user-select:none}
+  .fc-chip input{accent-color:var(--brand);margin:0}
+  .fc-chip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .fc-chip small{color:var(--muted);font-weight:400}
+  .fc-status{font-size:13px;color:var(--muted);margin:10px 2px 6px;min-height:1.3em}
+  .fc-card{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:14px;padding:18px 20px;
+    min-height:230px;box-shadow:var(--shadow);cursor:pointer;outline:none;display:flex;flex-direction:column;gap:12px}
+  .fc-card:focus-visible{box-shadow:0 0 0 3px var(--brand-soft),var(--shadow)}
+  .fc-card.flipped{border-left-color:var(--accent);cursor:default}
+  .fc-card.fc-vacio{cursor:default;border-left-color:var(--line)}
+  .fc-meta{display:flex;flex-wrap:wrap;gap:6px}
+  .fc-tag{font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+  .fc-tag.fc-salio{color:var(--no);border-color:var(--no);background:var(--no-soft);font-weight:700}
+  .fc-front{font-size:19px;font-weight:700;line-height:1.45;color:var(--ink)}
+  .fc-hint{font-size:14.5px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:8px 12px}
+  .fc-back{border-top:1px dashed var(--line);padding-top:12px;font-size:16px;line-height:1.65}
+  .fc-back b{color:var(--accent)}
+  .fc-tr{background:var(--no-soft);border:1px solid var(--no);border-radius:10px;padding:8px 12px 6px;margin-top:12px;font-size:14.5px;line-height:1.55}
+  .fc-tr-tit{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--no)}
+  .fc-tr ul{margin:4px 0 2px;padding-left:18px}
+  .fc-tr li{margin:4px 0}
+  .fc-falsa{font-style:italic;color:var(--ink)}
+  .fc-de{font-size:12.5px;color:var(--muted)}
+  .fc-por{display:block;color:var(--ink)}
+  .fc-src{font-size:12.8px;color:var(--muted);margin-top:10px;line-height:1.5}
+  .fc-src b{color:var(--muted)}
+  .fc-tap{font-size:12.5px;color:var(--muted);margin-top:auto}
+  .fc-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .fc-actions .btn{flex:1 1 150px;padding:11px 12px;font-size:14.5px;font-weight:600;text-align:center}
+  .fc-actions .btn:disabled{opacity:.45;cursor:default}
+  .fc-main{background:var(--brand-soft);color:var(--brand);border-color:var(--brand)}
+  .fc-no{border-color:var(--no);color:var(--no);background:var(--no-soft)}
+  .fc-mid{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+  .fc-yes{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .fc-end{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0;box-shadow:var(--shadow)}
+  .fc-score{font-size:26px;font-weight:800;color:var(--brand)}
+  .fc-end ul{margin:6px 0 10px}
+  table.mini tr.fc-tot td{font-weight:700}
+  details.fc-item .body b{color:var(--accent)}
+  h3 .num{color:var(--muted);font-weight:400;font-size:.8em}
+.fc-card{display:flex;flex-direction:column;gap:12px}
+
+</style>
+</head>
+<body>
+<button class="btn menuToggle" id="menuToggle" type="button">&#9776; Índice</button>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="brand"><div class="dot">C3</div><div><h1>SO · Certamen 3</h1><small>INF-246 · procesos, Linux y discos · mié 2 dic</small></div></div>
+<div class="toolbar"><button class="btn" id="themeBtn" type="button">Claro / oscuro</button><button class="btn" id="printBtn" type="button">Imprimir</button><button class="btn" id="openAll" type="button">Abrir ejercicios</button></div>
+<nav id="nav"><div class="grp">Páginas</div>
+<a class="page" href="0-Guia-de-estudio-C3.html"><span class="pn">0</span><span>Guía de estudio</span></a>
+<a class="page" href="1-Interfaces-y-procesos.html"><span class="pn">1</span><span>Interfaces y procesos</span></a>
+<a class="page" href="2-Procesos-Linux.html"><span class="pn">2</span><span>Procesos Linux</span></a>
+<a class="page" href="3-Gestion-de-discos.html"><span class="pn">3</span><span>Gestión de discos</span></a>
+<a class="page" href="4-Ejercicios-por-pregunta.html"><span class="pn">4</span><span>Ejercicios por pregunta</span></a>
+<a class="page cur" href="5-Flashcards.html"><span class="pn">5</span><span>Flashcards</span></a>
+<div class="grp">Flashcards</div>
+<a class="sec" href="#fc-inicio"><span class="nt">Cómo practicar</span></a>
+<a class="sec" href="#fc-practica"><span class="nt">Práctica al azar</span></a>
+<a class="sec" href="#fc-avance"><span class="nt">Tu avance</span></a>
+<div class="grp">Leer las tarjetas</div>
+<a class="sec" href="#fc-todas"><span class="nt">Todas las tarjetas</span></a>
+<a class="sec" href="#fc-t-int"><span class="nt">Interrupciones y excepciones (15)</span></a><a class="sec" href="#fc-t-ctx"><span class="nt">Contexto, modos y system calls (13)</span></a><a class="sec" href="#fc-t-lx"><span class="nt">Task, Zona U y estados (15)</span></a><a class="sec" href="#fc-t-fork"><span class="nt">fork, exec y terminación (17)</span></a><a class="sec" href="#fc-t-dk"><span class="nt">Disco, driver y buffer cache (17)</span></a><a class="sec" href="#fc-t-fs"><span class="nt">Archivos: FAT e inodes (14)</span></a>
+</nav></aside>
+<main class="content">
+<header class="pagehead"><div class="kicker">SO · Certamen 3 · Página 5</div><h1>Flashcards</h1></header>
+<section id="fc-inicio" data-nav="Cómo practicar" data-grp="Flashcards">
+<h2>Flashcards de conceptos</h2>
+<p class="lead">91 tarjetas con las preguntas de concepto de la Unidad 3: las que ya salieron en la ayudantía de repaso o en certámenes anteriores, las que el profe podría preguntar y algunas para entender la materia. Se practican al azar, te calificas tú y la página recuerda cuáles te cuestan.</p>
+<div class="kpis">
+  <div class="kpi"><b>91 tarjetas</b><span>en 6 temas</span></div>
+  <div class="kpi"><b>48 ya salieron</b><span>en la ayudantía de repaso o en certámenes de 2014 a 2024</span></div>
+  <div class="kpi"><b>47 trampas</b><span>afirmaciones falsas típicas, con su porqué</span></div>
+  <div class="kpi"><b>3 modos</b><span>repaso inteligente, mazo al azar y examen de 10</span></div>
+  <div class="kpi"><b>Tu avance</b><span>queda guardado en este navegador</span></div>
+</div>
+<h3>Cómo practicar</h3>
+<div class="steps">
+<div class="step"><b>Responde antes de voltear.</b> Lee la pregunta y contéstala en voz alta, o en 2 o 3 líneas en un papel, como en el certamen. Lo que fija la materia es el esfuerzo de recordar sin mirar; releer la respuesta casi no sirve.</div>
+<div class="step"><b>Si te quedas en blanco, pide la pista</b> (botón o tecla P) antes de rendirte.</div>
+<div class="step"><b>Voltea y compara con lo que está en negrita.</b> Son las ideas que el profe espera leer.</div>
+<div class="step"><b>Lee «En alternativas, descarta».</b> Son afirmaciones falsas que se parecen a la respuesta correcta: las confusiones que más restan puntos en un desarrollo. Entre paréntesis está de dónde sale la corrección. Si alguna te pareció verdadera, califícate «Más o menos» aunque hayas sabido la respuesta.</div>
+<div class="step"><b>Califícate con honestidad.</b> «La sabía» solo si dijiste las ideas en negrita; «Más o menos» si te faltó una; «No la sabía» si no salía. Las que no sabes vuelven más seguido.</div>
+<div class="step"><b>Si una tarjeta no te sale dos veces, ve a la guía:</b> cada una trae el enlace a la sección que la explica.</div>
+</div>
+<div class="cols">
+  <div class="card"><h5>Las tres cajas</h5>
+    <p>Todas empiezan como nuevas. «La sabía» sube la tarjeta una caja; «Más o menos» la deja donde está; «No la sabía» la devuelve a la caja 1.</p>
+    <p>En el repaso inteligente, una tarjeta de la caja 1 sale seis veces más seguido que una de la caja 3.</p></div>
+  <div class="card"><h5>Los tres modos</h5>
+    <p><b>Repaso inteligente:</b> sin fin, al azar, con prioridad para las nuevas y las de la caja 1.</p>
+    <p><b>Mazo al azar:</b> todas las del filtro, una vez cada una; al final puedes repetir las que fallaste.</p>
+    <p><b>Examen de 10:</b> diez al azar y una nota al final.</p></div>
+  <div class="card"><h5>Plan hasta el certamen</h5>
+    <p><b>Lun 30:</b> 15 minutos con los dos temas de la página 1.</p>
+    <p><b>Mar 1:</b> 25 minutos con todos los temas, antes del simulacro.</p>
+    <p><b>Mié 2:</b> «Solo las que me cuestan» y un examen de 10. Nada nuevo.</p></div>
+</div>
+<div class="box tip"><div class="bt">Atajos de teclado</div>
+<p><b>Espacio</b> o <b>Enter</b>: voltear · <b>P</b>: pista · <b>1</b>: no la sabía · <b>2</b>: más o menos · <b>3</b>: la sabía · <b>S</b>: saltar. En el celular, toca la tarjeta para voltearla.</p></div>
+</section>
+
+<section id="fc-practica" data-nav="Práctica al azar">
+<h2>Práctica al azar</h2>
+<div class="fc-panel">
+  <div class="fc-row"><span class="fc-lab">Temas</span><div class="fc-chips" id="fc-temas"><label class="fc-chip"><input type="checkbox" value="int" checked> Interrupciones y excepciones <small>15</small></label><label class="fc-chip"><input type="checkbox" value="ctx" checked> Contexto, modos y system calls <small>13</small></label><label class="fc-chip"><input type="checkbox" value="lx" checked> Task, Zona U y estados <small>15</small></label><label class="fc-chip"><input type="checkbox" value="fork" checked> fork, exec y terminación <small>17</small></label><label class="fc-chip"><input type="checkbox" value="dk" checked> Disco, driver y buffer cache <small>17</small></label><label class="fc-chip"><input type="checkbox" value="fs" checked> Archivos: FAT e inodes <small>14</small></label></div></div>
+  <div class="fc-row"><span class="fc-lab">Cuáles</span><div class="fc-chips" id="fc-cuales"><label class="fc-chip"><input type="radio" name="fc-cuales" value="todas" checked> Todas <small>91</small></label><label class="fc-chip"><input type="radio" name="fc-cuales" value="salio"> Solo las que ya salieron <small>48</small></label><label class="fc-chip"><input type="radio" name="fc-cuales" value="cuestan"> Solo las que me cuestan <small id="fc-n-cuestan">0</small></label></div></div>
+  <div class="fc-row"><span class="fc-lab">Modo</span><div class="fc-chips" id="fc-modos"><label class="fc-chip"><input type="radio" name="fc-modo" value="smart" checked> Repaso inteligente</label><label class="fc-chip"><input type="radio" name="fc-modo" value="deck"> Mazo al azar</label><label class="fc-chip"><input type="radio" name="fc-modo" value="exam"> Examen de 10</label></div></div>
+</div>
+<div class="fc-status" id="fc-status" aria-live="polite"></div>
+<div class="fc-card" id="fc-card" tabindex="0" aria-live="polite">
+  <div class="fc-meta"><span class="fc-tag" id="fc-tema"></span><span class="fc-tag" id="fc-tipo"></span><span class="fc-tag fc-salio" id="fc-salio" hidden>ya salió</span><span class="fc-tag" id="fc-caja"></span></div>
+  <div class="fc-front" id="fc-front">Cargando…</div>
+  <div class="fc-hint" id="fc-hint" hidden></div>
+  <div class="fc-back" id="fc-back" hidden><div id="fc-ans"></div><div class="fc-tr" id="fc-tr" hidden></div><div class="fc-src" id="fc-src"></div></div>
+  <div class="fc-tap" id="fc-tap"></div>
+</div>
+<div class="fc-actions" id="fc-actions-front">
+  <button class="btn" id="fc-btn-hint" type="button">Pista (P)</button>
+  <button class="btn fc-main" id="fc-btn-flip" type="button">Ver respuesta (espacio)</button>
+  <button class="btn" id="fc-btn-skip" type="button">Saltar (S)</button>
+</div>
+<div class="fc-actions" id="fc-actions-back" hidden>
+  <button class="btn fc-no" data-g="1" type="button">No la sabía (1)</button>
+  <button class="btn fc-mid" data-g="2" type="button">Más o menos (2)</button>
+  <button class="btn fc-yes" data-g="3" type="button">La sabía (3)</button>
+</div>
+<div class="fc-end" id="fc-end" hidden></div>
+<noscript><p>La práctica necesita JavaScript. Las tarjetas también están más abajo, para repasarlas leyendo.</p></noscript>
+</section>
+
+<section id="fc-avance" data-nav="Tu avance">
+<h2>Tu avance</h2>
+<p class="lead">Cuántas tarjetas tienes en cada caja, por tema. La meta para el miércoles en la mañana: que las que ya salieron estén en la caja 3.</p>
+<div id="fc-stats"><p class="tiny">Se calcula al abrir la página.</p></div>
+<h3>Las que más te cuestan</h3>
+<div id="fc-hard"></div>
+<p class="tiny">El avance se guarda en este navegador: si abres la página en otro computador o borras los datos del sitio, parte de cero. <button class="btn" id="fc-reset" type="button">Reiniciar avance</button></p>
+</section>
+
+<section id="fc-todas" data-nav="Todas las tarjetas" data-grp="Leer las tarjetas">
+<h2>Todas las tarjetas</h2>
+<p class="lead">Las mismas 91 tarjetas, por tema, para repasar leyendo, cada una con sus trampas: primero las que ya salieron, después las probables y al final las que sirven para entender.</p>
+<h3 id="fc-t-int" data-nav="Interrupciones y excepciones (15)">Interrupciones y excepciones <span class="num">· 15 tarjetas</span></h3>
+<details class="sol fc-item" id="c-int-01"><summary>¿Qué diferencia hay entre una interrupción y una excepción? Da dos ejemplos de cada una. · <small>ya salió</small></summary><div class="body"><p>Las dos son eventos de hardware; la diferencia es <b>si el sistema los espera</b>. <b>Interrupción: evento esperado</b> (fin de una E/S, el reloj). <b>Excepción: evento inesperado, producto de un error</b> (división por cero, violación de derechos de acceso, error de un periférico).</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Una excepción es cualquier interrupción generada por software, como una system call»</span> <span class="fc-de">(confusión típica)</span><span class="fc-por">La system call es un TRAP que el sistema espera; la excepción es un error inesperado. Algunos videos lo llaman así; el profe no.</span></li><li><span class="fc-falsa">«La interrupción del reloj es una excepción porque interrumpe al proceso sin que lo pida»</span> <span class="fc-de">(Ayudantía P1)</span><span class="fc-por">El reloj es el ejemplo típico de interrupción: el sistema la espera en cada TICK.</span></li></ul></div><p class="tiny">Ayudantía P1 · C1 2015 4.2 · C1 2016 4.3 · <a href="1-Interfaces-y-procesos.html#int-exc">ver en la guía (página 1 · Interrupción, excepción y TRAP)</a></p></div></details>
+<details class="sol fc-item" id="c-int-02"><summary>¿Qué es una excepción sincrónica y una asincrónica? Da un ejemplo de cada una. · <small>ya salió</small></summary><div class="body"><p><b>Sincrónica: la provoca una instrucción del proceso</b> (división por cero, violación de protección, falta de datos en memoria). <b>Asincrónica: no la provoca la instrucción</b> que se ejecutaba (error de periférico como un sector malo, falla de hardware, falla eléctrica).</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Un sector malo del disco es una excepción sincrónica porque se descubre al leer»</span> <span class="fc-de">(Ayudantía P2 b)</span><span class="fc-por">El error es del periférico, no de la instrucción del proceso: es asincrónica.</span></li><li><span class="fc-falsa">«Un page fault es asincrónico porque depende de qué páginas están en memoria»</span> <span class="fc-de">(Ayudantía P2 e)</span><span class="fc-por">Lo provoca la instrucción que accede al dato: es sincrónico, y esa instrucción se repite después.</span></li></ul></div><p class="tiny">Ayudantía P2 · <a href="1-Interfaces-y-procesos.html#int-exc">ver en la guía (página 1 · Interrupción, excepción y TRAP)</a></p></div></details>
+<details class="sol fc-item" id="c-int-03"><summary>Clasifica como sincrónica o asincrónica: corte de luz, división por cero, acceso sin derechos, placa de memoria dañada. · <small>ya salió</small></summary><div class="body"><p>Corte de luz: <b>asincrónica</b> (falla eléctrica). División por cero: <b>sincrónica</b>. Acceso sin derechos: <b>sincrónica</b> (violación de protección). Placa dañada: <b>asincrónica</b> (falla de hardware). Criterio: <b>la sincrónica la provoca una instrucción del proceso</b>; la asincrónica no depende de lo que se ejecutaba.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Una placa de memoria dañada es sincrónica porque el error aparece al acceder a la memoria»</span> <span class="fc-de">(Ayudantía P2 f)</span><span class="fc-por">La falla es del hardware, no de la instrucción: es asincrónica.</span></li></ul></div><p class="tiny">Ayudantía P2 · <a href="1-Interfaces-y-procesos.html#int-exc">ver en la guía (página 1 · Interrupción, excepción y TRAP)</a></p></div></details>
+<details class="sol fc-item" id="c-int-04"><summary>¿Qué es un TRAP? · <small>ya salió</small></summary><div class="body"><p>Un <b>evento sincrónico provocado por una instrucción</b>. Puede ser un <b>error</b> (overflow, división por cero, violación de protección) o una <b>llamada al sistema</b>.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Un TRAP es siempre un error del programa»</span> <span class="fc-de">(Ayudantía P5)</span><span class="fc-por">Las system calls también son TRAP: el proceso pide un servicio y sigue.</span></li></ul></div><p class="tiny">Ayudantía (lámina Control) · P5 · <a href="1-Interfaces-y-procesos.html#int-exc">ver en la guía (página 1 · Interrupción, excepción y TRAP)</a></p></div></details>
+<details class="sol fc-item" id="c-int-05"><summary>¿Qué es una operación atómica? · <small>ya salió</small></summary><div class="body"><p>Una operación que <b>se hace completa o no se hace</b> (ni siquiera empieza): una vez que empieza, <b>no se puede interrumpir</b>.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Una operación atómica es la que se ejecuta en una sola instrucción de máquina»</span> <span class="fc-de">(confusión típica)</span><span class="fc-por">Lo que la define es que no se pueda interrumpir a medias; el sistema lo asegura enmascarando interrupciones.</span></li></ul></div><p class="tiny">Ayudantía P3 · <a href="1-Interfaces-y-procesos.html#mask">ver en la guía (página 1 · Atómica, MASK y el controlador)</a></p></div></details>
+<details class="sol fc-item" id="c-int-06"><summary>¿Cómo asegura el sistema que una operación sea atómica? · <small>ya salió</small></summary><div class="body"><p>Con el <b>controlador de interrupciones</b>: hace <b>MASKING</b> (prohíbe por un momento una o más interrupciones) antes de la operación y <b>UNMASKING</b> después.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Apagando el reloj del sistema mientras dura la operación»</span> <span class="fc-de">(confusión típica)</span><span class="fc-por">No se apaga nada: se enmascaran las interrupciones en el controlador y después se desenmascaran.</span></li></ul></div><p class="tiny">Ayudantía P3 · <a href="1-Interfaces-y-procesos.html#mask">ver en la guía (página 1 · Atómica, MASK y el controlador)</a></p></div></details>
+<details class="sol fc-item" id="c-int-07"><summary>¿Qué le pasa a una interrupción que llega mientras está enmascarada? · <small>ya salió</small></summary><div class="body"><p><b>No se pierde</b>: queda en la <b>lista de interrupciones pendientes</b> (pending) y se atiende cuando se hace el <b>unmask</b>.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Se pierde; por eso hay que enmascarar lo menos posible»</span> <span class="fc-de">(Ayudantía P3 y pauta C1 2014 1.4)</span><span class="fc-por">Queda pendiente. Lo que sí puede pasar es que llegue otra del mismo tipo mientras sigue pendiente (el reloj): esa se confunde con la primera.</span></li></ul></div><p class="tiny">Ayudantía P3 · <a href="1-Interfaces-y-procesos.html#mask">ver en la guía (página 1 · Atómica, MASK y el controlador)</a></p></div></details>
+<details class="sol fc-item" id="c-int-08"><summary>¿Por qué el tratamiento de la interrupción del reloj (y de cualquier interrupción) tiene que ser lo más corto posible? · <small>ya salió</small></summary><div class="body"><p>Porque ocurre <b>muy seguido</b> y es <b>tiempo en que no se ejecuta ninguna tarea</b> (tiempo ocioso): si es largo, las tareas reciben menos procesador y <b>baja el rendimiento</b> del sistema.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Porque si dura mucho se pierde la interrupción que se está tratando»</span> <span class="fc-de">(pauta C1 2024 1.5)</span><span class="fc-por">La razón de la pauta es el rendimiento: ese tiempo es ocioso para las tareas.</span></li></ul></div><p class="tiny">C1 2014 1.3 · C1 2016 1.4 · C1 2024 1.5 · <a href="1-Interfaces-y-procesos.html#mask">ver en la guía (página 1 · Atómica, MASK y el controlador)</a></p></div></details>
+<details class="sol fc-item" id="c-int-09"><summary>¿Qué consecuencia puede tener enmascarar la interrupción del reloj mientras se trata otra interrupción (por ejemplo, del disco)? · <small>ya salió</small></summary><div class="body"><p>Si ese tratamiento dura <b>más que un período del reloj</b>, se puede <b>perder una interrupción del reloj</b> y la <b>hora universal deriva</b> (se atrasa).</p><p class="tiny">C1 2014 1.4 (pauta) · <a href="1-Interfaces-y-procesos.html#mask">ver en la guía (página 1 · Atómica, MASK y el controlador)</a></p></div></details>
+<details class="sol fc-item" id="c-int-14"><summary>¿Qué pasos sigue el sistema cuando una tarea hace una E/S con el disco? · <small>ya salió</small></summary><div class="body"><p>Pide la E/S al <b>controlador</b>; la tarea pasa a <b>BLOQUEADA</b>; el scheduler elige otra; al terminar, el controlador genera una <b>interrupción</b>; el sistema la trata y pone la tarea en <b>LISTA</b>; después recupera el procesador.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Al terminar la E/S, la tarea vuelve de inmediato a ejecutarse»</span> <span class="fc-de">(pauta C1 2014 3.5)</span><span class="fc-por">Pasa a LISTA y tiene que esperar que el scheduler la elija.</span></li></ul></div><p class="tiny">C1 2014 3.5 (pauta) · <a href="1-Interfaces-y-procesos.html#mecanismos">ver en la guía (página 1 · Puertos de E/S e interrupciones)</a></p></div></details>
+<details class="sol fc-item" id="c-int-15"><summary>¿Por qué un disco con controlador e interrupciones aumenta el grado de multiprogramación? · <small>ya salió</small></summary><div class="body"><p>Porque el sistema puede <b>cargar tareas en paralelo</b> mientras otra se ejecuta, sin esperar que termine la E/S: <b>baja el tiempo ocioso</b> del procesador y hay <b>más tareas listas</b>.</p><p class="tiny">C1 2014 3.6 (pauta) · <a href="1-Interfaces-y-procesos.html#mecanismos">ver en la guía (página 1 · Puertos de E/S e interrupciones)</a></p></div></details>
+<details class="sol fc-item" id="c-int-10"><summary>¿Qué hace el controlador de interrupciones (IRQ controller)? · <small>probable</small></summary><div class="body"><p>Recibe las señales de los periféricos y se las pasa al procesador <b>ordenadas por prioridad</b> (IRQ-0 es la más prioritaria), <b>hace que no se pierdan</b> (lista de pendientes) y permite <b>enmascararlas</b> (MASK y UNMASK).</p><p class="tiny">Apunte del profe sobre interrupciones · ayudantía · <a href="1-Interfaces-y-procesos.html#mask">ver en la guía (página 1 · Atómica, MASK y el controlador)</a></p></div></details>
+<details class="sol fc-item" id="c-int-11"><summary>¿Qué pasos sigue la rutina de una interrupción? · <small>probable</small></summary><div class="body"><p>Llega la INTR → rutina de servicio → <b>MASKING</b> → <b>salvar el contexto</b> → el sistema trata la interrupción → <b>restaurar el contexto</b> → <b>UNMASK</b> → <b>retorno</b> (IRET) al proceso.</p><p class="tiny">Ayudantía, lámina Salvar el contexto · <a href="1-Interfaces-y-procesos.html#rutina">ver en la guía (página 1 · La rutina de interrupción)</a></p></div></details>
+<details class="sol fc-item" id="c-int-12"><summary>Al principio de una rutina de interrupción, ¿qué se salva? · <small>probable</small></summary><div class="body"><p><b>Todos los registros usuario</b> del procesador, el <b>modo de ejecución</b> y <b>algunas tablas de gestión de memoria</b>.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Se copia todo el espacio de trabajo del proceso al disco»</span> <span class="fc-de">(confusión típica)</span><span class="fc-por">Solo se salva el contexto del procesador; el espacio de trabajo se queda en memoria.</span></li></ul></div><p class="tiny">Ayudantía · <a href="1-Interfaces-y-procesos.html#rutina">ver en la guía (página 1 · La rutina de interrupción)</a></p></div></details>
+<details class="sol fc-item" id="c-int-13"><summary>¿Cuáles son los dos mecanismos con que el sistema se comunica con el hardware? · <small>probable</small></summary><div class="body"><p>Los <b>puertos de E/S</b> (instrucciones especiales para leer y escribir en los puertos de cada periférico) y las <b>interrupciones</b> (el periférico avisa que terminó, hubo un error o el reloj marcó un tick).</p><p class="tiny">Ayudantía · <a href="1-Interfaces-y-procesos.html#mecanismos">ver en la guía (página 1 · Puertos de E/S e interrupciones)</a></p></div></details>
+<h3 id="fc-t-ctx" data-nav="Contexto, modos y system calls (13)">Contexto, modos y system calls <span class="num">· 13 tarjetas</span></h3>
+<details class="sol fc-item" id="c-ctx-01"><summary>¿En qué consiste el contexto de un proceso en un instante t? · <small>ya salió</small></summary><div class="body"><p>El valor de <b>todos los registros del procesador</b>, su <b>espacio de trabajo en memoria</b> (address space) y sus <b>pilas de ejecución</b> (la del proceso y la del sistema).</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«El contexto es solo el valor del registro PC»</span> <span class="fc-de">(confusión típica)</span><span class="fc-por">El PC es parte, pero el contexto son todos los registros, el address space y las pilas.</span></li></ul></div><p class="tiny">Ayudantía P4a · C1 2015 4.3 · <a href="1-Interfaces-y-procesos.html#contexto">ver en la guía (página 1 · Contexto y conmutación de tarea)</a></p></div></details>
+<details class="sol fc-item" id="c-ctx-02"><summary>¿Qué pasos tiene una conmutación de tarea? · <small>ya salió</small></summary><div class="body"><p><b>Salvar</b> el contexto del proceso actual, <b>elegir</b> el siguiente (scheduler) y <b>restaurar</b> el contexto del siguiente.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«La conmutación solo cambia el valor del PC al del otro proceso»</span> <span class="fc-de">(confusión típica)</span><span class="fc-por">Hay que salvar y restaurar todo el contexto, no solo el PC.</span></li></ul></div><p class="tiny">Ayudantía P4b · C1 2015 4.3 · <a href="1-Interfaces-y-procesos.html#contexto">ver en la guía (página 1 · Contexto y conmutación de tarea)</a></p></div></details>
+<details class="sol fc-item" id="c-ctx-03"><summary>¿Dónde guarda Linux los registros en una conmutación, y por qué no usa las instrucciones especiales del procesador? · <small>ya salió</small></summary><div class="body"><p>En la <b>pila de ejecución sistema</b> del proceso (que está en la <b>Zona U</b>), <b>no en la pila usuario</b>. Las instrucciones especiales existen, pero <b>son lentas y no necesariamente salvan todos los registros</b>.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«En la pila usuario, porque es la que está usando el proceso»</span> <span class="fc-de">(Ayudantía P4c)</span><span class="fc-por">En la pila sistema: la pila usuario la maneja el propio proceso y podría estar corrupta o ser modificada.</span></li><li><span class="fc-falsa">«Con las instrucciones especiales del procesador, que son las más rápidas»</span> <span class="fc-de">(Ayudantía P4c)</span><span class="fc-por">Son lentas y no guardan todos los registros: Linux usa una solución software.</span></li></ul></div><p class="tiny">Ayudantía P4c · <a href="1-Interfaces-y-procesos.html#contexto">ver en la guía (página 1 · Contexto y conmutación de tarea)</a></p></div></details>
+<details class="sol fc-item" id="c-ctx-04"><summary>Define el contexto de una tarea o PSW (Program Status Word). ¿Qué pasa en una conmutación? · <small>ya salió</small></summary><div class="body"><p>Define el <b>estado de una tarea</b>: una <b>copia de todos los registros</b> del procesador, el <b>estado de las interrupciones</b>, el valor del <b>PC</b>, etc. En una conmutación se <b>salva</b> el de la tarea actual y se <b>restaura</b> el de la nueva elegida por el scheduler.</p><p class="tiny">C1 2015 4.3 (pauta) · <a href="1-Interfaces-y-procesos.html#contexto">ver en la guía (página 1 · Contexto y conmutación de tarea)</a></p></div></details>
+<details class="sol fc-item" id="c-ctx-05"><summary>¿Qué diferencia hay entre el modo usuario y el modo sistema? · <small>ya salió</small></summary><div class="body"><p>En <b>modo sistema</b> se pueden ejecutar <b>todas las instrucciones, incluidas las privilegiadas</b> (tablas de páginas, timers, tabla de interrupciones) y se ven las <b>direcciones reales</b>. En <b>modo usuario</b>, solo las <b>no privilegiadas</b> y no se ven direcciones reales.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«En modo usuario el proceso puede leer las direcciones reales, pero no escribirlas»</span> <span class="fc-de">(ayudantía, lámina Control)</span><span class="fc-por">En modo usuario no ve las direcciones reales: solo direcciones virtuales.</span></li></ul></div><p class="tiny">C1 2014 1.2 (pauta) · ayudantía · <a href="1-Interfaces-y-procesos.html#modos">ver en la guía (página 1 · Modo usuario y modo sistema)</a></p></div></details>
+<details class="sol fc-item" id="c-ctx-06"><summary>¿Cuándo se ejecuta un proceso en modo sistema? · <small>ya salió</small></summary><div class="body"><p>Un proceso corre en modo usuario <b>salvo durante una llamada al sistema</b> (o mientras se trata un TRAP o una interrupción por él): pasa a modo sistema y <b>vuelve a usuario al retornar</b>.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Cuando el usuario que lo lanzó es el administrador (root)»</span> <span class="fc-de">(confusión típica)</span><span class="fc-por">El modo es del procesador, no del usuario: un proceso de root también corre en modo usuario fuera de las system calls.</span></li></ul></div><p class="tiny">C1 2016 1.5 · ayudantía · <a href="1-Interfaces-y-procesos.html#modos">ver en la guía (página 1 · Modo usuario y modo sistema)</a></p></div></details>
+<details class="sol fc-item" id="c-ctx-07"><summary>¿Por qué era peligroso que en el 8086 (con DOS) las aplicaciones corrieran en modo sistema? · <small>ya salió</small></summary><div class="body"><p>Porque en modo sistema una aplicación tiene acceso a <b>todas las instrucciones</b>: puede <b>modificar el sistema operativo</b> o <b>acceder a la memoria de otra aplicación</b>. El sistema <b>no puede controlar</b> su ejecución.</p><p class="tiny">C1 2015 4.1 (pauta) · <a href="1-Interfaces-y-procesos.html#modos">ver en la guía (página 1 · Modo usuario y modo sistema)</a></p></div></details>
+<details class="sol fc-item" id="c-ctx-08"><summary>¿Qué es una system call? · <small>ya salió</small></summary><div class="body"><p>El <b>punto de entrada al sistema operativo</b> para un proceso: pide un servicio que necesita <b>instrucciones privilegiadas</b>. Es una <b>interrupción de software</b>, usa la <b>misma tabla</b> que las interrupciones de hardware, y el procesador queda en <b>modo SYSTEM</b> hasta el retorno (<b>IRET</b>).</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Una system call es una función normal de la biblioteca C que corre en modo usuario»</span> <span class="fc-de">(ayudantía, lámina System Call)</span><span class="fc-por">La biblioteca C es solo el envoltorio (wrapper): la system call entra al kernel con una interrupción de software y pasa a modo sistema.</span></li></ul></div><p class="tiny">Ayudantía · <a href="1-Interfaces-y-procesos.html#syscall">ver en la guía (página 1 · System call y TRAP)</a></p></div></details>
+<details class="sol fc-item" id="c-ctx-09"><summary>Cuando ocurre un TRAP, ¿el sistema siempre termina el proceso? · <small>ya salió</small></summary><div class="body"><p><b>No.</b> Si es una <b>system call</b>, se ejecuta la rutina y el proceso <b>sigue</b>. Si es un <b>error</b>, se ejecuta la rutina de la excepción; a veces se <b>vuelve a ejecutar la misma instrucción</b> (page fault: faltaba la página). Solo si <b>no se puede corregir</b>, el sistema termina el proceso.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Sí: un TRAP siempre indica un error fatal»</span> <span class="fc-de">(Ayudantía P5)</span><span class="fc-por">Las system calls también son TRAP, y el page fault se corrige y la instrucción se repite.</span></li></ul></div><p class="tiny">Ayudantía P5 · <a href="1-Interfaces-y-procesos.html#syscall">ver en la guía (página 1 · System call y TRAP)</a></p></div></details>
+<details class="sol fc-item" id="c-ctx-10"><summary>¿Para qué sirven la pila usuario y la pila sistema de un proceso? · <small>probable</small></summary><div class="body"><p>La <b>pila usuario</b> sirve para la ejecución normal (llamadas a funciones y argumentos) y está en el segmento HEAP/STACK. La <b>pila sistema</b> se usa durante las <b>llamadas al sistema</b>, está en la <b>Zona U</b> y solo se accede en <b>modo sistema</b>: nadie puede modificar sus argumentos o direcciones de retorno.</p><p class="tiny">Apunte del profe «Gestión de pila de ejecución» · <a href="1-Interfaces-y-procesos.html#pilas">ver en la guía (página 1 · Pila usuario y pila sistema)</a></p></div></details>
+<details class="sol fc-item" id="c-ctx-11"><summary>Un proceso que se durmió dentro de un read, ¿en qué modo sigue cuando recupera el procesador? · <small>probable</small></summary><div class="body"><p>En <b>modo sistema</b>, usando su pila sistema, porque estaba en medio de la llamada; <b>al terminarla</b> vuelve a modo usuario. Por eso el grafo pasa por RUNNING SYSTEM MODE antes de RUNNING USER MODE.</p><p class="tiny">Apunte de pila · Ayudantía P7 · <a href="1-Interfaces-y-procesos.html#pilas">ver en la guía (página 1 · Pila usuario y pila sistema)</a></p></div></details>
+<details class="sol fc-item" id="c-ctx-12"><summary>¿Qué gestiona el sistema a corto, mediano y largo plazo? · <small>para entender</small></summary><div class="body"><p><b>Corto plazo</b>: reacciones a eventos, inicialización de tareas, protección. <b>Mediano plazo</b>: memoria y discos, intercambios con periféricos, reducir el idle wait, scheduling, concurrencia. <b>Largo plazo</b>: gestión global de recursos, creación de tareas, asignación de recursos.</p><p class="tiny">Ayudantía · <a href="1-Interfaces-y-procesos.html#sistema">ver en la guía (página 1 · El sistema y el kernel)</a></p></div></details>
+<details class="sol fc-item" id="c-ctx-13"><summary>¿Qué es el kernel? · <small>para entender</small></summary><div class="body"><p>La parte del sistema que hace las <b>operaciones básicas de gestión del hardware y de las tareas</b> (corrección de instrucciones, accesos a memoria, periféricos, tiempo). El <b>hardware hace gran parte</b> y el sistema interviene de forma excepcional: fallas detectadas por el hardware o interrupciones de los controladores.</p><p class="tiny">Ayudantía · <a href="1-Interfaces-y-procesos.html#sistema">ver en la guía (página 1 · El sistema y el kernel)</a></p></div></details>
+<h3 id="fc-t-lx" data-nav="Task, Zona U y estados (15)">Task, Zona U y estados <span class="num">· 15 tarjetas</span></h3>
+<details class="sol fc-item" id="c-lx-01"><summary>Define la noción de espacio de trabajo de un proceso. · <small>ya salió</small></summary><div class="body"><p>Lo que el proceso usa para ejecutarse: el <b>código ejecutable</b>, la <b>pila de ejecución</b>, las <b>variables y constantes</b> y la <b>lista de archivos y periféricos abiertos</b>. El PC apunta a la instrucción actual y cada instrucción cambia su estado.</p><p class="tiny">C1 2016 4.1 · ayudantía · <a href="1-Interfaces-y-procesos.html#proceso">ver en la guía (página 1 · Proceso y espacio de trabajo)</a></p></div></details>
+<details class="sol fc-item" id="c-lx-03"><summary>¿Qué diferencia hay entre el estado READY y el estado SLEEPING? · <small>ya salió</small></summary><div class="body"><p><b>READY</b>: no espera ningún evento y es <b>candidato</b> para el scheduler. <b>SLEEPING</b>: espera algo (fin de E/S, timer, sincronización) y <b>no es candidato</b>; cuando ocurre el evento pasa a READY.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Al terminar su E/S, un proceso SLEEPING pasa directo a RUNNING»</span> <span class="fc-de">(Ayudantía P7)</span><span class="fc-por">Pasa a READY y espera que el scheduler lo elija.</span></li></ul></div><p class="tiny">C2 2015 3.2 · ayudantía · <a href="1-Interfaces-y-procesos.html#estados">ver en la guía (página 1 · Estados y cuándo se pierde la CPU)</a></p></div></details>
+<details class="sol fc-item" id="c-lx-04"><summary>¿Cuáles son los 4 casos en que un proceso pierde el procesador, y a qué estado pasa en cada uno? · <small>ya salió</small></summary><div class="body"><p><b>Fin de quantum</b> o requisición → <b>Listo</b>; <b>E/S</b>, sleep o sincronización → <b>Bloqueado</b>; <b>termina</b> → <b>Terminado</b> (ZOMBIE en Linux); <b>error fatal</b> → el sistema lo termina.</p><p class="tiny">C1 2016 4.2 · pauta C1 2024 1.1 · <a href="1-Interfaces-y-procesos.html#estados">ver en la guía (página 1 · Estados y cuándo se pierde la CPU)</a></p></div></details>
+<details class="sol fc-item" id="c-lx-05"><summary>¿Qué significa que un proceso esté en LISTO_NO_EN_MEMORIA? · <small>ya salió</small></summary><div class="body"><p>Está <b>listo para ejecutarse</b> pero <b>no está en la memoria</b>: está en el <b>disco</b> como resultado de un <b>Swap Out</b>. Necesita un Swap In antes de poder ejecutarse.</p><p class="tiny">C1 2015 1.7 (pauta) · <a href="1-Interfaces-y-procesos.html#estados">ver en la guía (página 1 · Estados y cuándo se pierde la CPU)</a></p></div></details>
+<details class="sol fc-item" id="c-lx-06"><summary>¿Qué es la estructura task de Linux y a qué apunta? · <small>ya salió</small></summary><div class="body"><p>Es el <b>descriptor de proceso</b> de Linux: tiene la información para gestionarlo (estado, registros, memoria, archivos abiertos). <b>Apunta a los segmentos de código, datos y pila, y a la Zona U.</b></p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«La task es lo mismo que la Zona U»</span> <span class="fc-de">(confusión típica)</span><span class="fc-por">La task es el descriptor que apunta a todo, incluida la Zona U; la Zona U guarda el contexto hardware y la pila sistema.</span></li></ul></div><p class="tiny">Ayudantía P6a · <a href="2-Procesos-Linux.html#lx-task">ver en la guía (página 2 · La estructura task)</a></p></div></details>
+<details class="sol fc-item" id="c-lx-07"><summary>¿Qué guarda la Zona U? · <small>ya salió</small></summary><div class="body"><p>El <b>contexto hardware</b> (PC, stack pointer, PSW, modo y nivel de interrupciones, registro de memoria, FPU), <b>UID y GID reales</b>, <b>argumentos</b> y código de error del system call, <b>señales</b>, header del programa, <b>archivos abiertos</b>, punteros al directorio corriente y al terminal, <b>estadísticas</b> y la <b>pila sistema</b>.</p><p class="tiny">Ayudantía P6b · C2 2015 1.6 · lámina 6 · <a href="2-Procesos-Linux.html#lx-zonau">ver en la guía (página 2 · La Zona U)</a></p></div></details>
+<details class="sol fc-item" id="c-lx-08"><summary>¿En qué zona de memoria está la Zona U, en qué modo se accede y puede ir a swap? · <small>ya salió</small></summary><div class="body"><p>Está en la <b>zona sistema</b>, se accede <b>solo en modo sistema</b> y <b>sí puede ser swapped out</b> (es parte del espacio del proceso).</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«La Zona U nunca va a swap porque tiene el contexto del proceso»</span> <span class="fc-de">(lámina 6)</span><span class="fc-por">Sí puede ir: solo se necesita mientras el proceso se ejecuta, y vuelve con el Swap In.</span></li><li><span class="fc-falsa">«La Zona U se puede leer en modo usuario porque es parte del proceso»</span> <span class="fc-de">(lámina 3)</span><span class="fc-por">Es parte del espacio del proceso, pero de la zona sistema: solo en modo sistema.</span></li></ul></div><p class="tiny">Ayudantía P6b · <a href="2-Procesos-Linux.html#lx-zonau">ver en la guía (página 2 · La Zona U)</a></p></div></details>
+<details class="sol fc-item" id="c-lx-11"><summary>Nombra dos usos de compartir un segmento de memoria virtual entre procesos. · <small>ya salió</small></summary><div class="body"><p><b>Compartir el código</b> de un programa que corre varias veces (una sola copia en RAM) y <b>comunicar procesos</b> con memoria compartida. También: padre e hijo después de un fork (con COW) y las bibliotecas compartidas.</p><p class="tiny">C2 2015 3.3 · <a href="2-Procesos-Linux.html#lx-compartidos">ver en la guía (página 2 · Segmentos compartidos)</a></p></div></details>
+<details class="sol fc-item" id="c-lx-12"><summary>Un proceso en RUNNING USER MODE hace un read de un dispositivo sin datos. ¿Qué estados recorre hasta volver a código de usuario? · <small>ya salió</small></summary><div class="body"><p>USER → (system call) → <b>RUNNING SYSTEM MODE</b> → (sleep()) → <b>SLEEPING</b> → (wakeup() al terminar la E/S) → <b>READY</b> → (task_switch()) → <b>RUNNING SYSTEM MODE</b> → (syscall return) → <b>RUNNING USER MODE</b>.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«SLEEPING → (wakeup) → RUNNING USER MODE»</span> <span class="fc-de">(Ayudantía P7)</span><span class="fc-por">Al despertar queda READY, y vuelve primero a modo sistema para terminar el read.</span></li></ul></div><p class="tiny">Ayudantía P7 · <a href="2-Procesos-Linux.html#lx-recorridos">ver en la guía (página 2 · Recorridos típicos (pregunta 7))</a></p></div></details>
+<details class="sol fc-item" id="c-lx-02"><summary>¿Qué es un proceso? · <small>probable</small></summary><div class="body"><p>La <b>ejecución secuencial de las instrucciones de un programa</b>, dentro de un <b>espacio de trabajo</b> y con un conjunto de datos, con un <b>identificador único</b> (el PID). Varias ejecuciones del mismo programa son procesos distintos.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Un proceso es el archivo ejecutable de un programa»</span> <span class="fc-de">(confusión típica)</span><span class="fc-por">El archivo es el programa; el proceso es una ejecución de él, con su propio espacio de trabajo y PID.</span></li></ul></div><p class="tiny">Ayudantía · lámina 2 de Procesos Linux · <a href="1-Interfaces-y-procesos.html#proceso">ver en la guía (página 1 · Proceso y espacio de trabajo)</a></p></div></details>
+<details class="sol fc-item" id="c-lx-09"><summary>¿Qué contiene el contexto hardware que se guarda en la Zona U? · <small>probable</small></summary><div class="body"><p>Registro <b>PC</b>, <b>stack pointer</b>, registro de estado (<b>PSW</b>), <b>modo de ejecución</b> y nivel de prioridad de interrupciones, registro de <b>gestión de memoria</b> y registros de la <b>FPU</b>. Se salva en la Zona U en cada conmutación.</p><p class="tiny">Lámina 4 · <a href="2-Procesos-Linux.html#lx-zonau">ver en la guía (página 2 · La Zona U)</a></p></div></details>
+<details class="sol fc-item" id="c-lx-10"><summary>¿Qué tiene un proceso UNIX/Linux según la lámina? (segmentos, modos, zonas) · <small>probable</small></summary><div class="body"><p>Estructuras de datos de gestión y <b>3 segmentos</b> de memoria virtual: <b>código, datos fijos y pila</b>. <b>2 modos</b> (usuario y sistema) y <b>2 zonas</b> de memoria virtual (usuario y sistema). El <b>kernel es parte de la zona de memoria virtual del proceso</b>.</p><p class="tiny">Láminas 2 y 3 · <a href="2-Procesos-Linux.html#lx-estructura">ver en la guía (página 2 · Estructura de un proceso)</a></p></div></details>
+<details class="sol fc-item" id="c-lx-13"><summary>En el grafo de Linux, ¿qué transiciones salen de RUNNING SYSTEM MODE? · <small>probable</small></summary><div class="body"><p>Hacia <b>RUNNING USER MODE</b> (retorno de INTR o syscall), hacia <b>SLEEPING</b> (sleep()), hacia <b>ZOMBIE</b> (exit()) y, al perder el procesador, hacia <b>READY</b> (task_switch; la lámina solo dibuja la flecha de READY hacia SYSTEM).</p><p class="tiny">Lámina 8 · <a href="2-Procesos-Linux.html#lx-grafo">ver en la guía (página 2 · El grafo de estados de Linux)</a></p></div></details>
+<details class="sol fc-item" id="c-lx-14"><summary>¿Por qué para volver a modo usuario siempre se pasa por RUNNING SYSTEM MODE? · <small>probable</small></summary><div class="body"><p>Porque todo lo que cambia el estado de un proceso (dormirse, despertar, ser elegido, terminar) lo hace el <b>kernel en modo sistema</b>; un proceso que retoma lo hace <b>dentro de una llamada al sistema o de una interrupción</b>, y sale a usuario con el <b>retorno</b> de esa llamada.</p><p class="tiny">Ayudantía · apunte de pila · <a href="2-Procesos-Linux.html#lx-grafo">ver en la guía (página 2 · El grafo de estados de Linux)</a></p></div></details>
+<details class="sol fc-item" id="c-lx-15"><summary>¿Qué recorre en el grafo de Linux un proceso al que se le acaba el quantum? · <small>probable</small></summary><div class="body"><p>USER → (interrupción del reloj) → <b>SYSTEM</b> → (task_switch()) → <b>READY</b> → (task_switch(), cuando lo eligen) → SYSTEM → (retorno de la interrupción) → USER. <b>No pasa por SLEEPING</b>: no espera nada, solo perdió el turno.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Pasa a SLEEPING hasta su próximo quantum»</span> <span class="fc-de">(lámina 8)</span><span class="fc-por">No espera ningún evento: queda READY, candidato del scheduler.</span></li></ul></div><p class="tiny">Lámina 8 · grafo general de la ayudantía · <a href="2-Procesos-Linux.html#lx-recorridos">ver en la guía (página 2 · Recorridos típicos (pregunta 7))</a></p></div></details>
+<h3 id="fc-t-fork" data-nav="fork, exec y terminación (17)">fork, exec y terminación <span class="num">· 17 tarjetas</span></h3>
+<details class="sol fc-item" id="c-fork-01"><summary>Explica el funcionamiento de fork() (su algoritmo). · <small>ya salió</small></summary><div class="body"><p>Crea un proceso con <b>nuevo PID</b>; inicializa su <b>task</b>; le asigna zona de memoria virtual y una <b>Zona U copia de la del padre</b>; <b>comparte código y datos</b>; <b>copia el stack</b> y el <b>contexto hardware</b>; deja al hijo en <b>Listo</b>; pone <b>COW = 1</b> en las páginas de datos de ambos; devuelve <b>0 al hijo</b> y el <b>PID del hijo al padre</b>.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«fork() copia de inmediato todo el espacio de memoria del padre»</span> <span class="fc-de">(lámina 11)</span><span class="fc-por">Código y datos se comparten (los datos con COW); de inmediato solo se copian el stack y el contexto.</span></li></ul></div><p class="tiny">C2 2014 3.1 · lámina 11 · <a href="2-Procesos-Linux.html#lx-fork">ver en la guía (página 2 · fork(): crear un proceso)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-02"><summary>¿Qué valor devuelve fork() al padre, al hijo y si falla? · <small>ya salió</small></summary><div class="body"><p>Al <b>hijo: 0</b>. Al <b>padre: el PID del hijo</b>. Si falla (por ejemplo, se llegó al límite de procesos): <b>−1</b> y no hay hijo.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Al hijo le devuelve el PID de su padre»</span> <span class="fc-de">(lámina 11)</span><span class="fc-por">Le devuelve 0; el hijo obtiene el PID del padre con getppid().</span></li></ul></div><p class="tiny">Láminas 11 y 15 · <a href="2-Procesos-Linux.html#lx-fork">ver en la guía (página 2 · fork(): crear un proceso)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-03"><summary>Después de un fork, ¿qué comparten padre e hijo? · <small>ya salió</small></summary><div class="body"><p>Los <b>segmentos de código y de datos</b> (los datos con COW), los <b>archivos abiertos</b>, y parten con el mismo <b>contexto hardware</b> y el mismo <b>valor del PC</b> (una copia): los dos siguen justo después del fork.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«También comparten el stack»</span> <span class="fc-de">(lámina 11)</span><span class="fc-por">El stack se copia: cada uno tiene el suyo.</span></li></ul></div><p class="tiny">Lámina 10 · <a href="2-Procesos-Linux.html#lx-fork">ver en la guía (página 2 · fork(): crear un proceso)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-06"><summary>¿Para qué sirve el bit COW (Copy On Write) y cuándo lo usa el sistema? · <small>ya salió</small></summary><div class="body"><p>Después de un <b>fork</b>, las páginas del segmento de datos quedan <b>compartidas</b> con <b>COW = 1</b> en ambos procesos. Cuando uno <b>escribe</b> en una de ellas, el sistema <b>copia esa página</b> y desde ahí cada uno tiene la suya. Así el fork es rápido y solo se copia lo que se modifica.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«El bit COW indica que la página fue modificada desde que se cargó»</span> <span class="fc-de">(confusión con el C2)</span><span class="fc-por">Ese es el bit D (Dirty). COW marca páginas compartidas que se copian cuando alguien escribe.</span></li><li><span class="fc-falsa">«Con COW, si el hijo cambia una variable el padre también ve el cambio»</span> <span class="fc-de">(lámina 14)</span><span class="fc-por">Justamente no: al escribir se copia la página y cada uno queda con su versión.</span></li></ul></div><p class="tiny">C2 2014 2.3 · C2 2015 2.6 · láminas 12 y 14 · <a href="2-Procesos-Linux.html#lx-cow">ver en la guía (página 2 · Copy On Write)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-08"><summary>for (i = 0; i &lt; 3; i++) { pid = fork(); if (pid == 0) sleep(15); } ¿Cuántos procesos crea? · <small>ya salió</small></summary><div class="body"><p><b>7 creados (8 en total)</b>: el hijo duerme, pero <b>sigue el for</b>, así que es como 3 fork seguidos (2³). P0 crea 3 hijos directos.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«3, uno por vuelta»</span> <span class="fc-de">(C2 2014 3.2)</span><span class="fc-por">Los hijos no salen del for: también hacen fork en las vueltas siguientes.</span></li></ul></div><p class="tiny">C2 2014 3.2 · comprobado en Linux · <a href="2-Procesos-Linux.html#lx-contar">ver en la guía (página 2 · Contar procesos con fork)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-10"><summary>¿Qué hace exec() y qué impacto tiene sobre los segmentos del proceso? · <small>ya salió</small></summary><div class="body"><p>Hace que el proceso ejecute un <b>nuevo programa</b>. Se mantienen el <b>mismo PID</b> y los <b>mismos archivos abiertos</b>; cambian el <b>espacio de trabajo</b> (nueva zona de memoria virtual), el <b>código</b> (compartido si ya está en memoria), los <b>datos</b> y el <b>stack</b>.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«exec() crea un proceso nuevo con otro PID»</span> <span class="fc-de">(lámina 16)</span><span class="fc-por">No crea procesos: el mismo proceso (mismo PID) cambia de programa. Para crear se usa fork.</span></li></ul></div><p class="tiny">C2 2014 3.4 · lámina 16 · <a href="2-Procesos-Linux.html#lx-exec">ver en la guía (página 2 · exec(): otro programa)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-11"><summary>¿Cuándo retorna exec()? · <small>ya salió</small></summary><div class="body"><p><b>Solo en caso de error.</b> Si funciona no retorna nunca: el código que lo llamó ya no existe. Lo que viene después del exec solo se ejecuta si falló.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Retorna 0 cuando el nuevo programa empezó bien»</span> <span class="fc-de">(lámina 16)</span><span class="fc-por">Si empezó bien no vuelve: el código que esperaba el retorno fue reemplazado.</span></li></ul></div><p class="tiny">Lámina 16 · <a href="2-Procesos-Linux.html#lx-exec">ver en la guía (página 2 · exec(): otro programa)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-13"><summary>Explica el estado ZOMBIE y en qué caso ocurre. · <small>ya salió</small></summary><div class="body"><p>Un proceso que <b>ya terminó</b> (se liberó su memoria) pero cuya <b>task sigue existiendo</b>, con su PID y código de salida, <b>hasta que el padre haga wait()</b>. Ocurre cuando el <b>hijo termina y el padre todavía no hizo wait</b>.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Un zombie es un proceso cuyo padre terminó antes que él»</span> <span class="fc-de">(confusión típica)</span><span class="fc-por">Ese es un huérfano: sigue vivo y lo adopta INIT. El zombie ya terminó y espera el wait.</span></li><li><span class="fc-falsa">«Un zombie sigue ocupando toda su memoria hasta el wait»</span> <span class="fc-de">(lámina 18)</span><span class="fc-por">La memoria se libera al terminar; lo que queda es la task.</span></li></ul></div><p class="tiny">C2 2015 1.7 · lámina 18 · <a href="2-Procesos-Linux.html#lx-fin">ver en la guía (página 2 · Terminación: ZOMBIE, wait, INIT)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-14"><summary>¿Qué hace el sistema cuando un proceso termina? · <small>ya salió</small></summary><div class="body"><p>Libera su <b>espacio de trabajo</b> (memoria virtual, zonas en el swap) pero <b>no la task</b>; elige otro proceso READY; el proceso pasa a <b>ZOMBIE</b> y se le manda <b>SIGCHLD</b> al padre; cuando el padre hace <b>wait()</b> (que le devuelve el PID del hijo), pasa a <b>TERMINATED</b> y se liberan la Zona U y la estructura proc.</p><p class="tiny">Lámina 18 · <a href="2-Procesos-Linux.html#lx-fin">ver en la guía (página 2 · Terminación: ZOMBIE, wait, INIT)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-15"><summary>¿Qué pasa con un proceso cuyo padre termina antes que él? · <small>ya salió</small></summary><div class="body"><p>Queda <b>huérfano</b>: el sistema le cambia el padre a <b>INIT</b>. Cuando termina, queda ZOMBIE y <b>INIT hace el wait()</b>, así que pasa a TERMINATED.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«El sistema lo mata junto con su padre»</span> <span class="fc-de">(lámina 18)</span><span class="fc-por">Sigue ejecutándose; solo cambia de padre (INIT).</span></li></ul></div><p class="tiny">Lámina 18 · C2 2014 3.3 · C2 2015 3.1 · <a href="2-Procesos-Linux.html#lx-fin">ver en la guía (página 2 · Terminación: ZOMBIE, wait, INIT)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-17"><summary>while(1) { pid = fork(); switch(pid) { case -1: printf(&quot;Error&quot;); case 0: exit(1); default: break; } } ¿Cuándo se llega al caso -1 y en qué estado quedan los hijos? · <small>ya salió</small></summary><div class="body"><p>Los hijos hacen exit(1) y el padre nunca hace wait: quedan <b>ZOMBIE</b> y siguen ocupando entradas hasta llegar al <b>límite de procesos</b>; ahí fork devuelve <b>−1</b>. Como al caso −1 le falta el break, el padre <b>cae al exit(1)</b> y termina; los zombies pasan a INIT, que hace el wait.</p><p class="tiny">C2 2015 3.1 · comprobado en Linux · <a href="2-Procesos-Linux.html#ej-cert2">ver en la guía (página 2 · Lo que preguntaron otros años)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-04"><summary>¿Quién es el primer proceso del sistema y quién lo crea? · <small>probable</small></summary><div class="body"><p><b>INIT</b>, creado por el <b>kernel</b> justo después del boot. Es el único proceso sin padre; todos los demás descienden de él.</p><p class="tiny">Lámina 9 · <a href="2-Procesos-Linux.html#lx-fork">ver en la guía (página 2 · fork(): crear un proceso)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-05"><summary>¿Hay límite para crear procesos? · <small>probable</small></summary><div class="body"><p>Sí: un <b>límite global</b> de número de procesos y un <b>límite por usuario</b>; los puede cambiar el administrador. Al llegar al límite, fork() devuelve −1.</p><p class="tiny">Lámina 10 · <a href="2-Procesos-Linux.html#lx-fork">ver en la guía (página 2 · fork(): crear un proceso)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-07"><summary>¿Cuántos procesos hay en total después de n fork seguidos, sin condiciones? · <small>probable</small></summary><div class="body"><p><b>2ⁿ procesos</b> en total (contando el original), o sea <b>2ⁿ − 1 creados</b>: cada fork lo hacen todos los procesos que existen en ese momento.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«n + 1 procesos: uno por cada fork más el original»</span> <span class="fc-de">(confusión típica)</span><span class="fc-por">Cada fork lo ejecutan todos los procesos que ya existen, no solo el original.</span></li></ul></div><p class="tiny">Página 2, contar procesos · <a href="2-Procesos-Linux.html#lx-contar">ver en la guía (página 2 · Contar procesos con fork)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-09"><summary>¿Qué forma tiene el árbol si en un for con fork el hijo hace break? ¿Y si lo hace el padre? · <small>probable</small></summary><div class="body"><p>Si el <b>hijo</b> hace break: <b>abanico</b> (el padre crea todos los hijos). Si el <b>padre</b> hace break: <b>cadena</b> (cada hijo crea al siguiente). Con 3 vueltas, los dos dan <b>4 procesos</b>.</p><p class="tiny">Página 4, E3 y E4 (comprobados) · <a href="4-Ejercicios-por-pregunta.html#p2-fork">ver en la guía (página 4 · Contar procesos con fork)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-12"><summary>¿Por qué se usa fork + exec para lanzar un programa? · <small>probable</small></summary><div class="body"><p><b>fork</b> crea el proceso nuevo (hijo, copia del padre) y <b>exec</b> cambia su programa por el pedido. Con COW el fork es barato: casi nada se copia, porque el hijo hace exec enseguida. El padre puede seguir o esperar con wait.</p><p class="tiny">Láminas 13 y 17 · <a href="2-Procesos-Linux.html#lx-exec">ver en la guía (página 2 · exec(): otro programa)</a></p></div></details>
+<details class="sol fc-item" id="c-fork-16"><summary>¿Qué señal recibe el padre cuando un hijo hace exit()? · <small>probable</small></summary><div class="body"><p><b>SIGCHLD</b> (SigChild).</p><p class="tiny">Lámina 18 · <a href="2-Procesos-Linux.html#lx-fin">ver en la guía (página 2 · Terminación: ZOMBIE, wait, INIT)</a></p></div></details>
+<h3 id="fc-t-dk" data-nav="Disco, driver y buffer cache (17)">Disco, driver y buffer cache <span class="num">· 17 tarjetas</span></h3>
+<details class="sol fc-item" id="c-dk-01"><summary>Explica la noción de cilindro en un disco duro. · <small>ya salió</small></summary><div class="body"><p>Es el <b>conjunto de pistas a la misma distancia del centro en todos los platos</b>. Como <b>todas las cabezas se mueven juntas</b>, se lee todo un cilindro <b>sin mover el brazo</b>, que es lo más lento.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Un cilindro es una pista de un plato»</span> <span class="fc-de">(lámina 3)</span><span class="fc-por">La pista es el círculo de una cara; el cilindro es el conjunto de esas pistas en todos los platos.</span></li></ul></div><p class="tiny">C2 2016 4.1 · lámina 3 · <a href="3-Gestion-de-discos.html#dk-fisica">ver en la guía (página 3 · Plato, pista, sector, cilindro)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-07"><summary>¿Qué consecuencia tiene instalar Linux sin zona de swap? · <small>ya salió</small></summary><div class="body"><p>La memoria virtual queda <b>limitada a la RAM</b>: cuando se llena, no hay dónde <b>descargar páginas víctima</b>, así que no se pueden cargar nuevas (malloc falla o hay que terminar procesos). Tampoco se puede guardar la memoria al suspender.</p><p class="tiny">C2 2015 2.7 · <a href="3-Gestion-de-discos.html#dk-particiones">ver en la guía (página 3 · Particiones y swap)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-10"><summary>Explica el algoritmo del ascensor y sus implicaciones en el driver. · <small>ya salió</small></summary><div class="body"><p>Reordena los pedidos <b>por posición</b> y mueve la cabeza <b>en una dirección</b>, atendiendo todos hasta el <b>último en esa dirección</b>; luego se devuelve. <b>Minimiza el movimiento del brazo.</b> Implicaciones: el driver <b>mantiene y ordena colas</b> por disco, <b>espera un tiempo t</b> para juntar pedidos y <b>no atiende en orden de llegada</b>.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«El ascensor atiende siempre el pedido más cercano a la cabeza»</span> <span class="fc-de">(confusión típica)</span><span class="fc-por">Eso es SSTF, que puede ir y venir. El ascensor mantiene la dirección hasta el último pedido.</span></li></ul></div><p class="tiny">C2 2016 4.4 · láminas 10 y 11 · <a href="3-Gestion-de-discos.html#dk-driver">ver en la guía (página 3 · Device driver y ascensor)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-17"><summary>¿Por qué es interesante la lectura anticipada (Read Ahead)? · <small>ya salió</small></summary><div class="body"><p>Si el proceso lee <b>secuencialmente</b>, el sistema lee por adelantado los bloques siguientes al <b>buffer cache</b>: el siguiente read los encuentra en memoria y <b>no se bloquea</b>; además aprovecha que el brazo ya está ahí.</p><p class="tiny">C2 2016 5.1 (extra) · <a href="3-Gestion-de-discos.html#dk-readahead">ver en la guía (página 3 · Read Ahead)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-02"><summary>¿De qué depende el tiempo de acceso a un sector, y qué valores da la lámina? · <small>probable</small></summary><div class="body"><p>Del <b>movimiento del brazo</b> (pista a pista unos <b>5 ms</b>, promedio <b>8 a 10 ms</b>) y de la <b>espera de rotación</b> (hasta <b>10 000 rpm</b>); la transferencia (hasta <b>150 MB/s</b>) es casi despreciable.</p><p class="tiny">Lámina 5 · <a href="3-Gestion-de-discos.html#dk-tiempos">ver en la guía (página 3 · Tiempos de acceso)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-03"><summary>¿Qué hace el controlador del disco? · <small>probable</small></summary><div class="body"><p>Maneja <b>varios discos en paralelo</b>, tiene acceso <b>DMA</b> a la memoria (descarga al procesador), tiene un <b>cache</b> rápido (8 a 256 MB, con LRU o LFU) y <b>genera una interrupción</b> cuando la lectura o escritura está lista.</p><p class="tiny">Lámina 6 · <a href="3-Gestion-de-discos.html#dk-controlador">ver en la guía (página 3 · El controlador del disco)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-04"><summary>¿Qué diferencia hay entre el direccionamiento CHS y el LBA? · <small>probable</small></summary><div class="body"><p><b>CHS</b>: &lt;cilindro, cabeza, sector en la pista&gt;, la posición física. <b>LBA</b>: &lt;número de sector&gt;, los sectores numerados de corrido; el <b>controlador tiene una tabla</b> para traducirlo.</p><p class="tiny">Lámina 7 · <a href="3-Gestion-de-discos.html#dk-direcciones">ver en la guía (página 3 · CHS, LBA y sectores fallados)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-05"><summary>¿Para qué sirve la tabla de sectores fallados? · <small>probable</small></summary><div class="body"><p>La guarda una memoria flash del controlador, <b>inicializada en la fábrica</b>; el sistema la usa <b>al formatear</b> para <b>sacar esos sectores</b> del sistema de archivos.</p><p class="tiny">Lámina 7 · <a href="3-Gestion-de-discos.html#dk-direcciones">ver en la guía (página 3 · CHS, LBA y sectores fallados)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-06"><summary>¿Qué es una partición y para qué sirve? · <small>probable</small></summary><div class="body"><p>Un <b>conjunto de cilindros adyacentes</b>. Sirve para tener un <b>sistema de archivos</b> (o varios en el mismo disco), la zona de <b>SWAP</b> y <b>varios sistemas operativos</b> (multiple boot).</p><p class="tiny">Lámina 8 · <a href="3-Gestion-de-discos.html#dk-particiones">ver en la guía (página 3 · Particiones y swap)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-08"><summary>¿Para qué sirve el VFS (Virtual File System) de Linux? · <small>probable</small></summary><div class="body"><p>Da una <b>interfaz estándar</b> (open, close, read, write) para acceder a archivos y periféricos <b>sin importar el tipo de sistema de archivos</b>: traduce cada llamada a la operación de ext4, FAT32, NTFS… También maneja la caché de inodes y de directorios.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«El VFS es un sistema de archivos más, como ext4»</span> <span class="fc-de">(lámina 9)</span><span class="fc-por">Es la capa que esconde a todos los sistemas de archivos detrás de una misma interfaz.</span></li></ul></div><p class="tiny">Lámina 9 · apunte VFS · <a href="3-Gestion-de-discos.html#dk-vfs">ver en la guía (página 3 · Linux VFS)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-09"><summary>¿Qué hace el device driver de un disco? · <small>probable</small></summary><div class="body"><p>Hace la <b>interfaz entre el sistema y el controlador</b>: <b>maneja colas</b> de sectores por leer o escribir (una por disco), las <b>reordena</b> para minimizar el costo y <b>espera un tiempo t</b> antes de hacer la E/S.</p><p class="tiny">Lámina 10 · apunte VFS · <a href="3-Gestion-de-discos.html#dk-driver">ver en la guía (página 3 · Device driver y ascensor)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-11"><summary>¿Qué hace el sistema cuando necesita leer un sector, con el buffer cache? · <small>probable</small></summary><div class="body"><p>Calcula un <b>hash de &lt;disco, sector&gt;</b>. Si está <b>en el cache</b>, lo entrega de inmediato. Si <b>no</b>, lo <b>lee del disco</b> (vía el driver), lo <b>agrega al cache</b> y lo entrega.</p><p class="tiny">Lámina 12 · <a href="3-Gestion-de-discos.html#dk-buffer">ver en la guía (página 3 · El buffer cache)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-12"><summary>¿Qué hace el sistema cuando necesita escribir un sector, con el buffer cache? · <small>probable</small></summary><div class="body"><p>Hash de &lt;disco, sector&gt;. Si está en el cache, <b>escribe en el cache</b> y lo <b>marca como modificado</b>. Si no, primero lo <b>lee del disco y lo agrega</b> al cache, y después escribe. Al disco va más tarde.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Las escrituras van directo al disco y el cache es solo para lecturas»</span> <span class="fc-de">(lámina 14)</span><span class="fc-por">Se escribe en el cache y el bloque queda modificado; al disco va cada ~30 s o con sync.</span></li></ul></div><p class="tiny">Lámina 13 · <a href="3-Gestion-de-discos.html#dk-buffer">ver en la guía (página 3 · El buffer cache)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-13"><summary>¿Cada cuánto se escriben en el disco los bloques modificados del buffer cache, y cómo se fuerza? · <small>probable</small></summary><div class="body"><p>Cada <b>Δt, unos 30 segundos</b> en Linux. El comando <b>sync</b> lo fuerza antes. Si el sistema se cae antes, se pierden esas escrituras.</p><p class="tiny">Lámina 14 · <a href="3-Gestion-de-discos.html#dk-buffer">ver en la guía (página 3 · El buffer cache)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-14"><summary>¿Qué bloque se saca del buffer cache cuando está lleno? · <small>probable</small></summary><div class="body"><p>Una víctima elegida con <b>LRU</b> (Least Recently Used), como en reemplazo de páginas; los bloques modificados se manejan como con el bit Dirty.</p><p class="tiny">Lámina 12 · apunte VFS · <a href="3-Gestion-de-discos.html#dk-buffer">ver en la guía (página 3 · El buffer cache)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-15"><summary>¿El buffer cache depende del sistema de archivos? · <small>probable</small></summary><div class="body"><p><b>No</b>: es un cache de <b>sectores/bloques</b>, debajo de todos los sistemas de archivos (en la figura del VFS está entre los sistemas de archivos y los drivers).</p><p class="tiny">Lámina 14 · <a href="3-Gestion-de-discos.html#dk-buffer">ver en la guía (página 3 · El buffer cache)</a></p></div></details>
+<details class="sol fc-item" id="c-dk-16"><summary>¿Por qué el disco necesita algoritmos como el ascensor y el buffer cache? · <small>para entender</small></summary><div class="body"><p>Porque un acceso al azar tarda unos <b>12 ms</b> (brazo + rotación), unas <b>cien mil veces más que la RAM</b>; la transferencia es casi gratis. Hay que <b>mover menos el brazo</b> y <b>evitar ir al disco</b>.</p><p class="tiny">Lámina 5 · cálculo de la página 3 · <a href="3-Gestion-de-discos.html#dk-tiempos">ver en la guía (página 3 · Tiempos de acceso)</a></p></div></details>
+<h3 id="fc-t-fs" data-nav="Archivos: FAT e inodes (14)">Archivos: FAT e inodes <span class="num">· 14 tarjetas</span></h3>
+<details class="sol fc-item" id="c-fs-04"><summary>¿Qué algoritmo usar para asignar espacio contiguo en el disco a un archivo nuevo? · <small>ya salió</small></summary><div class="body"><p>Uno de asignación continua: <b>FIRST_FIT</b> (el primer hueco donde cabe), <b>BEST_FIT</b> (el que deja el menor sobrante) o <b>WORST_FIT</b> (el que deja el mayor).</p><p class="tiny">C2 2016 4.2 · lámina 20 · <a href="3-Gestion-de-discos.html#dk-contigua">ver en la guía (página 3 · Contigua y por grupos)</a></p></div></details>
+<details class="sol fc-item" id="c-fs-05"><summary>¿Cuáles son las desventajas de la asignación contigua de archivos? · <small>ya salió</small></summary><div class="body"><p>Hay que <b>conocer el tamaño al crear</b>; <b>fragmentación externa</b>; <b>crecer es muy difícil</b>; buscar huecos es caro; <b>compactar (desfragmentar)</b> cuesta mucho. (Ventaja: acceso secuencial y directo fácil.)</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«Su problema es que el acceso directo al bloque n es lento»</span> <span class="fc-de">(lámina 20)</span><span class="fc-por">Al revés: el acceso directo es fácil (inicio + n). Sus problemas son el tamaño fijo, la fragmentación y el crecimiento.</span></li></ul></div><p class="tiny">C2 2016 4.3 · lámina 20 · <a href="3-Gestion-de-discos.html#dk-contigua">ver en la guía (página 3 · Contigua y por grupos)</a></p></div></details>
+<details class="sol fc-item" id="c-fs-10"><summary>¿Qué tiene un inode? · <small>ya salió</small></summary><div class="body"><p>File type, <b>link count</b>, <b>UID</b>, <b>GID</b>, <b>permisos</b>, <b>tamaño</b>, <b>fechas</b>, las <b>direcciones de los primeros 10 bloques</b> y las <b>indirecciones simple, doble y triple</b>.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«El inode guarda el nombre del archivo»</span> <span class="fc-de">(confusión típica)</span><span class="fc-por">El nombre está en el directorio, que apunta al inode.</span></li><li><span class="fc-falsa">«El inode tiene las direcciones de los primeros 12 bloques»</span> <span class="fc-de">(lámina 26)</span><span class="fc-por">En el ramo son 10 (lámina 26). ext2/ext3 reales usan 12, y algunos videos dicen 12.</span></li></ul></div><p class="tiny">Láminas 26 y 27 · C2 2016 4.5 · <a href="3-Gestion-de-discos.html#dk-ufs">ver en la guía (página 3 · UNIX: superblock e inodes)</a></p></div></details>
+<details class="sol fc-item" id="c-fs-11"><summary>¿Qué ventajas tiene UFS con 3 niveles de indirección? · <small>ya salió</small></summary><div class="body"><p>Los <b>archivos chicos</b> se leen directo desde el inode; los <b>grandes</b> también caben (hasta TB); el espacio de índices <b>crece con el archivo</b>; no hay fragmentación externa; cualquier bloque se alcanza en <b>pocos accesos</b>; en memoria solo hacen falta los inodes de los archivos abiertos.</p><p class="tiny">C2 2016 4.5 · <a href="3-Gestion-de-discos.html#dk-ufs">ver en la guía (página 3 · UNIX: superblock e inodes)</a></p></div></details>
+<details class="sol fc-item" id="c-fs-01"><summary>¿Por qué el sistema trabaja con bloques y no con sectores sueltos? · <small>probable</small></summary><div class="body"><p>Porque los discos grandes tienen muchísimos sectores: agruparlos en <b>bloques de tamaño fijo</b> mantiene las <b>tablas de asignación</b> (ocupados y libres) de un tamaño razonable.</p><p class="tiny">Lámina 15 · <a href="3-Gestion-de-discos.html#dk-asignacion">ver en la guía (página 3 · Bloques y tablas de asignación)</a></p></div></details>
+<details class="sol fc-item" id="c-fs-02"><summary>¿Qué es una tabla de bits y qué es una block chain table? · <small>probable</small></summary><div class="body"><p><b>Tabla de bits</b>: un bit por bloque, 0 libre y 1 ocupado. <b>Block chain table</b>: una entrada por bloque que dice si está libre o cuál es el <b>siguiente bloque del archivo</b>; sirve a la vez para el espacio libre y para encadenar archivos.</p><p class="tiny">Láminas 16 y 17 · <a href="3-Gestion-de-discos.html#dk-asignacion">ver en la guía (página 3 · Bloques y tablas de asignación)</a></p></div></details>
+<details class="sol fc-item" id="c-fs-03"><summary>¿Qué problemas tienen las tablas de gestión tipo FAT16/32? · <small>probable</small></summary><div class="body"><p>Pueden ser <b>muy grandes</b> y ocupar mucha memoria (reducirlas a una partición no basta con los discos actuales). <b>Buscar un bloque libre es fácil</b>, pero <b>buscar bloques libres adyacentes es caro</b>.</p><p class="tiny">Lámina 18 · <a href="3-Gestion-de-discos.html#dk-asignacion">ver en la guía (página 3 · Bloques y tablas de asignación)</a></p></div></details>
+<details class="sol fc-item" id="c-fs-06"><summary>¿Qué es la asignación por grupos de bloques (clusters)? · <small>probable</small></summary><div class="body"><p>El archivo se guarda en <b>varios grupos</b> no contiguos entre sí, pero cada grupo es de <b>bloques contiguos</b>; el descriptor tiene la <b>lista de grupos</b>.</p><p class="tiny">Lámina 21 · <a href="3-Gestion-de-discos.html#dk-contigua">ver en la guía (página 3 · Contigua y por grupos)</a></p></div></details>
+<details class="sol fc-item" id="c-fs-07"><summary>¿Por qué la FAT es un problema con discos grandes? Da un número. · <small>probable</small></summary><div class="body"><p>Es una <b>tabla global en memoria</b> con una entrada por bloque: con 4 GB y bloques de 4 KB son ~1 millón de entradas, <b>unos 4 MB</b>; con 1 TB, <b>1 GB</b>. Además llegar al bloque n es poco eficiente (seguir la cadena) y hay que <b>escribir la tabla seguido</b> en el disco.</p><p class="tiny">Lámina 22 · <a href="3-Gestion-de-discos.html#dk-fat">ver en la guía (página 3 · FAT)</a></p></div></details>
+<details class="sol fc-item" id="c-fs-08"><summary>¿Qué ventajas tiene la tabla de archivos indexada? · <small>probable</small></summary><div class="body"><p>El descriptor tiene la <b>lista de bloques</b> del archivo: <b>no hay fragmentación</b> (externa), <b>no hay que buscar bloques contiguos</b>, el archivo <b>crece sin problema</b>, sirve para <b>cualquier tamaño</b> de disco y solo una parte de la tabla está en memoria.</p><div class="fc-tr"><div class="fc-tr-tit">En alternativas, descarta</div><ul><li><span class="fc-falsa">«En la tabla indexada no existe ningún tipo de fragmentación»</span> <span class="fc-de">(lámina 23, con matiz)</span><span class="fc-por">No hay externa; el último bloque del archivo sí puede quedar a medio llenar (interna).</span></li></ul></div><p class="tiny">Lámina 23 · <a href="3-Gestion-de-discos.html#dk-indexada">ver en la guía (página 3 · Tabla indexada)</a></p></div></details>
+<details class="sol fc-item" id="c-fs-09"><summary>¿Qué contiene el SuperBlock y por qué tiene copias? · <small>probable</small></summary><div class="body"><p>La <b>definición del sistema de archivos</b>: el <b>tipo</b> (ext3, ext4, ufs…) y el <b>tamaño</b> (número de inodes…). Hay <b>copias</b> repartidas en el disco para poder recuperar el sistema de archivos si el original se daña.</p><p class="tiny">Lámina 25 · <a href="3-Gestion-de-discos.html#dk-ufs">ver en la guía (página 3 · UNIX: superblock e inodes)</a></p></div></details>
+<details class="sol fc-item" id="c-fs-12"><summary>Con bloques de 4 KB y direcciones de 4 bytes, ¿cuánto alcanza cada nivel del inode? · <small>probable</small></summary><div class="body"><p>1024 direcciones por bloque. Directos: <b>10 bloques (40 KB)</b>; simple: <b>1024 (4 MB)</b>; doble: <b>1024² (4 GB)</b>; triple: <b>1024³ (4 TB)</b>. Máximo ≈ <b>4 TB</b>.</p><p class="tiny">Página 3, cálculos · <a href="3-Gestion-de-discos.html#dk-calculos">ver en la guía (página 3 · Cálculos con el inode)</a></p></div></details>
+<details class="sol fc-item" id="c-fs-13"><summary>¿Cuántos accesos a disco para leer el byte 50 000 000 de un archivo (bloques de 4 KB, inode en memoria)? · <small>probable</small></summary><div class="body"><p>50 000 000 / 4096 = bloque <b>12 207</b> → está en la <b>indirección doble</b> (bloques 1034 a 1 049 609) → índice de nivel 1 + índice de nivel 2 + dato = <b>3 accesos</b>.</p><p class="tiny">Página 3, cálculos · <a href="3-Gestion-de-discos.html#dk-calculos">ver en la guía (página 3 · Cálculos con el inode)</a></p></div></details>
+<details class="sol fc-item" id="c-fs-14"><summary>¿Cómo llega un read de un proceso hasta el inode del archivo? · <small>probable</small></summary><div class="body"><p>La <b>tabla de archivos abiertos del proceso</b> apunta a un <b>descriptor</b> de la <b>tabla global del sistema</b>, que guarda la <b>posición de lectura y escritura</b> y apunta al <b>inode</b>.</p><p class="tiny">Lámina 26 · <a href="3-Gestion-de-discos.html#dk-ufs">ver en la guía (página 3 · UNIX: superblock e inodes)</a></p></div></details>
+</section>
+
+<nav class="pager"><a href="4-Ejercicios-por-pregunta.html"><small>Anterior</small>Ejercicios por pregunta</a></nav>
+</main>
+</div>
+<button class="btn backtop" id="backtop" type="button">↑ Arriba</button>
+<script type="application/json" id="fc-data">[{"id": "int-01", "tema": "int", "tipo": "comparar", "prob": "salio", "f": "¿Qué diferencia hay entre una interrupción y una excepción? Da dos ejemplos de cada una.", "p": "¿El sistema la espera o no?", "r": "Las dos son eventos de hardware; la diferencia es <b>si el sistema los espera<\/b>. <b>Interrupción: evento esperado<\/b> (fin de una E/S, el reloj). <b>Excepción: evento inesperado, producto de un error<\/b> (división por cero, violación de derechos de acceso, error de un periférico).", "o": ["Ayudantía P1 · C1 2015 4.2 · C1 2016 4.3"], "v": "1-Interfaces-y-procesos.html#int-exc", "vt": "página 1 · Interrupción, excepción y TRAP", "a": "1-Interfaces-y-procesos.html#int-exc", "t": [["Una excepción es cualquier interrupción generada por software, como una system call", "La system call es un TRAP que el sistema espera; la excepción es un error inesperado. Algunos videos lo llaman así; el profe no.", "confusión típica"], ["La interrupción del reloj es una excepción porque interrumpe al proceso sin que lo pida", "El reloj es el ejemplo típico de interrupción: el sistema la espera en cada TICK.", "Ayudantía P1"]]}, {"id": "int-02", "tema": "int", "tipo": "definir", "prob": "salio", "f": "¿Qué es una excepción sincrónica y una asincrónica? Da un ejemplo de cada una.", "p": "¿La provocó la instrucción que se estaba ejecutando?", "r": "<b>Sincrónica: la provoca una instrucción del proceso<\/b> (división por cero, violación de protección, falta de datos en memoria). <b>Asincrónica: no la provoca la instrucción<\/b> que se ejecutaba (error de periférico como un sector malo, falla de hardware, falla eléctrica).", "o": ["Ayudantía P2"], "v": "1-Interfaces-y-procesos.html#int-exc", "vt": "página 1 · Interrupción, excepción y TRAP", "a": "1-Interfaces-y-procesos.html#int-exc", "t": [["Un sector malo del disco es una excepción sincrónica porque se descubre al leer", "El error es del periférico, no de la instrucción del proceso: es asincrónica.", "Ayudantía P2 b"], ["Un page fault es asincrónico porque depende de qué páginas están en memoria", "Lo provoca la instrucción que accede al dato: es sincrónico, y esa instrucción se repite después.", "Ayudantía P2 e"]]}, {"id": "int-03", "tema": "int", "tipo": "paso-a-paso", "prob": "salio", "f": "Clasifica como sincrónica o asincrónica: corte de luz, división por cero, acceso sin derechos, placa de memoria dañada.", "p": "Instrucción o algo externo", "r": "Corte de luz: <b>asincrónica<\/b> (falla eléctrica). División por cero: <b>sincrónica<\/b>. Acceso sin derechos: <b>sincrónica<\/b> (violación de protección). Placa dañada: <b>asincrónica<\/b> (falla de hardware). Criterio: <b>la sincrónica la provoca una instrucción del proceso<\/b>; la asincrónica no depende de lo que se ejecutaba.", "o": ["Ayudantía P2"], "v": "1-Interfaces-y-procesos.html#int-exc", "vt": "página 1 · Interrupción, excepción y TRAP", "a": "1-Interfaces-y-procesos.html#int-exc", "t": [["Una placa de memoria dañada es sincrónica porque el error aparece al acceder a la memoria", "La falla es del hardware, no de la instrucción: es asincrónica.", "Ayudantía P2 f"]]}, {"id": "int-04", "tema": "int", "tipo": "definir", "prob": "salio", "f": "¿Qué es un TRAP?", "p": "Sincrónico… ¿de qué dos tipos?", "r": "Un <b>evento sincrónico provocado por una instrucción<\/b>. Puede ser un <b>error<\/b> (overflow, división por cero, violación de protección) o una <b>llamada al sistema<\/b>.", "o": ["Ayudantía (lámina Control) · P5"], "v": "1-Interfaces-y-procesos.html#int-exc", "vt": "página 1 · Interrupción, excepción y TRAP", "a": "1-Interfaces-y-procesos.html#int-exc", "t": [["Un TRAP es siempre un error del programa", "Las system calls también son TRAP: el proceso pide un servicio y sigue.", "Ayudantía P5"]]}, {"id": "int-05", "tema": "int", "tipo": "definir", "prob": "salio", "f": "¿Qué es una operación atómica?", "p": "Completa o…", "r": "Una operación que <b>se hace completa o no se hace<\/b> (ni siquiera empieza): una vez que empieza, <b>no se puede interrumpir<\/b>.", "o": ["Ayudantía P3"], "v": "1-Interfaces-y-procesos.html#mask", "vt": "página 1 · Atómica, MASK y el controlador", "a": "1-Interfaces-y-procesos.html#mask", "t": [["Una operación atómica es la que se ejecuta en una sola instrucción de máquina", "Lo que la define es que no se pueda interrumpir a medias; el sistema lo asegura enmascarando interrupciones.", "confusión típica"]]}, {"id": "int-06", "tema": "int", "tipo": "paso-a-paso", "prob": "salio", "f": "¿Cómo asegura el sistema que una operación sea atómica?", "p": "Controlador de interrupciones", "r": "Con el <b>controlador de interrupciones<\/b>: hace <b>MASKING<\/b> (prohíbe por un momento una o más interrupciones) antes de la operación y <b>UNMASKING<\/b> después.", "o": ["Ayudantía P3"], "v": "1-Interfaces-y-procesos.html#mask", "vt": "página 1 · Atómica, MASK y el controlador", "a": "1-Interfaces-y-procesos.html#mask", "t": [["Apagando el reloj del sistema mientras dura la operación", "No se apaga nada: se enmascaran las interrupciones en el controlador y después se desenmascaran.", "confusión típica"]]}, {"id": "int-07", "tema": "int", "tipo": "por-que", "prob": "salio", "f": "¿Qué le pasa a una interrupción que llega mientras está enmascarada?", "p": "¿Se pierde?", "r": "<b>No se pierde<\/b>: queda en la <b>lista de interrupciones pendientes<\/b> (pending) y se atiende cuando se hace el <b>unmask<\/b>.", "o": ["Ayudantía P3"], "v": "1-Interfaces-y-procesos.html#mask", "vt": "página 1 · Atómica, MASK y el controlador", "a": "1-Interfaces-y-procesos.html#mask", "t": [["Se pierde; por eso hay que enmascarar lo menos posible", "Queda pendiente. Lo que sí puede pasar es que llegue otra del mismo tipo mientras sigue pendiente (el reloj): esa se confunde con la primera.", "Ayudantía P3 y pauta C1 2014 1.4"]]}, {"id": "int-08", "tema": "int", "tipo": "por-que", "prob": "salio", "f": "¿Por qué el tratamiento de la interrupción del reloj (y de cualquier interrupción) tiene que ser lo más corto posible?", "p": "Frecuencia y tiempo ocioso", "r": "Porque ocurre <b>muy seguido<\/b> y es <b>tiempo en que no se ejecuta ninguna tarea<\/b> (tiempo ocioso): si es largo, las tareas reciben menos procesador y <b>baja el rendimiento<\/b> del sistema.", "o": ["C1 2014 1.3 · C1 2016 1.4 · C1 2024 1.5"], "v": "1-Interfaces-y-procesos.html#mask", "vt": "página 1 · Atómica, MASK y el controlador", "a": "1-Interfaces-y-procesos.html#mask", "t": [["Porque si dura mucho se pierde la interrupción que se está tratando", "La razón de la pauta es el rendimiento: ese tiempo es ocioso para las tareas.", "pauta C1 2024 1.5"]]}, {"id": "int-09", "tema": "int", "tipo": "por-que", "prob": "salio", "f": "¿Qué consecuencia puede tener enmascarar la interrupción del reloj mientras se trata otra interrupción (por ejemplo, del disco)?", "p": "Hora universal", "r": "Si ese tratamiento dura <b>más que un período del reloj<\/b>, se puede <b>perder una interrupción del reloj<\/b> y la <b>hora universal deriva<\/b> (se atrasa).", "o": ["C1 2014 1.4 (pauta)"], "v": "1-Interfaces-y-procesos.html#mask", "vt": "página 1 · Atómica, MASK y el controlador", "a": "1-Interfaces-y-procesos.html#mask", "t": []}, {"id": "int-10", "tema": "int", "tipo": "definir", "prob": "probable", "f": "¿Qué hace el controlador de interrupciones (IRQ controller)?", "p": "Prioridad, no perder, máscara", "r": "Recibe las señales de los periféricos y se las pasa al procesador <b>ordenadas por prioridad<\/b> (IRQ-0 es la más prioritaria), <b>hace que no se pierdan<\/b> (lista de pendientes) y permite <b>enmascararlas<\/b> (MASK y UNMASK).", "o": ["Apunte del profe sobre interrupciones · ayudantía"], "v": "1-Interfaces-y-procesos.html#mask", "vt": "página 1 · Atómica, MASK y el controlador", "a": "1-Interfaces-y-procesos.html#mask", "t": []}, {"id": "int-11", "tema": "int", "tipo": "paso-a-paso", "prob": "probable", "f": "¿Qué pasos sigue la rutina de una interrupción?", "p": "Mask, save, … , restore, unmask", "r": "Llega la INTR → rutina de servicio → <b>MASKING<\/b> → <b>salvar el contexto<\/b> → el sistema trata la interrupción → <b>restaurar el contexto<\/b> → <b>UNMASK<\/b> → <b>retorno<\/b> (IRET) al proceso.", "o": ["Ayudantía, lámina Salvar el contexto"], "v": "1-Interfaces-y-procesos.html#rutina", "vt": "página 1 · La rutina de interrupción", "a": "1-Interfaces-y-procesos.html#rutina", "t": []}, {"id": "int-12", "tema": "int", "tipo": "dato", "prob": "probable", "f": "Al principio de una rutina de interrupción, ¿qué se salva?", "p": "Tres cosas", "r": "<b>Todos los registros usuario<\/b> del procesador, el <b>modo de ejecución<\/b> y <b>algunas tablas de gestión de memoria<\/b>.", "o": ["Ayudantía"], "v": "1-Interfaces-y-procesos.html#rutina", "vt": "página 1 · La rutina de interrupción", "a": "1-Interfaces-y-procesos.html#rutina", "t": [["Se copia todo el espacio de trabajo del proceso al disco", "Solo se salva el contexto del procesador; el espacio de trabajo se queda en memoria.", "confusión típica"]]}, {"id": "int-13", "tema": "int", "tipo": "dato", "prob": "probable", "f": "¿Cuáles son los dos mecanismos con que el sistema se comunica con el hardware?", "p": "Uno para mandar órdenes, otro para que le avisen", "r": "Los <b>puertos de E/S<\/b> (instrucciones especiales para leer y escribir en los puertos de cada periférico) y las <b>interrupciones<\/b> (el periférico avisa que terminó, hubo un error o el reloj marcó un tick).", "o": ["Ayudantía"], "v": "1-Interfaces-y-procesos.html#mecanismos", "vt": "página 1 · Puertos de E/S e interrupciones", "a": "1-Interfaces-y-procesos.html#mecanismos", "t": []}, {"id": "int-14", "tema": "int", "tipo": "paso-a-paso", "prob": "salio", "f": "¿Qué pasos sigue el sistema cuando una tarea hace una E/S con el disco?", "p": "Bloqueada… interrupción… lista", "r": "Pide la E/S al <b>controlador<\/b>; la tarea pasa a <b>BLOQUEADA<\/b>; el scheduler elige otra; al terminar, el controlador genera una <b>interrupción<\/b>; el sistema la trata y pone la tarea en <b>LISTA<\/b>; después recupera el procesador.", "o": ["C1 2014 3.5 (pauta)"], "v": "1-Interfaces-y-procesos.html#mecanismos", "vt": "página 1 · Puertos de E/S e interrupciones", "a": "1-Interfaces-y-procesos.html#mecanismos", "t": [["Al terminar la E/S, la tarea vuelve de inmediato a ejecutarse", "Pasa a LISTA y tiene que esperar que el scheduler la elija.", "pauta C1 2014 3.5"]]}, {"id": "int-15", "tema": "int", "tipo": "por-que", "prob": "salio", "f": "¿Por qué un disco con controlador e interrupciones aumenta el grado de multiprogramación?", "p": "Mientras se carga una tarea…", "r": "Porque el sistema puede <b>cargar tareas en paralelo<\/b> mientras otra se ejecuta, sin esperar que termine la E/S: <b>baja el tiempo ocioso<\/b> del procesador y hay <b>más tareas listas<\/b>.", "o": ["C1 2014 3.6 (pauta)"], "v": "1-Interfaces-y-procesos.html#mecanismos", "vt": "página 1 · Puertos de E/S e interrupciones", "a": "1-Interfaces-y-procesos.html#mecanismos", "t": []}, {"id": "ctx-01", "tema": "ctx", "tipo": "definir", "prob": "salio", "f": "¿En qué consiste el contexto de un proceso en un instante t?", "p": "Registros, memoria, pilas", "r": "El valor de <b>todos los registros del procesador<\/b>, su <b>espacio de trabajo en memoria<\/b> (address space) y sus <b>pilas de ejecución<\/b> (la del proceso y la del sistema).", "o": ["Ayudantía P4a · C1 2015 4.3"], "v": "1-Interfaces-y-procesos.html#contexto", "vt": "página 1 · Contexto y conmutación de tarea", "a": "1-Interfaces-y-procesos.html#contexto", "t": [["El contexto es solo el valor del registro PC", "El PC es parte, pero el contexto son todos los registros, el address space y las pilas.", "confusión típica"]]}, {"id": "ctx-02", "tema": "ctx", "tipo": "paso-a-paso", "prob": "salio", "f": "¿Qué pasos tiene una conmutación de tarea?", "p": "Tres verbos", "r": "<b>Salvar<\/b> el contexto del proceso actual, <b>elegir<\/b> el siguiente (scheduler) y <b>restaurar<\/b> el contexto del siguiente.", "o": ["Ayudantía P4b · C1 2015 4.3"], "v": "1-Interfaces-y-procesos.html#contexto", "vt": "página 1 · Contexto y conmutación de tarea", "a": "1-Interfaces-y-procesos.html#contexto", "t": [["La conmutación solo cambia el valor del PC al del otro proceso", "Hay que salvar y restaurar todo el contexto, no solo el PC.", "confusión típica"]]}, {"id": "ctx-03", "tema": "ctx", "tipo": "por-que", "prob": "salio", "f": "¿Dónde guarda Linux los registros en una conmutación, y por qué no usa las instrucciones especiales del procesador?", "p": "Una pila… y dos defectos de las instrucciones", "r": "En la <b>pila de ejecución sistema<\/b> del proceso (que está en la <b>Zona U<\/b>), <b>no en la pila usuario<\/b>. Las instrucciones especiales existen, pero <b>son lentas y no necesariamente salvan todos los registros<\/b>.", "o": ["Ayudantía P4c"], "v": "1-Interfaces-y-procesos.html#contexto", "vt": "página 1 · Contexto y conmutación de tarea", "a": "1-Interfaces-y-procesos.html#contexto", "t": [["En la pila usuario, porque es la que está usando el proceso", "En la pila sistema: la pila usuario la maneja el propio proceso y podría estar corrupta o ser modificada.", "Ayudantía P4c"], ["Con las instrucciones especiales del procesador, que son las más rápidas", "Son lentas y no guardan todos los registros: Linux usa una solución software.", "Ayudantía P4c"]]}, {"id": "ctx-04", "tema": "ctx", "tipo": "definir", "prob": "salio", "f": "Define el contexto de una tarea o PSW (Program Status Word). ¿Qué pasa en una conmutación?", "p": "Copia de…", "r": "Define el <b>estado de una tarea<\/b>: una <b>copia de todos los registros<\/b> del procesador, el <b>estado de las interrupciones<\/b>, el valor del <b>PC<\/b>, etc. En una conmutación se <b>salva<\/b> el de la tarea actual y se <b>restaura<\/b> el de la nueva elegida por el scheduler.", "o": ["C1 2015 4.3 (pauta)"], "v": "1-Interfaces-y-procesos.html#contexto", "vt": "página 1 · Contexto y conmutación de tarea", "a": "1-Interfaces-y-procesos.html#contexto", "t": []}, {"id": "ctx-05", "tema": "ctx", "tipo": "comparar", "prob": "salio", "f": "¿Qué diferencia hay entre el modo usuario y el modo sistema?", "p": "Privilegiadas y direcciones reales", "r": "En <b>modo sistema<\/b> se pueden ejecutar <b>todas las instrucciones, incluidas las privilegiadas<\/b> (tablas de páginas, timers, tabla de interrupciones) y se ven las <b>direcciones reales<\/b>. En <b>modo usuario<\/b>, solo las <b>no privilegiadas<\/b> y no se ven direcciones reales.", "o": ["C1 2014 1.2 (pauta) · ayudantía"], "v": "1-Interfaces-y-procesos.html#modos", "vt": "página 1 · Modo usuario y modo sistema", "a": "1-Interfaces-y-procesos.html#modos", "t": [["En modo usuario el proceso puede leer las direcciones reales, pero no escribirlas", "En modo usuario no ve las direcciones reales: solo direcciones virtuales.", "ayudantía, lámina Control"]]}, {"id": "ctx-06", "tema": "ctx", "tipo": "por-que", "prob": "salio", "f": "¿Cuándo se ejecuta un proceso en modo sistema?", "p": "Normalmente corre en usuario, salvo…", "r": "Un proceso corre en modo usuario <b>salvo durante una llamada al sistema<\/b> (o mientras se trata un TRAP o una interrupción por él): pasa a modo sistema y <b>vuelve a usuario al retornar<\/b>.", "o": ["C1 2016 1.5 · ayudantía"], "v": "1-Interfaces-y-procesos.html#modos", "vt": "página 1 · Modo usuario y modo sistema", "a": "1-Interfaces-y-procesos.html#modos", "t": [["Cuando el usuario que lo lanzó es el administrador (root)", "El modo es del procesador, no del usuario: un proceso de root también corre en modo usuario fuera de las system calls.", "confusión típica"]]}, {"id": "ctx-07", "tema": "ctx", "tipo": "por-que", "prob": "salio", "f": "¿Por qué era peligroso que en el 8086 (con DOS) las aplicaciones corrieran en modo sistema?", "p": "Todas las instrucciones", "r": "Porque en modo sistema una aplicación tiene acceso a <b>todas las instrucciones<\/b>: puede <b>modificar el sistema operativo<\/b> o <b>acceder a la memoria de otra aplicación<\/b>. El sistema <b>no puede controlar<\/b> su ejecución.", "o": ["C1 2015 4.1 (pauta)"], "v": "1-Interfaces-y-procesos.html#modos", "vt": "página 1 · Modo usuario y modo sistema", "a": "1-Interfaces-y-procesos.html#modos", "t": []}, {"id": "ctx-08", "tema": "ctx", "tipo": "definir", "prob": "salio", "f": "¿Qué es una system call?", "p": "Punto de entrada…", "r": "El <b>punto de entrada al sistema operativo<\/b> para un proceso: pide un servicio que necesita <b>instrucciones privilegiadas<\/b>. Es una <b>interrupción de software<\/b>, usa la <b>misma tabla<\/b> que las interrupciones de hardware, y el procesador queda en <b>modo SYSTEM<\/b> hasta el retorno (<b>IRET<\/b>).", "o": ["Ayudantía"], "v": "1-Interfaces-y-procesos.html#syscall", "vt": "página 1 · System call y TRAP", "a": "1-Interfaces-y-procesos.html#syscall", "t": [["Una system call es una función normal de la biblioteca C que corre en modo usuario", "La biblioteca C es solo el envoltorio (wrapper): la system call entra al kernel con una interrupción de software y pasa a modo sistema.", "ayudantía, lámina System Call"]]}, {"id": "ctx-09", "tema": "ctx", "tipo": "por-que", "prob": "salio", "f": "Cuando ocurre un TRAP, ¿el sistema siempre termina el proceso?", "p": "Dos tipos de TRAP", "r": "<b>No.<\/b> Si es una <b>system call<\/b>, se ejecuta la rutina y el proceso <b>sigue<\/b>. Si es un <b>error<\/b>, se ejecuta la rutina de la excepción; a veces se <b>vuelve a ejecutar la misma instrucción<\/b> (page fault: faltaba la página). Solo si <b>no se puede corregir<\/b>, el sistema termina el proceso.", "o": ["Ayudantía P5"], "v": "1-Interfaces-y-procesos.html#syscall", "vt": "página 1 · System call y TRAP", "a": "1-Interfaces-y-procesos.html#syscall", "t": [["Sí: un TRAP siempre indica un error fatal", "Las system calls también son TRAP, y el page fault se corrige y la instrucción se repite.", "Ayudantía P5"]]}, {"id": "ctx-10", "tema": "ctx", "tipo": "comparar", "prob": "probable", "f": "¿Para qué sirven la pila usuario y la pila sistema de un proceso?", "p": "Dónde está cada una", "r": "La <b>pila usuario<\/b> sirve para la ejecución normal (llamadas a funciones y argumentos) y está en el segmento HEAP/STACK. La <b>pila sistema<\/b> se usa durante las <b>llamadas al sistema<\/b>, está en la <b>Zona U<\/b> y solo se accede en <b>modo sistema<\/b>: nadie puede modificar sus argumentos o direcciones de retorno.", "o": ["Apunte del profe «Gestión de pila de ejecución»"], "v": "1-Interfaces-y-procesos.html#pilas", "vt": "página 1 · Pila usuario y pila sistema", "a": "1-Interfaces-y-procesos.html#pilas", "t": []}, {"id": "ctx-11", "tema": "ctx", "tipo": "por-que", "prob": "probable", "f": "Un proceso que se durmió dentro de un read, ¿en qué modo sigue cuando recupera el procesador?", "p": "Estaba dentro de una llamada al sistema", "r": "En <b>modo sistema<\/b>, usando su pila sistema, porque estaba en medio de la llamada; <b>al terminarla<\/b> vuelve a modo usuario. Por eso el grafo pasa por RUNNING SYSTEM MODE antes de RUNNING USER MODE.", "o": ["Apunte de pila · Ayudantía P7"], "v": "1-Interfaces-y-procesos.html#pilas", "vt": "página 1 · Pila usuario y pila sistema", "a": "1-Interfaces-y-procesos.html#pilas", "t": []}, {"id": "ctx-12", "tema": "ctx", "tipo": "dato", "prob": "entender", "f": "¿Qué gestiona el sistema a corto, mediano y largo plazo?", "p": "Eventos… recursos… creación", "r": "<b>Corto plazo<\/b>: reacciones a eventos, inicialización de tareas, protección. <b>Mediano plazo<\/b>: memoria y discos, intercambios con periféricos, reducir el idle wait, scheduling, concurrencia. <b>Largo plazo<\/b>: gestión global de recursos, creación de tareas, asignación de recursos.", "o": ["Ayudantía"], "v": "1-Interfaces-y-procesos.html#sistema", "vt": "página 1 · El sistema y el kernel", "a": "1-Interfaces-y-procesos.html#sistema", "t": []}, {"id": "ctx-13", "tema": "ctx", "tipo": "definir", "prob": "entender", "f": "¿Qué es el kernel?", "p": "Operaciones básicas… ¿quién hace la mayor parte?", "r": "La parte del sistema que hace las <b>operaciones básicas de gestión del hardware y de las tareas<\/b> (corrección de instrucciones, accesos a memoria, periféricos, tiempo). El <b>hardware hace gran parte<\/b> y el sistema interviene de forma excepcional: fallas detectadas por el hardware o interrupciones de los controladores.", "o": ["Ayudantía"], "v": "1-Interfaces-y-procesos.html#sistema", "vt": "página 1 · El sistema y el kernel", "a": "1-Interfaces-y-procesos.html#sistema", "t": []}, {"id": "lx-01", "tema": "lx", "tipo": "definir", "prob": "salio", "f": "Define la noción de espacio de trabajo de un proceso.", "p": "Cuatro cosas, más el PC", "r": "Lo que el proceso usa para ejecutarse: el <b>código ejecutable<\/b>, la <b>pila de ejecución<\/b>, las <b>variables y constantes<\/b> y la <b>lista de archivos y periféricos abiertos<\/b>. El PC apunta a la instrucción actual y cada instrucción cambia su estado.", "o": ["C1 2016 4.1 · ayudantía"], "v": "1-Interfaces-y-procesos.html#proceso", "vt": "página 1 · Proceso y espacio de trabajo", "a": "1-Interfaces-y-procesos.html#proceso", "t": []}, {"id": "lx-02", "tema": "lx", "tipo": "definir", "prob": "probable", "f": "¿Qué es un proceso?", "p": "Ejecución… espacio de trabajo… identificador", "r": "La <b>ejecución secuencial de las instrucciones de un programa<\/b>, dentro de un <b>espacio de trabajo<\/b> y con un conjunto de datos, con un <b>identificador único<\/b> (el PID). Varias ejecuciones del mismo programa son procesos distintos.", "o": ["Ayudantía · lámina 2 de Procesos Linux"], "v": "1-Interfaces-y-procesos.html#proceso", "vt": "página 1 · Proceso y espacio de trabajo", "a": "1-Interfaces-y-procesos.html#proceso", "t": [["Un proceso es el archivo ejecutable de un programa", "El archivo es el programa; el proceso es una ejecución de él, con su propio espacio de trabajo y PID.", "confusión típica"]]}, {"id": "lx-03", "tema": "lx", "tipo": "comparar", "prob": "salio", "f": "¿Qué diferencia hay entre el estado READY y el estado SLEEPING?", "p": "¿Espera algo? ¿Es candidato?", "r": "<b>READY<\/b>: no espera ningún evento y es <b>candidato<\/b> para el scheduler. <b>SLEEPING<\/b>: espera algo (fin de E/S, timer, sincronización) y <b>no es candidato<\/b>; cuando ocurre el evento pasa a READY.", "o": ["C2 2015 3.2 · ayudantía"], "v": "1-Interfaces-y-procesos.html#estados", "vt": "página 1 · Estados y cuándo se pierde la CPU", "a": "1-Interfaces-y-procesos.html#estados", "t": [["Al terminar su E/S, un proceso SLEEPING pasa directo a RUNNING", "Pasa a READY y espera que el scheduler lo elija.", "Ayudantía P7"]]}, {"id": "lx-04", "tema": "lx", "tipo": "dato", "prob": "salio", "f": "¿Cuáles son los 4 casos en que un proceso pierde el procesador, y a qué estado pasa en cada uno?", "p": "Quantum, E/S, fin, error", "r": "<b>Fin de quantum<\/b> o requisición → <b>Listo<\/b>; <b>E/S<\/b>, sleep o sincronización → <b>Bloqueado<\/b>; <b>termina<\/b> → <b>Terminado<\/b> (ZOMBIE en Linux); <b>error fatal<\/b> → el sistema lo termina.", "o": ["C1 2016 4.2 · pauta C1 2024 1.1"], "v": "1-Interfaces-y-procesos.html#estados", "vt": "página 1 · Estados y cuándo se pierde la CPU", "a": "1-Interfaces-y-procesos.html#estados", "t": []}, {"id": "lx-05", "tema": "lx", "tipo": "definir", "prob": "salio", "f": "¿Qué significa que un proceso esté en LISTO_NO_EN_MEMORIA?", "p": "Swap", "r": "Está <b>listo para ejecutarse<\/b> pero <b>no está en la memoria<\/b>: está en el <b>disco<\/b> como resultado de un <b>Swap Out<\/b>. Necesita un Swap In antes de poder ejecutarse.", "o": ["C1 2015 1.7 (pauta)"], "v": "1-Interfaces-y-procesos.html#estados", "vt": "página 1 · Estados y cuándo se pierde la CPU", "a": "1-Interfaces-y-procesos.html#estados", "t": []}, {"id": "lx-06", "tema": "lx", "tipo": "definir", "prob": "salio", "f": "¿Qué es la estructura task de Linux y a qué apunta?", "p": "Descriptor de…", "r": "Es el <b>descriptor de proceso<\/b> de Linux: tiene la información para gestionarlo (estado, registros, memoria, archivos abiertos). <b>Apunta a los segmentos de código, datos y pila, y a la Zona U.<\/b>", "o": ["Ayudantía P6a"], "v": "2-Procesos-Linux.html#lx-task", "vt": "página 2 · La estructura task", "a": "2-Procesos-Linux.html#lx-task", "t": [["La task es lo mismo que la Zona U", "La task es el descriptor que apunta a todo, incluida la Zona U; la Zona U guarda el contexto hardware y la pila sistema.", "confusión típica"]]}, {"id": "lx-07", "tema": "lx", "tipo": "dato", "prob": "salio", "f": "¿Qué guarda la Zona U?", "p": "Contexto, identidad, archivos, estadísticas, pila", "r": "El <b>contexto hardware<\/b> (PC, stack pointer, PSW, modo y nivel de interrupciones, registro de memoria, FPU), <b>UID y GID reales<\/b>, <b>argumentos<\/b> y código de error del system call, <b>señales<\/b>, header del programa, <b>archivos abiertos<\/b>, punteros al directorio corriente y al terminal, <b>estadísticas<\/b> y la <b>pila sistema<\/b>.", "o": ["Ayudantía P6b · C2 2015 1.6 · lámina 6"], "v": "2-Procesos-Linux.html#lx-zonau", "vt": "página 2 · La Zona U", "a": "2-Procesos-Linux.html#lx-zonau", "t": []}, {"id": "lx-08", "tema": "lx", "tipo": "por-que", "prob": "salio", "f": "¿En qué zona de memoria está la Zona U, en qué modo se accede y puede ir a swap?", "p": "Tres respuestas cortas", "r": "Está en la <b>zona sistema<\/b>, se accede <b>solo en modo sistema<\/b> y <b>sí puede ser swapped out<\/b> (es parte del espacio del proceso).", "o": ["Ayudantía P6b"], "v": "2-Procesos-Linux.html#lx-zonau", "vt": "página 2 · La Zona U", "a": "2-Procesos-Linux.html#lx-zonau", "t": [["La Zona U nunca va a swap porque tiene el contexto del proceso", "Sí puede ir: solo se necesita mientras el proceso se ejecuta, y vuelve con el Swap In.", "lámina 6"], ["La Zona U se puede leer en modo usuario porque es parte del proceso", "Es parte del espacio del proceso, pero de la zona sistema: solo en modo sistema.", "lámina 3"]]}, {"id": "lx-09", "tema": "lx", "tipo": "dato", "prob": "probable", "f": "¿Qué contiene el contexto hardware que se guarda en la Zona U?", "p": "Seis registros o grupos", "r": "Registro <b>PC<\/b>, <b>stack pointer<\/b>, registro de estado (<b>PSW<\/b>), <b>modo de ejecución<\/b> y nivel de prioridad de interrupciones, registro de <b>gestión de memoria<\/b> y registros de la <b>FPU<\/b>. Se salva en la Zona U en cada conmutación.", "o": ["Lámina 4"], "v": "2-Procesos-Linux.html#lx-zonau", "vt": "página 2 · La Zona U", "a": "2-Procesos-Linux.html#lx-zonau", "t": []}, {"id": "lx-10", "tema": "lx", "tipo": "dato", "prob": "probable", "f": "¿Qué tiene un proceso UNIX/Linux según la lámina? (segmentos, modos, zonas)", "p": "3, 2 y 2", "r": "Estructuras de datos de gestión y <b>3 segmentos<\/b> de memoria virtual: <b>código, datos fijos y pila<\/b>. <b>2 modos<\/b> (usuario y sistema) y <b>2 zonas<\/b> de memoria virtual (usuario y sistema). El <b>kernel es parte de la zona de memoria virtual del proceso<\/b>.", "o": ["Láminas 2 y 3"], "v": "2-Procesos-Linux.html#lx-estructura", "vt": "página 2 · Estructura de un proceso", "a": "2-Procesos-Linux.html#lx-estructura", "t": []}, {"id": "lx-11", "tema": "lx", "tipo": "dato", "prob": "salio", "f": "Nombra dos usos de compartir un segmento de memoria virtual entre procesos.", "p": "Código… comunicación", "r": "<b>Compartir el código<\/b> de un programa que corre varias veces (una sola copia en RAM) y <b>comunicar procesos<\/b> con memoria compartida. También: padre e hijo después de un fork (con COW) y las bibliotecas compartidas.", "o": ["C2 2015 3.3"], "v": "2-Procesos-Linux.html#lx-compartidos", "vt": "página 2 · Segmentos compartidos", "a": "2-Procesos-Linux.html#lx-compartidos", "t": []}, {"id": "lx-12", "tema": "lx", "tipo": "paso-a-paso", "prob": "salio", "f": "Un proceso en RUNNING USER MODE hace un read de un dispositivo sin datos. ¿Qué estados recorre hasta volver a código de usuario?", "p": "Pasa dos veces por modo sistema", "r": "USER → (system call) → <b>RUNNING SYSTEM MODE<\/b> → (sleep()) → <b>SLEEPING<\/b> → (wakeup() al terminar la E/S) → <b>READY<\/b> → (task_switch()) → <b>RUNNING SYSTEM MODE<\/b> → (syscall return) → <b>RUNNING USER MODE<\/b>.", "o": ["Ayudantía P7"], "v": "2-Procesos-Linux.html#lx-recorridos", "vt": "página 2 · Recorridos típicos (pregunta 7)", "a": "2-Procesos-Linux.html#lx-recorridos", "t": [["SLEEPING → (wakeup) → RUNNING USER MODE", "Al despertar queda READY, y vuelve primero a modo sistema para terminar el read.", "Ayudantía P7"]]}, {"id": "lx-13", "tema": "lx", "tipo": "paso-a-paso", "prob": "probable", "f": "En el grafo de Linux, ¿qué transiciones salen de RUNNING SYSTEM MODE?", "p": "Cuatro destinos", "r": "Hacia <b>RUNNING USER MODE<\/b> (retorno de INTR o syscall), hacia <b>SLEEPING<\/b> (sleep()), hacia <b>ZOMBIE<\/b> (exit()) y, al perder el procesador, hacia <b>READY<\/b> (task_switch; la lámina solo dibuja la flecha de READY hacia SYSTEM).", "o": ["Lámina 8"], "v": "2-Procesos-Linux.html#lx-grafo", "vt": "página 2 · El grafo de estados de Linux", "a": "2-Procesos-Linux.html#lx-grafo", "t": []}, {"id": "lx-14", "tema": "lx", "tipo": "por-que", "prob": "probable", "f": "¿Por qué para volver a modo usuario siempre se pasa por RUNNING SYSTEM MODE?", "p": "¿Quién cambia los estados?", "r": "Porque todo lo que cambia el estado de un proceso (dormirse, despertar, ser elegido, terminar) lo hace el <b>kernel en modo sistema<\/b>; un proceso que retoma lo hace <b>dentro de una llamada al sistema o de una interrupción<\/b>, y sale a usuario con el <b>retorno<\/b> de esa llamada.", "o": ["Ayudantía · apunte de pila"], "v": "2-Procesos-Linux.html#lx-grafo", "vt": "página 2 · El grafo de estados de Linux", "a": "2-Procesos-Linux.html#lx-grafo", "t": []}, {"id": "lx-15", "tema": "lx", "tipo": "paso-a-paso", "prob": "probable", "f": "¿Qué recorre en el grafo de Linux un proceso al que se le acaba el quantum?", "p": "No duerme", "r": "USER → (interrupción del reloj) → <b>SYSTEM<\/b> → (task_switch()) → <b>READY<\/b> → (task_switch(), cuando lo eligen) → SYSTEM → (retorno de la interrupción) → USER. <b>No pasa por SLEEPING<\/b>: no espera nada, solo perdió el turno.", "o": ["Lámina 8 · grafo general de la ayudantía"], "v": "2-Procesos-Linux.html#lx-recorridos", "vt": "página 2 · Recorridos típicos (pregunta 7)", "a": "2-Procesos-Linux.html#lx-recorridos", "t": [["Pasa a SLEEPING hasta su próximo quantum", "No espera ningún evento: queda READY, candidato del scheduler.", "lámina 8"]]}, {"id": "fork-01", "tema": "fork", "tipo": "paso-a-paso", "prob": "salio", "f": "Explica el funcionamiento de fork() (su algoritmo).", "p": "PID, task, memoria, Zona U, compartir, copiar, COW, retornos", "r": "Crea un proceso con <b>nuevo PID<\/b>; inicializa su <b>task<\/b>; le asigna zona de memoria virtual y una <b>Zona U copia de la del padre<\/b>; <b>comparte código y datos<\/b>; <b>copia el stack<\/b> y el <b>contexto hardware<\/b>; deja al hijo en <b>Listo<\/b>; pone <b>COW = 1<\/b> en las páginas de datos de ambos; devuelve <b>0 al hijo<\/b> y el <b>PID del hijo al padre<\/b>.", "o": ["C2 2014 3.1 · lámina 11"], "v": "2-Procesos-Linux.html#lx-fork", "vt": "página 2 · fork(): crear un proceso", "a": "2-Procesos-Linux.html#lx-fork", "t": [["fork() copia de inmediato todo el espacio de memoria del padre", "Código y datos se comparten (los datos con COW); de inmediato solo se copian el stack y el contexto.", "lámina 11"]]}, {"id": "fork-02", "tema": "fork", "tipo": "dato", "prob": "salio", "f": "¿Qué valor devuelve fork() al padre, al hijo y si falla?", "p": "Tres casos", "r": "Al <b>hijo: 0<\/b>. Al <b>padre: el PID del hijo<\/b>. Si falla (por ejemplo, se llegó al límite de procesos): <b>−1<\/b> y no hay hijo.", "o": ["Láminas 11 y 15"], "v": "2-Procesos-Linux.html#lx-fork", "vt": "página 2 · fork(): crear un proceso", "a": "2-Procesos-Linux.html#lx-fork", "t": [["Al hijo le devuelve el PID de su padre", "Le devuelve 0; el hijo obtiene el PID del padre con getppid().", "lámina 11"]]}, {"id": "fork-03", "tema": "fork", "tipo": "dato", "prob": "salio", "f": "Después de un fork, ¿qué comparten padre e hijo?", "p": "Lámina 10", "r": "Los <b>segmentos de código y de datos<\/b> (los datos con COW), los <b>archivos abiertos<\/b>, y parten con el mismo <b>contexto hardware<\/b> y el mismo <b>valor del PC<\/b> (una copia): los dos siguen justo después del fork.", "o": ["Lámina 10"], "v": "2-Procesos-Linux.html#lx-fork", "vt": "página 2 · fork(): crear un proceso", "a": "2-Procesos-Linux.html#lx-fork", "t": [["También comparten el stack", "El stack se copia: cada uno tiene el suyo.", "lámina 11"]]}, {"id": "fork-04", "tema": "fork", "tipo": "dato", "prob": "probable", "f": "¿Quién es el primer proceso del sistema y quién lo crea?", "p": "El único sin padre", "r": "<b>INIT<\/b>, creado por el <b>kernel<\/b> justo después del boot. Es el único proceso sin padre; todos los demás descienden de él.", "o": ["Lámina 9"], "v": "2-Procesos-Linux.html#lx-fork", "vt": "página 2 · fork(): crear un proceso", "a": "2-Procesos-Linux.html#lx-fork", "t": []}, {"id": "fork-05", "tema": "fork", "tipo": "dato", "prob": "probable", "f": "¿Hay límite para crear procesos?", "p": "Dos límites", "r": "Sí: un <b>límite global<\/b> de número de procesos y un <b>límite por usuario<\/b>; los puede cambiar el administrador. Al llegar al límite, fork() devuelve −1.", "o": ["Lámina 10"], "v": "2-Procesos-Linux.html#lx-fork", "vt": "página 2 · fork(): crear un proceso", "a": "2-Procesos-Linux.html#lx-fork", "t": []}, {"id": "fork-06", "tema": "fork", "tipo": "por-que", "prob": "salio", "f": "¿Para qué sirve el bit COW (Copy On Write) y cuándo lo usa el sistema?", "p": "Después de un fork…", "r": "Después de un <b>fork<\/b>, las páginas del segmento de datos quedan <b>compartidas<\/b> con <b>COW = 1<\/b> en ambos procesos. Cuando uno <b>escribe<\/b> en una de ellas, el sistema <b>copia esa página<\/b> y desde ahí cada uno tiene la suya. Así el fork es rápido y solo se copia lo que se modifica.", "o": ["C2 2014 2.3 · C2 2015 2.6 · láminas 12 y 14"], "v": "2-Procesos-Linux.html#lx-cow", "vt": "página 2 · Copy On Write", "a": "2-Procesos-Linux.html#lx-cow", "t": [["El bit COW indica que la página fue modificada desde que se cargó", "Ese es el bit D (Dirty). COW marca páginas compartidas que se copian cuando alguien escribe.", "confusión con el C2"], ["Con COW, si el hijo cambia una variable el padre también ve el cambio", "Justamente no: al escribir se copia la página y cada uno queda con su versión.", "lámina 14"]]}, {"id": "fork-07", "tema": "fork", "tipo": "paso-a-paso", "prob": "probable", "f": "¿Cuántos procesos hay en total después de n fork seguidos, sin condiciones?", "p": "Cada fork duplica…", "r": "<b>2ⁿ procesos<\/b> en total (contando el original), o sea <b>2ⁿ − 1 creados<\/b>: cada fork lo hacen todos los procesos que existen en ese momento.", "o": ["Página 2, contar procesos"], "v": "2-Procesos-Linux.html#lx-contar", "vt": "página 2 · Contar procesos con fork", "a": "2-Procesos-Linux.html#lx-contar", "t": [["n + 1 procesos: uno por cada fork más el original", "Cada fork lo ejecutan todos los procesos que ya existen, no solo el original.", "confusión típica"]]}, {"id": "fork-08", "tema": "fork", "tipo": "paso-a-paso", "prob": "salio", "f": "for (i = 0; i < 3; i++) { pid = fork(); if (pid == 0) sleep(15); } ¿Cuántos procesos crea?", "p": "¿El hijo sale del for?", "r": "<b>7 creados (8 en total)<\/b>: el hijo duerme, pero <b>sigue el for<\/b>, así que es como 3 fork seguidos (2³). P0 crea 3 hijos directos.", "o": ["C2 2014 3.2 · comprobado en Linux"], "v": "2-Procesos-Linux.html#lx-contar", "vt": "página 2 · Contar procesos con fork", "a": "2-Procesos-Linux.html#lx-contar", "t": [["3, uno por vuelta", "Los hijos no salen del for: también hacen fork en las vueltas siguientes.", "C2 2014 3.2"]]}, {"id": "fork-09", "tema": "fork", "tipo": "comparar", "prob": "probable", "f": "¿Qué forma tiene el árbol si en un for con fork el hijo hace break? ¿Y si lo hace el padre?", "p": "Abanico o cadena", "r": "Si el <b>hijo<\/b> hace break: <b>abanico<\/b> (el padre crea todos los hijos). Si el <b>padre<\/b> hace break: <b>cadena<\/b> (cada hijo crea al siguiente). Con 3 vueltas, los dos dan <b>4 procesos<\/b>.", "o": ["Página 4, E3 y E4 (comprobados)"], "v": "4-Ejercicios-por-pregunta.html#p2-fork", "vt": "página 4 · Contar procesos con fork", "a": "4-Ejercicios-por-pregunta.html#p2-fork", "t": []}, {"id": "fork-10", "tema": "fork", "tipo": "definir", "prob": "salio", "f": "¿Qué hace exec() y qué impacto tiene sobre los segmentos del proceso?", "p": "Qué se queda y qué cambia", "r": "Hace que el proceso ejecute un <b>nuevo programa<\/b>. Se mantienen el <b>mismo PID<\/b> y los <b>mismos archivos abiertos<\/b>; cambian el <b>espacio de trabajo<\/b> (nueva zona de memoria virtual), el <b>código<\/b> (compartido si ya está en memoria), los <b>datos<\/b> y el <b>stack<\/b>.", "o": ["C2 2014 3.4 · lámina 16"], "v": "2-Procesos-Linux.html#lx-exec", "vt": "página 2 · exec(): otro programa", "a": "2-Procesos-Linux.html#lx-exec", "t": [["exec() crea un proceso nuevo con otro PID", "No crea procesos: el mismo proceso (mismo PID) cambia de programa. Para crear se usa fork.", "lámina 16"]]}, {"id": "fork-11", "tema": "fork", "tipo": "dato", "prob": "salio", "f": "¿Cuándo retorna exec()?", "p": "Solo en un caso", "r": "<b>Solo en caso de error.<\/b> Si funciona no retorna nunca: el código que lo llamó ya no existe. Lo que viene después del exec solo se ejecuta si falló.", "o": ["Lámina 16"], "v": "2-Procesos-Linux.html#lx-exec", "vt": "página 2 · exec(): otro programa", "a": "2-Procesos-Linux.html#lx-exec", "t": [["Retorna 0 cuando el nuevo programa empezó bien", "Si empezó bien no vuelve: el código que esperaba el retorno fue reemplazado.", "lámina 16"]]}, {"id": "fork-12", "tema": "fork", "tipo": "por-que", "prob": "probable", "f": "¿Por qué se usa fork + exec para lanzar un programa?", "p": "Uno crea, el otro cambia", "r": "<b>fork<\/b> crea el proceso nuevo (hijo, copia del padre) y <b>exec<\/b> cambia su programa por el pedido. Con COW el fork es barato: casi nada se copia, porque el hijo hace exec enseguida. El padre puede seguir o esperar con wait.", "o": ["Láminas 13 y 17"], "v": "2-Procesos-Linux.html#lx-exec", "vt": "página 2 · exec(): otro programa", "a": "2-Procesos-Linux.html#lx-exec", "t": []}, {"id": "fork-13", "tema": "fork", "tipo": "definir", "prob": "salio", "f": "Explica el estado ZOMBIE y en qué caso ocurre.", "p": "Terminó, pero…", "r": "Un proceso que <b>ya terminó<\/b> (se liberó su memoria) pero cuya <b>task sigue existiendo<\/b>, con su PID y código de salida, <b>hasta que el padre haga wait()<\/b>. Ocurre cuando el <b>hijo termina y el padre todavía no hizo wait<\/b>.", "o": ["C2 2015 1.7 · lámina 18"], "v": "2-Procesos-Linux.html#lx-fin", "vt": "página 2 · Terminación: ZOMBIE, wait, INIT", "a": "2-Procesos-Linux.html#lx-fin", "t": [["Un zombie es un proceso cuyo padre terminó antes que él", "Ese es un huérfano: sigue vivo y lo adopta INIT. El zombie ya terminó y espera el wait.", "confusión típica"], ["Un zombie sigue ocupando toda su memoria hasta el wait", "La memoria se libera al terminar; lo que queda es la task.", "lámina 18"]]}, {"id": "fork-14", "tema": "fork", "tipo": "paso-a-paso", "prob": "salio", "f": "¿Qué hace el sistema cuando un proceso termina?", "p": "Libera… menos…", "r": "Libera su <b>espacio de trabajo<\/b> (memoria virtual, zonas en el swap) pero <b>no la task<\/b>; elige otro proceso READY; el proceso pasa a <b>ZOMBIE<\/b> y se le manda <b>SIGCHLD<\/b> al padre; cuando el padre hace <b>wait()<\/b> (que le devuelve el PID del hijo), pasa a <b>TERMINATED<\/b> y se liberan la Zona U y la estructura proc.", "o": ["Lámina 18"], "v": "2-Procesos-Linux.html#lx-fin", "vt": "página 2 · Terminación: ZOMBIE, wait, INIT", "a": "2-Procesos-Linux.html#lx-fin", "t": []}, {"id": "fork-15", "tema": "fork", "tipo": "por-que", "prob": "salio", "f": "¿Qué pasa con un proceso cuyo padre termina antes que él?", "p": "Cambia de padre", "r": "Queda <b>huérfano<\/b>: el sistema le cambia el padre a <b>INIT<\/b>. Cuando termina, queda ZOMBIE y <b>INIT hace el wait()<\/b>, así que pasa a TERMINATED.", "o": ["Lámina 18 · C2 2014 3.3 · C2 2015 3.1"], "v": "2-Procesos-Linux.html#lx-fin", "vt": "página 2 · Terminación: ZOMBIE, wait, INIT", "a": "2-Procesos-Linux.html#lx-fin", "t": [["El sistema lo mata junto con su padre", "Sigue ejecutándose; solo cambia de padre (INIT).", "lámina 18"]]}, {"id": "fork-16", "tema": "fork", "tipo": "dato", "prob": "probable", "f": "¿Qué señal recibe el padre cuando un hijo hace exit()?", "p": "Sig…", "r": "<b>SIGCHLD<\/b> (SigChild).", "o": ["Lámina 18"], "v": "2-Procesos-Linux.html#lx-fin", "vt": "página 2 · Terminación: ZOMBIE, wait, INIT", "a": "2-Procesos-Linux.html#lx-fin", "t": []}, {"id": "fork-17", "tema": "fork", "tipo": "paso-a-paso", "prob": "salio", "f": "while(1) { pid = fork(); switch(pid) { case -1: printf(\"Error\"); case 0: exit(1); default: break; } } ¿Cuándo se llega al caso -1 y en qué estado quedan los hijos?", "p": "Los hijos terminan… ¿alguien los espera? Y mira los break", "r": "Los hijos hacen exit(1) y el padre nunca hace wait: quedan <b>ZOMBIE<\/b> y siguen ocupando entradas hasta llegar al <b>límite de procesos<\/b>; ahí fork devuelve <b>−1<\/b>. Como al caso −1 le falta el break, el padre <b>cae al exit(1)<\/b> y termina; los zombies pasan a INIT, que hace el wait.", "o": ["C2 2015 3.1 · comprobado en Linux"], "v": "2-Procesos-Linux.html#ej-cert2", "vt": "página 2 · Lo que preguntaron otros años", "a": "2-Procesos-Linux.html#ej-cert2", "t": []}, {"id": "dk-01", "tema": "dk", "tipo": "definir", "prob": "salio", "f": "Explica la noción de cilindro en un disco duro.", "p": "Las cabezas se mueven juntas", "r": "Es el <b>conjunto de pistas a la misma distancia del centro en todos los platos<\/b>. Como <b>todas las cabezas se mueven juntas<\/b>, se lee todo un cilindro <b>sin mover el brazo<\/b>, que es lo más lento.", "o": ["C2 2016 4.1 · lámina 3"], "v": "3-Gestion-de-discos.html#dk-fisica", "vt": "página 3 · Plato, pista, sector, cilindro", "a": "3-Gestion-de-discos.html#dk-fisica", "t": [["Un cilindro es una pista de un plato", "La pista es el círculo de una cara; el cilindro es el conjunto de esas pistas en todos los platos.", "lámina 3"]]}, {"id": "dk-02", "tema": "dk", "tipo": "dato", "prob": "probable", "f": "¿De qué depende el tiempo de acceso a un sector, y qué valores da la lámina?", "p": "Brazo, rotación, transferencia", "r": "Del <b>movimiento del brazo<\/b> (pista a pista unos <b>5 ms<\/b>, promedio <b>8 a 10 ms<\/b>) y de la <b>espera de rotación<\/b> (hasta <b>10 000 rpm<\/b>); la transferencia (hasta <b>150 MB/s<\/b>) es casi despreciable.", "o": ["Lámina 5"], "v": "3-Gestion-de-discos.html#dk-tiempos", "vt": "página 3 · Tiempos de acceso", "a": "3-Gestion-de-discos.html#dk-tiempos", "t": []}, {"id": "dk-03", "tema": "dk", "tipo": "dato", "prob": "probable", "f": "¿Qué hace el controlador del disco?", "p": "Paralelo, DMA, cache, interrupción", "r": "Maneja <b>varios discos en paralelo<\/b>, tiene acceso <b>DMA<\/b> a la memoria (descarga al procesador), tiene un <b>cache<\/b> rápido (8 a 256 MB, con LRU o LFU) y <b>genera una interrupción<\/b> cuando la lectura o escritura está lista.", "o": ["Lámina 6"], "v": "3-Gestion-de-discos.html#dk-controlador", "vt": "página 3 · El controlador del disco", "a": "3-Gestion-de-discos.html#dk-controlador", "t": []}, {"id": "dk-04", "tema": "dk", "tipo": "comparar", "prob": "probable", "f": "¿Qué diferencia hay entre el direccionamiento CHS y el LBA?", "p": "Física o número de corrido", "r": "<b>CHS<\/b>: &lt;cilindro, cabeza, sector en la pista&gt;, la posición física. <b>LBA<\/b>: &lt;número de sector&gt;, los sectores numerados de corrido; el <b>controlador tiene una tabla<\/b> para traducirlo.", "o": ["Lámina 7"], "v": "3-Gestion-de-discos.html#dk-direcciones", "vt": "página 3 · CHS, LBA y sectores fallados", "a": "3-Gestion-de-discos.html#dk-direcciones", "t": []}, {"id": "dk-05", "tema": "dk", "tipo": "dato", "prob": "probable", "f": "¿Para qué sirve la tabla de sectores fallados?", "p": "Fábrica y formateo", "r": "La guarda una memoria flash del controlador, <b>inicializada en la fábrica<\/b>; el sistema la usa <b>al formatear<\/b> para <b>sacar esos sectores<\/b> del sistema de archivos.", "o": ["Lámina 7"], "v": "3-Gestion-de-discos.html#dk-direcciones", "vt": "página 3 · CHS, LBA y sectores fallados", "a": "3-Gestion-de-discos.html#dk-direcciones", "t": []}, {"id": "dk-06", "tema": "dk", "tipo": "definir", "prob": "probable", "f": "¿Qué es una partición y para qué sirve?", "p": "Cilindros adyacentes", "r": "Un <b>conjunto de cilindros adyacentes<\/b>. Sirve para tener un <b>sistema de archivos<\/b> (o varios en el mismo disco), la zona de <b>SWAP<\/b> y <b>varios sistemas operativos<\/b> (multiple boot).", "o": ["Lámina 8"], "v": "3-Gestion-de-discos.html#dk-particiones", "vt": "página 3 · Particiones y swap", "a": "3-Gestion-de-discos.html#dk-particiones", "t": []}, {"id": "dk-07", "tema": "dk", "tipo": "por-que", "prob": "salio", "f": "¿Qué consecuencia tiene instalar Linux sin zona de swap?", "p": "¿Dónde quedan las víctimas?", "r": "La memoria virtual queda <b>limitada a la RAM<\/b>: cuando se llena, no hay dónde <b>descargar páginas víctima<\/b>, así que no se pueden cargar nuevas (malloc falla o hay que terminar procesos). Tampoco se puede guardar la memoria al suspender.", "o": ["C2 2015 2.7"], "v": "3-Gestion-de-discos.html#dk-particiones", "vt": "página 3 · Particiones y swap", "a": "3-Gestion-de-discos.html#dk-particiones", "t": []}, {"id": "dk-08", "tema": "dk", "tipo": "definir", "prob": "probable", "f": "¿Para qué sirve el VFS (Virtual File System) de Linux?", "p": "Interfaz estándar", "r": "Da una <b>interfaz estándar<\/b> (open, close, read, write) para acceder a archivos y periféricos <b>sin importar el tipo de sistema de archivos<\/b>: traduce cada llamada a la operación de ext4, FAT32, NTFS… También maneja la caché de inodes y de directorios.", "o": ["Lámina 9 · apunte VFS"], "v": "3-Gestion-de-discos.html#dk-vfs", "vt": "página 3 · Linux VFS", "a": "3-Gestion-de-discos.html#dk-vfs", "t": [["El VFS es un sistema de archivos más, como ext4", "Es la capa que esconde a todos los sistemas de archivos detrás de una misma interfaz.", "lámina 9"]]}, {"id": "dk-09", "tema": "dk", "tipo": "definir", "prob": "probable", "f": "¿Qué hace el device driver de un disco?", "p": "Colas", "r": "Hace la <b>interfaz entre el sistema y el controlador<\/b>: <b>maneja colas<\/b> de sectores por leer o escribir (una por disco), las <b>reordena<\/b> para minimizar el costo y <b>espera un tiempo t<\/b> antes de hacer la E/S.", "o": ["Lámina 10 · apunte VFS"], "v": "3-Gestion-de-discos.html#dk-driver", "vt": "página 3 · Device driver y ascensor", "a": "3-Gestion-de-discos.html#dk-driver", "t": []}, {"id": "dk-10", "tema": "dk", "tipo": "paso-a-paso", "prob": "salio", "f": "Explica el algoritmo del ascensor y sus implicaciones en el driver.", "p": "Una dirección hasta el último pedido", "r": "Reordena los pedidos <b>por posición<\/b> y mueve la cabeza <b>en una dirección<\/b>, atendiendo todos hasta el <b>último en esa dirección<\/b>; luego se devuelve. <b>Minimiza el movimiento del brazo.<\/b> Implicaciones: el driver <b>mantiene y ordena colas<\/b> por disco, <b>espera un tiempo t<\/b> para juntar pedidos y <b>no atiende en orden de llegada<\/b>.", "o": ["C2 2016 4.4 · láminas 10 y 11"], "v": "3-Gestion-de-discos.html#dk-driver", "vt": "página 3 · Device driver y ascensor", "a": "3-Gestion-de-discos.html#dk-driver", "t": [["El ascensor atiende siempre el pedido más cercano a la cabeza", "Eso es SSTF, que puede ir y venir. El ascensor mantiene la dirección hasta el último pedido.", "confusión típica"]]}, {"id": "dk-11", "tema": "dk", "tipo": "paso-a-paso", "prob": "probable", "f": "¿Qué hace el sistema cuando necesita leer un sector, con el buffer cache?", "p": "Hash… ¿está?", "r": "Calcula un <b>hash de &lt;disco, sector&gt;<\/b>. Si está <b>en el cache<\/b>, lo entrega de inmediato. Si <b>no<\/b>, lo <b>lee del disco<\/b> (vía el driver), lo <b>agrega al cache<\/b> y lo entrega.", "o": ["Lámina 12"], "v": "3-Gestion-de-discos.html#dk-buffer", "vt": "página 3 · El buffer cache", "a": "3-Gestion-de-discos.html#dk-buffer", "t": []}, {"id": "dk-12", "tema": "dk", "tipo": "paso-a-paso", "prob": "probable", "f": "¿Qué hace el sistema cuando necesita escribir un sector, con el buffer cache?", "p": "Hash… ¿y si no está?", "r": "Hash de &lt;disco, sector&gt;. Si está en el cache, <b>escribe en el cache<\/b> y lo <b>marca como modificado<\/b>. Si no, primero lo <b>lee del disco y lo agrega<\/b> al cache, y después escribe. Al disco va más tarde.", "o": ["Lámina 13"], "v": "3-Gestion-de-discos.html#dk-buffer", "vt": "página 3 · El buffer cache", "a": "3-Gestion-de-discos.html#dk-buffer", "t": [["Las escrituras van directo al disco y el cache es solo para lecturas", "Se escribe en el cache y el bloque queda modificado; al disco va cada ~30 s o con sync.", "lámina 14"]]}, {"id": "dk-13", "tema": "dk", "tipo": "dato", "prob": "probable", "f": "¿Cada cuánto se escriben en el disco los bloques modificados del buffer cache, y cómo se fuerza?", "p": "Δt y un comando", "r": "Cada <b>Δt, unos 30 segundos<\/b> en Linux. El comando <b>sync<\/b> lo fuerza antes. Si el sistema se cae antes, se pierden esas escrituras.", "o": ["Lámina 14"], "v": "3-Gestion-de-discos.html#dk-buffer", "vt": "página 3 · El buffer cache", "a": "3-Gestion-de-discos.html#dk-buffer", "t": []}, {"id": "dk-14", "tema": "dk", "tipo": "por-que", "prob": "probable", "f": "¿Qué bloque se saca del buffer cache cuando está lleno?", "p": "Como en reemplazo de páginas", "r": "Una víctima elegida con <b>LRU<\/b> (Least Recently Used), como en reemplazo de páginas; los bloques modificados se manejan como con el bit Dirty.", "o": ["Lámina 12 · apunte VFS"], "v": "3-Gestion-de-discos.html#dk-buffer", "vt": "página 3 · El buffer cache", "a": "3-Gestion-de-discos.html#dk-buffer", "t": []}, {"id": "dk-15", "tema": "dk", "tipo": "comparar", "prob": "probable", "f": "¿El buffer cache depende del sistema de archivos?", "p": "¿De qué es el cache?", "r": "<b>No<\/b>: es un cache de <b>sectores/bloques<\/b>, debajo de todos los sistemas de archivos (en la figura del VFS está entre los sistemas de archivos y los drivers).", "o": ["Lámina 14"], "v": "3-Gestion-de-discos.html#dk-buffer", "vt": "página 3 · El buffer cache", "a": "3-Gestion-de-discos.html#dk-buffer", "t": []}, {"id": "dk-16", "tema": "dk", "tipo": "por-que", "prob": "entender", "f": "¿Por qué el disco necesita algoritmos como el ascensor y el buffer cache?", "p": "¿Cuánto tarda un acceso?", "r": "Porque un acceso al azar tarda unos <b>12 ms<\/b> (brazo + rotación), unas <b>cien mil veces más que la RAM<\/b>; la transferencia es casi gratis. Hay que <b>mover menos el brazo<\/b> y <b>evitar ir al disco<\/b>.", "o": ["Lámina 5 · cálculo de la página 3"], "v": "3-Gestion-de-discos.html#dk-tiempos", "vt": "página 3 · Tiempos de acceso", "a": "3-Gestion-de-discos.html#dk-tiempos", "t": []}, {"id": "dk-17", "tema": "dk", "tipo": "por-que", "prob": "salio", "f": "¿Por qué es interesante la lectura anticipada (Read Ahead)?", "p": "Lectura secuencial", "r": "Si el proceso lee <b>secuencialmente<\/b>, el sistema lee por adelantado los bloques siguientes al <b>buffer cache<\/b>: el siguiente read los encuentra en memoria y <b>no se bloquea<\/b>; además aprovecha que el brazo ya está ahí.", "o": ["C2 2016 5.1 (extra)"], "v": "3-Gestion-de-discos.html#dk-readahead", "vt": "página 3 · Read Ahead", "a": "3-Gestion-de-discos.html#dk-readahead", "t": []}, {"id": "fs-01", "tema": "fs", "tipo": "por-que", "prob": "probable", "f": "¿Por qué el sistema trabaja con bloques y no con sectores sueltos?", "p": "Tamaño de las tablas", "r": "Porque los discos grandes tienen muchísimos sectores: agruparlos en <b>bloques de tamaño fijo<\/b> mantiene las <b>tablas de asignación<\/b> (ocupados y libres) de un tamaño razonable.", "o": ["Lámina 15"], "v": "3-Gestion-de-discos.html#dk-asignacion", "vt": "página 3 · Bloques y tablas de asignación", "a": "3-Gestion-de-discos.html#dk-asignacion", "t": []}, {"id": "fs-02", "tema": "fs", "tipo": "comparar", "prob": "probable", "f": "¿Qué es una tabla de bits y qué es una block chain table?", "p": "Un bit… o el siguiente bloque", "r": "<b>Tabla de bits<\/b>: un bit por bloque, 0 libre y 1 ocupado. <b>Block chain table<\/b>: una entrada por bloque que dice si está libre o cuál es el <b>siguiente bloque del archivo<\/b>; sirve a la vez para el espacio libre y para encadenar archivos.", "o": ["Láminas 16 y 17"], "v": "3-Gestion-de-discos.html#dk-asignacion", "vt": "página 3 · Bloques y tablas de asignación", "a": "3-Gestion-de-discos.html#dk-asignacion", "t": []}, {"id": "fs-03", "tema": "fs", "tipo": "dato", "prob": "probable", "f": "¿Qué problemas tienen las tablas de gestión tipo FAT16/32?", "p": "Tamaño y bloques adyacentes", "r": "Pueden ser <b>muy grandes<\/b> y ocupar mucha memoria (reducirlas a una partición no basta con los discos actuales). <b>Buscar un bloque libre es fácil<\/b>, pero <b>buscar bloques libres adyacentes es caro<\/b>.", "o": ["Lámina 18"], "v": "3-Gestion-de-discos.html#dk-asignacion", "vt": "página 3 · Bloques y tablas de asignación", "a": "3-Gestion-de-discos.html#dk-asignacion", "t": []}, {"id": "fs-04", "tema": "fs", "tipo": "dato", "prob": "salio", "f": "¿Qué algoritmo usar para asignar espacio contiguo en el disco a un archivo nuevo?", "p": "Como en memoria lineal", "r": "Uno de asignación continua: <b>FIRST_FIT<\/b> (el primer hueco donde cabe), <b>BEST_FIT<\/b> (el que deja el menor sobrante) o <b>WORST_FIT<\/b> (el que deja el mayor).", "o": ["C2 2016 4.2 · lámina 20"], "v": "3-Gestion-de-discos.html#dk-contigua", "vt": "página 3 · Contigua y por grupos", "a": "3-Gestion-de-discos.html#dk-contigua", "t": []}, {"id": "fs-05", "tema": "fs", "tipo": "dato", "prob": "salio", "f": "¿Cuáles son las desventajas de la asignación contigua de archivos?", "p": "Tamaño, fragmentación, crecer, compactar", "r": "Hay que <b>conocer el tamaño al crear<\/b>; <b>fragmentación externa<\/b>; <b>crecer es muy difícil<\/b>; buscar huecos es caro; <b>compactar (desfragmentar)<\/b> cuesta mucho. (Ventaja: acceso secuencial y directo fácil.)", "o": ["C2 2016 4.3 · lámina 20"], "v": "3-Gestion-de-discos.html#dk-contigua", "vt": "página 3 · Contigua y por grupos", "a": "3-Gestion-de-discos.html#dk-contigua", "t": [["Su problema es que el acceso directo al bloque n es lento", "Al revés: el acceso directo es fácil (inicio + n). Sus problemas son el tamaño fijo, la fragmentación y el crecimiento.", "lámina 20"]]}, {"id": "fs-06", "tema": "fs", "tipo": "definir", "prob": "probable", "f": "¿Qué es la asignación por grupos de bloques (clusters)?", "p": "Grupos no contiguos de bloques contiguos", "r": "El archivo se guarda en <b>varios grupos<\/b> no contiguos entre sí, pero cada grupo es de <b>bloques contiguos<\/b>; el descriptor tiene la <b>lista de grupos<\/b>.", "o": ["Lámina 21"], "v": "3-Gestion-de-discos.html#dk-contigua", "vt": "página 3 · Contigua y por grupos", "a": "3-Gestion-de-discos.html#dk-contigua", "t": []}, {"id": "fs-07", "tema": "fs", "tipo": "por-que", "prob": "probable", "f": "¿Por qué la FAT es un problema con discos grandes? Da un número.", "p": "Una entrada por bloque, en memoria", "r": "Es una <b>tabla global en memoria<\/b> con una entrada por bloque: con 4 GB y bloques de 4 KB son ~1 millón de entradas, <b>unos 4 MB<\/b>; con 1 TB, <b>1 GB<\/b>. Además llegar al bloque n es poco eficiente (seguir la cadena) y hay que <b>escribir la tabla seguido<\/b> en el disco.", "o": ["Lámina 22"], "v": "3-Gestion-de-discos.html#dk-fat", "vt": "página 3 · FAT", "a": "3-Gestion-de-discos.html#dk-fat", "t": []}, {"id": "fs-08", "tema": "fs", "tipo": "dato", "prob": "probable", "f": "¿Qué ventajas tiene la tabla de archivos indexada?", "p": "Lista de bloques en el descriptor", "r": "El descriptor tiene la <b>lista de bloques<\/b> del archivo: <b>no hay fragmentación<\/b> (externa), <b>no hay que buscar bloques contiguos<\/b>, el archivo <b>crece sin problema<\/b>, sirve para <b>cualquier tamaño<\/b> de disco y solo una parte de la tabla está en memoria.", "o": ["Lámina 23"], "v": "3-Gestion-de-discos.html#dk-indexada", "vt": "página 3 · Tabla indexada", "a": "3-Gestion-de-discos.html#dk-indexada", "t": [["En la tabla indexada no existe ningún tipo de fragmentación", "No hay externa; el último bloque del archivo sí puede quedar a medio llenar (interna).", "lámina 23, con matiz"]]}, {"id": "fs-09", "tema": "fs", "tipo": "definir", "prob": "probable", "f": "¿Qué contiene el SuperBlock y por qué tiene copias?", "p": "Definición del sistema de archivos", "r": "La <b>definición del sistema de archivos<\/b>: el <b>tipo<\/b> (ext3, ext4, ufs…) y el <b>tamaño<\/b> (número de inodes…). Hay <b>copias<\/b> repartidas en el disco para poder recuperar el sistema de archivos si el original se daña.", "o": ["Lámina 25"], "v": "3-Gestion-de-discos.html#dk-ufs", "vt": "página 3 · UNIX: superblock e inodes", "a": "3-Gestion-de-discos.html#dk-ufs", "t": []}, {"id": "fs-10", "tema": "fs", "tipo": "dato", "prob": "salio", "f": "¿Qué tiene un inode?", "p": "Metadatos y direcciones", "r": "File type, <b>link count<\/b>, <b>UID<\/b>, <b>GID<\/b>, <b>permisos<\/b>, <b>tamaño<\/b>, <b>fechas<\/b>, las <b>direcciones de los primeros 10 bloques<\/b> y las <b>indirecciones simple, doble y triple<\/b>.", "o": ["Láminas 26 y 27 · C2 2016 4.5"], "v": "3-Gestion-de-discos.html#dk-ufs", "vt": "página 3 · UNIX: superblock e inodes", "a": "3-Gestion-de-discos.html#dk-ufs", "t": [["El inode guarda el nombre del archivo", "El nombre está en el directorio, que apunta al inode.", "confusión típica"], ["El inode tiene las direcciones de los primeros 12 bloques", "En el ramo son 10 (lámina 26). ext2/ext3 reales usan 12, y algunos videos dicen 12.", "lámina 26"]]}, {"id": "fs-11", "tema": "fs", "tipo": "por-que", "prob": "salio", "f": "¿Qué ventajas tiene UFS con 3 niveles de indirección?", "p": "Chicos rápido, grandes posibles", "r": "Los <b>archivos chicos<\/b> se leen directo desde el inode; los <b>grandes<\/b> también caben (hasta TB); el espacio de índices <b>crece con el archivo<\/b>; no hay fragmentación externa; cualquier bloque se alcanza en <b>pocos accesos<\/b>; en memoria solo hacen falta los inodes de los archivos abiertos.", "o": ["C2 2016 4.5"], "v": "3-Gestion-de-discos.html#dk-ufs", "vt": "página 3 · UNIX: superblock e inodes", "a": "3-Gestion-de-discos.html#dk-ufs", "t": []}, {"id": "fs-12", "tema": "fs", "tipo": "paso-a-paso", "prob": "probable", "f": "Con bloques de 4 KB y direcciones de 4 bytes, ¿cuánto alcanza cada nivel del inode?", "p": "1024 direcciones por bloque", "r": "1024 direcciones por bloque. Directos: <b>10 bloques (40 KB)<\/b>; simple: <b>1024 (4 MB)<\/b>; doble: <b>1024² (4 GB)<\/b>; triple: <b>1024³ (4 TB)<\/b>. Máximo ≈ <b>4 TB<\/b>.", "o": ["Página 3, cálculos"], "v": "3-Gestion-de-discos.html#dk-calculos", "vt": "página 3 · Cálculos con el inode", "a": "3-Gestion-de-discos.html#dk-calculos", "t": []}, {"id": "fs-13", "tema": "fs", "tipo": "paso-a-paso", "prob": "probable", "f": "¿Cuántos accesos a disco para leer el byte 50 000 000 de un archivo (bloques de 4 KB, inode en memoria)?", "p": "Primero el número de bloque", "r": "50 000 000 / 4096 = bloque <b>12 207<\/b> → está en la <b>indirección doble<\/b> (bloques 1034 a 1 049 609) → índice de nivel 1 + índice de nivel 2 + dato = <b>3 accesos<\/b>.", "o": ["Página 3, cálculos"], "v": "3-Gestion-de-discos.html#dk-calculos", "vt": "página 3 · Cálculos con el inode", "a": "3-Gestion-de-discos.html#dk-calculos", "t": []}, {"id": "fs-14", "tema": "fs", "tipo": "paso-a-paso", "prob": "probable", "f": "¿Cómo llega un read de un proceso hasta el inode del archivo?", "p": "Dos tablas", "r": "La <b>tabla de archivos abiertos del proceso<\/b> apunta a un <b>descriptor<\/b> de la <b>tabla global del sistema<\/b>, que guarda la <b>posición de lectura y escritura<\/b> y apunta al <b>inode<\/b>.", "o": ["Lámina 26"], "v": "3-Gestion-de-discos.html#dk-ufs", "vt": "página 3 · UNIX: superblock e inodes", "a": "3-Gestion-de-discos.html#dk-ufs", "t": []}]</script>
+<script>
+(function(){
+  var el = function(id){ return document.getElementById(id); };
+  var dataEl = el('fc-data');
+  if(!dataEl) return;
+  var CARDS = JSON.parse(dataEl.textContent);
+  var TEMAS = [["int", "Interrupciones y excepciones"], ["ctx", "Contexto, modos y system calls"], ["lx", "Task, Zona U y estados"], ["fork", "fork, exec y terminación"], ["dk", "Disco, driver y buffer cache"], ["fs", "Archivos: FAT e inodes"]];
+  var TEMA_TXT = {}; TEMAS.forEach(function(t){ TEMA_TXT[t[0]] = t[1]; });
+  var TIPO_TXT = {'definir':'Definir','por-que':'Por qué','comparar':'Comparar','paso-a-paso':'Paso a paso','dato':'Dato o fórmula'};
+  var CAJA_TXT = ['Nueva','Caja 1','Caja 2','Caja 3'];
+  var MODO_TXT = {smart:'Repaso inteligente', deck:'Mazo al azar', exam:'Examen de 10'};
+  var W = [4, 6, 3, 1];
+  var KEY = 'so-c3-fc-v1', UIKEY = 'so-c3-fc-ui-v1';
+  var byId = {}; CARDS.forEach(function(c){ byId[c.id] = c; });
+
+  function load(k){ try{ var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
+  function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  var st = load(KEY) || {};
+  var ui = load(UIKEY) || {};
+  if(!ui.temas || !ui.temas.length) ui.temas = TEMAS.map(function(t){ return t[0]; });
+  if(['todas','salio','cuestan'].indexOf(ui.cuales) < 0) ui.cuales = 'todas';
+  if(!MODO_TXT[ui.modo]) ui.modo = 'smart';
+
+  function caja(id){ var s = st[id]; return s ? s.b : 0; }
+  function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pool(){
+    return CARDS.filter(function(c){
+      if(ui.temas.indexOf(c.tema) < 0) return false;
+      if(ui.cuales === 'salio') return c.prob === 'salio';
+      if(ui.cuales === 'cuestan') return caja(c.id) === 1;
+      return true;
+    });
+  }
+
+  var S = null;
+  function nuevaSesion(cola){
+    S = {modo: ui.modo, cola: [], i: 0, cur: null, flipped: false, cuenta: {1:0, 2:0, 3:0}, vistas: 0, fallidas: [], ultimas: [], total: 0, fin: false};
+    el('fc-end').hidden = true;
+    var p = pool();
+    if(!cola && !p.length){ vacio(); return; }
+    if(cola){ S.modo = 'deck'; S.cola = shuffle(cola.slice()); }
+    else if(ui.modo === 'deck'){ S.cola = shuffle(p.map(function(c){ return c.id; })); }
+    else if(ui.modo === 'exam'){ S.cola = shuffle(p.map(function(c){ return c.id; })).slice(0, 10); }
+    S.total = S.cola.length;
+    siguiente();
+  }
+  function elegir(){
+    var p = pool(); if(!p.length) return null;
+    var evitar = S.ultimas.slice(-Math.min(5, p.length - 1));
+    var cand = p.filter(function(c){ return evitar.indexOf(c.id) < 0; });
+    var tot = 0; cand.forEach(function(c){ tot += W[caja(c.id)]; });
+    var r = Math.random() * tot;
+    for(var k = 0; k < cand.length; k++){ r -= W[caja(cand[k].id)]; if(r <= 0) return cand[k].id; }
+    return cand[cand.length - 1].id;
+  }
+  function siguiente(){
+    var id;
+    if(S.modo === 'smart'){ id = elegir(); }
+    else { if(S.i >= S.cola.length){ fin(); return; } id = S.cola[S.i]; }
+    if(!id){ vacio(); return; }
+    S.cur = id; S.flipped = false;
+    S.ultimas.push(id); if(S.ultimas.length > 8) S.ultimas.shift();
+    pintar();
+  }
+  function fuente(c){
+    var o = c.o.map(esc).join(' · ');
+    return (c.prob === 'salio' ? '<b>Salió en:</b> ' : 'Fuente: ') + o +
+      ' · <a class="inl" href="' + esc(c.v) + '">ver en la guía (' + esc(c.vt) + ')</a>';
+  }
+  /* Inputs: tarjeta. Return: HTML con las afirmaciones falsas típicas y por qué no, o vacío si no tiene. */
+  function trampas(c){
+    if(!c.t || !c.t.length) return '';
+    return '<div class="fc-tr-tit">En alternativas, descarta</div><ul>' + c.t.map(function(x){
+      var o = x[2];
+      return '<li><span class="fc-falsa">«' + x[0] + '»</span> <span class="fc-de">(' + esc(o) + ')</span><span class="fc-por">' + x[1] + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  function mostrar(ids, on){ ids.forEach(function(i){ el(i).hidden = !on; }); }
+  function pintar(){
+    var c = byId[S.cur];
+    el('fc-card').classList.toggle('flipped', S.flipped);
+    el('fc-card').classList.remove('fc-vacio');
+    el('fc-tema').textContent = TEMA_TXT[c.tema];
+    el('fc-tipo').textContent = TIPO_TXT[c.tipo] || c.tipo;
+    el('fc-salio').hidden = c.prob !== 'salio';
+    el('fc-caja').textContent = CAJA_TXT[caja(c.id)];
+    mostrar(['fc-tema', 'fc-tipo', 'fc-caja'], true);
+    el('fc-front').textContent = c.f;
+    el('fc-hint').textContent = c.p ? 'Pista: ' + c.p : '';
+    el('fc-hint').hidden = true;
+    el('fc-btn-hint').disabled = !c.p;
+    el('fc-ans').innerHTML = c.r;
+    el('fc-tr').innerHTML = trampas(c);
+    el('fc-tr').hidden = !(c.t && c.t.length);
+    el('fc-src').innerHTML = fuente(c);
+    el('fc-back').hidden = !S.flipped;
+    el('fc-tap').hidden = S.flipped;
+    el('fc-tap').textContent = 'Responde en voz alta y después toca la tarjeta o pulsa espacio';
+    el('fc-actions-front').hidden = S.flipped;
+    el('fc-actions-back').hidden = !S.flipped;
+    estado();
+  }
+  function estado(){
+    var t = MODO_TXT[S.modo];
+    if(S.modo === 'smart') t += ' · ' + S.vistas + ' vistas en esta sesión';
+    else t += ' · tarjeta ' + Math.min(S.i + 1, S.total) + ' de ' + S.total;
+    if(S.vistas) t += ' · ' + S.cuenta[3] + ' la sabía, ' + S.cuenta[2] + ' más o menos, ' + S.cuenta[1] + ' no la sabía';
+    el('fc-status').textContent = t;
+  }
+  function vacio(){
+    S.cur = null;
+    el('fc-card').classList.remove('flipped');
+    el('fc-card').classList.add('fc-vacio');
+    mostrar(['fc-tema', 'fc-tipo', 'fc-salio', 'fc-caja', 'fc-hint', 'fc-back', 'fc-actions-front', 'fc-actions-back'], false);
+    el('fc-front').textContent = 'No hay tarjetas con este filtro.';
+    el('fc-tap').hidden = false;
+    el('fc-tap').textContent = ui.cuales === 'cuestan'
+      ? 'Aquí aparecen las tarjetas de la caja 1: las que no sabías o sabías a medias. Practica primero con “Todas”.'
+      : 'Marca al menos un tema o cambia “Cuáles”.';
+    el('fc-status').textContent = '';
+  }
+  function voltear(){ if(!S || !S.cur || S.flipped) return; S.flipped = true; pintar(); }
+  function pista(){ if(!S || !S.cur || S.flipped || !byId[S.cur].p) return; el('fc-hint').hidden = false; }
+  function calificar(g){
+    if(!S || !S.cur || !S.flipped) return;
+    var id = S.cur, s = st[id] || {b: 0, n: 0, f: 0};
+    if(g === 3) s.b = Math.min(3, Math.max(1, s.b) + 1);
+    else if(g === 2) s.b = Math.max(1, s.b);
+    else { s.b = 1; s.f += 1; S.fallidas.push(id); }
+    s.n += 1; s.t = Date.now();
+    st[id] = s; save(KEY, st);
+    S.cuenta[g] += 1; S.vistas += 1;
+    if(S.modo !== 'smart') S.i += 1;
+    stats(); siguiente();
+  }
+  function saltar(){
+    if(!S || !S.cur) return;
+    if(S.modo !== 'smart' && S.i < S.cola.length - 1){ S.cola.push(S.cola.splice(S.i, 1)[0]); }
+    siguiente();
+  }
+  function fin(){
+    S.cur = null; S.fin = true;
+    var c1 = S.cuenta[1], c2 = S.cuenta[2], c3 = S.cuenta[3], n = c1 + c2 + c3;
+    var h = '';
+    if(S.modo === 'exam'){
+      var nota = n ? (c3 + 0.5 * c2) / n * 10 : 0;
+      h += '<div class="fc-score">' + nota.toFixed(1).replace('.', ',') + ' de 10</div>';
+      h += '<p>' + c3 + ' la sabía, ' + c2 + ' más o menos (cuentan la mitad) y ' + c1 + ' no la sabía.</p>';
+    } else {
+      h += '<div class="fc-score">Mazo terminado</div><p>' + c3 + ' la sabía, ' + c2 + ' más o menos y ' + c1 + ' no la sabía.</p>';
+    }
+    if(S.fallidas.length){
+      h += '<p><b>Las que fallaste</b> (cada una lleva a su tarjeta en la lista; desde ahí, a la guía):</p><ul>';
+      S.fallidas.forEach(function(id){ h += '<li><a class="inl" href="#c-' + esc(id) + '">' + esc(byId[id].f) + '</a></li>'; });
+      h += '</ul>';
+    }
+    h += '<div class="fc-actions">';
+    if(S.fallidas.length) h += '<button class="btn fc-main" id="fc-rep">Repetir solo las que fallé</button>';
+    h += '<button class="btn" id="fc-otra">' + (S.modo === 'exam' ? 'Otro examen' : 'Barajar de nuevo') + '</button></div>';
+    var end = el('fc-end'); end.innerHTML = h; end.hidden = false;
+    var fallidas = S.fallidas.slice();
+    var rep = el('fc-rep'); if(rep) rep.onclick = function(){ nuevaSesion(fallidas); };
+    el('fc-otra').onclick = function(){ nuevaSesion(); };
+    el('fc-card').classList.add('fc-vacio');
+    mostrar(['fc-tema', 'fc-tipo', 'fc-salio', 'fc-caja', 'fc-hint', 'fc-back', 'fc-actions-front', 'fc-actions-back'], false);
+    el('fc-front').textContent = S.modo === 'exam' ? 'Examen terminado.' : 'Terminaste el mazo.';
+    el('fc-tap').hidden = false;
+    el('fc-tap').textContent = 'El resumen está aquí abajo.';
+    el('fc-status').textContent = '';
+  }
+  function stats(){
+    var filas = TEMAS.concat([['*', 'Todas']]).map(function(t){
+      var cs = CARDS.filter(function(c){ return t[0] === '*' || c.tema === t[0]; });
+      var k = [0, 0, 0, 0]; cs.forEach(function(c){ k[caja(c.id)] += 1; });
+      var cls = t[0] === '*' ? ' class="fc-tot"' : '';
+      return '<tr' + cls + '><td>' + t[1] + '</td><td>' + cs.length + '</td><td>' + k[0] + '</td><td>' + k[1] + '</td><td>' + k[2] + '</td><td>' + k[3] + '</td></tr>';
+    }).join('');
+    var sal = CARDS.filter(function(c){ return c.prob === 'salio'; });
+    var sal3 = sal.filter(function(c){ return caja(c.id) === 3; }).length;
+    el('fc-stats').innerHTML = '<div class="tw"><table class="mini"><thead><tr><th>Tema</th><th>Total</th><th>Nuevas</th><th>Caja 1</th><th>Caja 2</th><th>Caja 3</th></tr></thead><tbody>' + filas + '</tbody></table></div>' +
+      '<p>De las <b>' + sal.length + '</b> que ya salieron en la ayudantía o en un certamen, tienes <b>' + sal3 + '</b> en la caja 3.</p>';
+    var duras = CARDS.filter(function(c){ return st[c.id] && st[c.id].f > 0; })
+      .sort(function(a, b){ return st[b.id].f - st[a.id].f || caja(a.id) - caja(b.id); }).slice(0, 10);
+    el('fc-hard').innerHTML = duras.length
+      ? '<ul>' + duras.map(function(c){ return '<li><a class="inl" href="#c-' + esc(c.id) + '">' + esc(c.f) + '</a> <span class="tiny">· la fallaste ' + st[c.id].f + (st[c.id].f === 1 ? ' vez' : ' veces') + ' · ' + CAJA_TXT[caja(c.id)] + '</span></li>'; }).join('') + '</ul>'
+      : '<p class="tiny">Todavía no hay: aparecen cuando calificas una tarjeta con “No la sabía”.</p>';
+    var nc = el('fc-n-cuestan'); if(nc) nc.textContent = CARDS.filter(function(c){ return caja(c.id) === 1; }).length;
+  }
+  function controles(){
+    var temas = document.querySelectorAll('#fc-temas input');
+    [].forEach.call(temas, function(inp){
+      inp.checked = ui.temas.indexOf(inp.value) >= 0;
+      inp.parentNode.classList.toggle('on', inp.checked);
+      inp.addEventListener('change', function(){
+        var sel = [].filter.call(temas, function(x){ return x.checked; }).map(function(x){ return x.value; });
+        if(!sel.length){ inp.checked = true; sel = [inp.value]; }
+        ui.temas = sel; save(UIKEY, ui);
+        [].forEach.call(temas, function(x){ x.parentNode.classList.toggle('on', x.checked); });
+        nuevaSesion();
+      });
+    });
+    [['fc-cuales', 'cuales'], ['fc-modos', 'modo']].forEach(function(par){
+      var radios = document.querySelectorAll('#' + par[0] + ' input');
+      [].forEach.call(radios, function(inp){
+        inp.checked = ui[par[1]] === inp.value;
+        inp.parentNode.classList.toggle('on', inp.checked);
+        inp.addEventListener('change', function(){
+          ui[par[1]] = inp.value; save(UIKEY, ui);
+          [].forEach.call(radios, function(x){ x.parentNode.classList.toggle('on', x.checked); });
+          nuevaSesion();
+        });
+      });
+    });
+    el('fc-btn-flip').addEventListener('click', voltear);
+    el('fc-btn-hint').addEventListener('click', pista);
+    el('fc-btn-skip').addEventListener('click', saltar);
+    [].forEach.call(document.querySelectorAll('#fc-actions-back button'), function(b){
+      b.addEventListener('click', function(){ calificar(+b.getAttribute('data-g')); });
+    });
+    el('fc-card').addEventListener('click', function(e){ if(e.target.closest('a')) return; voltear(); });
+    el('fc-reset').addEventListener('click', function(){
+      if(window.confirm('¿Borrar tu avance de las flashcards? Todas vuelven a ser nuevas.')){ st = {}; save(KEY, st); stats(); nuevaSesion(); }
+    });
+    document.addEventListener('click', function(e){
+      var a = e.target.closest && e.target.closest('a[href^="#c-"]');
+      if(a){ var d = el(a.getAttribute('href').slice(1)); if(d) d.open = true; }
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.ctrlKey || e.metaKey || e.altKey || !S) return;
+      var tag = e.target && e.target.tagName;
+      if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      var r = el('fc-card').getBoundingClientRect();
+      if(r.bottom < 0 || r.top > window.innerHeight) return;
+      var k = e.key;
+      if(k === ' ' || k === 'Enter'){
+        if(tag === 'BUTTON' || tag === 'A') return;
+        if(S.cur && !S.flipped){ e.preventDefault(); voltear(); }
+        else if(k === ' ' && S.cur){ e.preventDefault(); }
+      }
+      else if(k === '1' || k === '2' || k === '3'){ if(S.cur && S.flipped){ e.preventDefault(); calificar(+k); } }
+      else if(k === 'p' || k === 'P'){ if(S.cur){ e.preventDefault(); pista(); } }
+      else if(k === 's' || k === 'S'){ if(S.cur){ e.preventDefault(); saltar(); } }
+    });
+  }
+  controles();
+  stats();
+  nuevaSesion();
+})();
+
+</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  function setTheme(t){ if(t){root.setAttribute('data-theme',t);} try{localStorage.setItem('so-c3-theme',t||'');}catch(e){} }
+  try{var st=localStorage.getItem('so-c3-theme'); if(st) root.setAttribute('data-theme',st);}catch(e){}
+  var tb=document.getElementById('themeBtn');
+  if(tb) tb.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+    setTheme(cur==='dark'?'light':'dark');
+  });
+  var pb=document.getElementById('printBtn'); if(pb) pb.addEventListener('click',function(){
+    document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','');}); window.print();});
+  var ob=document.getElementById('openAll'); if(ob) ob.addEventListener('click',function(){
+    var ds=document.querySelectorAll('details.ex'); var anyClosed=[].some.call(ds,function(d){return !d.open;});
+    ds.forEach(function(d){d.open=anyClosed;}); ob.textContent=anyClosed?'Cerrar ejercicios':'Abrir ejercicios';});
+  var sb=document.getElementById('sidebar'), sc=document.getElementById('scrim'), mt=document.getElementById('menuToggle');
+  function closeM(){sb.classList.remove('open');sc.classList.remove('on');}
+  if(mt) mt.addEventListener('click',function(){sb.classList.toggle('open');sc.classList.toggle('on');});
+  if(sc) sc.addEventListener('click',closeM);
+  var bt=document.getElementById('backtop');
+  if(bt) bt.addEventListener('click',function(){window.scrollTo({top:0});});
+
+  var links=[].slice.call(document.querySelectorAll('#nav a.sec'));
+  links.forEach(function(a){a.addEventListener('click',function(){ if(window.innerWidth<=900) closeM(); });});
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  var ticking=false;
+  function sync(){
+    ticking=false;
+    if(bt) bt.classList.toggle('on',window.scrollY>900);
+    var y=window.scrollY+120, idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top+window.scrollY<=y) idx=i;
+    }
+    if((window.innerHeight+window.scrollY)>=document.body.scrollHeight-4) idx=targets.length-1;
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+    var act=links[idx];
+    if(act && sb && window.innerWidth>900){
+      var top=act.offsetTop, h=act.offsetHeight;
+      if(top<sb.scrollTop+60 || top+h>sb.scrollTop+sb.clientHeight-60){ sb.scrollTop=top-sb.clientHeight/2; }
+    }
+  }
+  window.addEventListener('scroll',function(){ if(!ticking){ticking=true;requestAnimationFrame(sync);} },{passive:true});
+  window.addEventListener('load',sync);
+  sync();
+
+  /* Pistas de a una */
+  document.querySelectorAll('.hints').forEach(function(h){
+    var btn=h.querySelector('.hint-btn'), items=[].slice.call(h.querySelectorAll('li')), n=0;
+    if(!btn) return;
+    function lab(){ btn.textContent = n<items.length ? ('Ver pista '+(n+1)+' de '+items.length) : 'No hay más pistas'; btn.disabled = n>=items.length; }
+    lab();
+    btn.addEventListener('click',function(){ if(n<items.length){ items[n].hidden=false; n++; lab(); } });
+  });
+
+  /* Comprobar resultados */
+  function candidatos(txt){
+    var s=String(txt).trim().replace(/[\s$%]/g,'').replace(/−/g,'-');
+    if(!s) return [];
+    var out=[], a=s.replace(/\./g,'').replace(',','.'), b=s.replace(/,/g,'');
+    [a,b].forEach(function(x){ if(/^-?\d*\.?\d+$/.test(x)){ var v=parseFloat(x); if(!isNaN(v)) out.push(v); } });
+    return out;
+  }
+  function fmt(v,kind){
+    if(kind==='pct') return v.toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:4})+' %';
+    if(kind==='num') return v.toLocaleString('es-CL',{maximumFractionDigits:4});
+    return '$'+Math.round(v).toLocaleString('es-CL');
+  }
+  document.querySelectorAll('.chk').forEach(function(c){
+    var inp=c.querySelector('input,select'), btn=c.querySelector('button'), res=c.querySelector('.res');
+    if(!inp||!btn||!res) return;
+    if(inp.tagName==='SELECT'){
+      btn.addEventListener('click',function(){
+        inp.classList.remove('ok','bad'); res.classList.remove('ok','bad');
+        if(!inp.value){ res.textContent=''; return; }
+        var ok=inp.value===inp.getAttribute('data-ans');
+        inp.classList.add(ok?'ok':'bad'); res.classList.add(ok?'ok':'bad');
+        res.textContent=ok?'Correcto.':('No es. '+(inp.getAttribute('data-msg')||'Revisa la pista.'));
+      });
+      return;
+    }
+    var ans=parseFloat(inp.getAttribute('data-ans')), tol=parseFloat(inp.getAttribute('data-tol')||'0');
+    var kind=inp.getAttribute('data-kind')||'money', errs=[];
+    try{ errs=JSON.parse(inp.getAttribute('data-errs')||'[]'); }catch(e){ errs=[]; }
+    function cerca(v,x,t){ return Math.abs(v-x)<=t; }
+    function revisar(){
+      var cs=candidatos(inp.value);
+      inp.classList.remove('ok','bad'); res.classList.remove('ok','bad');
+      if(!cs.length){ res.textContent=''; return; }
+      var prueba=[];
+      cs.forEach(function(v){ prueba.push(v); if(kind==='pct') prueba.push(v*100); });
+      var bien=prueba.some(function(v){ return cerca(v,ans,tol); });
+      if(bien){
+        inp.classList.add('ok'); res.classList.add('ok');
+        res.textContent='Correcto. La pauta da '+fmt(ans,kind)+'.';
+        return;
+      }
+      inp.classList.add('bad'); res.classList.add('bad');
+      var msg=null;
+      errs.forEach(function(e){ if(msg) return; if(prueba.some(function(v){ return cerca(v,e[0],e[1]); })) msg=e[2]; });
+      res.textContent = msg ? ('No es. '+msg) : ('No coincide. '+(inp.getAttribute('data-msg')||'Revisa el procedimiento con las pistas.'));
+    }
+    btn.addEventListener('click',revisar);
+    inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); revisar(); } });
+  });
+
+  /* Banco de verdadero o falso */
+  if(window.VFBANK){
+    var TAGS=window.VFTAGS||{}, KEY='imafi-c2vf-wrong';
+    var loadW=function(){ try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return {};} };
+    var saveW=function(w){ try{localStorage.setItem(KEY,JSON.stringify(w));}catch(e){} };
+    var shuffle=function(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; };
+    document.querySelectorAll('.vfquiz').forEach(function(box){
+      var BANK=window.VFBANK, stt={ok:0,done:0,total:0}, current=BANK.slice();
+      var bar='<div class="qz-bar"><select class="qz-tag"><option value="all">Todos los temas ('+BANK.length+')</option>';
+      Object.keys(TAGS).forEach(function(k){ var c=BANK.filter(function(q){return q.t===k;}).length; if(c) bar+='<option value="'+k+'">'+TAGS[k]+' ('+c+')</option>'; });
+      var nAy=BANK.filter(function(q){return q.ay;}).length;
+      bar+='</select><select class="qz-src"><option value="all">Todas las fuentes</option><option value="ay">Solo las de las ayudantías ('+nAy+')</option><option value="new">Solo las nuevas ('+(BANK.length-nAy)+')</option></select>'+
+        '<button class="btn primary qz-sim">Simulacro: 10 al azar</button><button class="btn qz-wrong">Solo las que fallé</button>'+
+        '<button class="btn qz-show">Ver todas las respuestas</button><button class="btn qz-re">Reiniciar</button><span class="qz-score"></span></div><div class="qz-list"></div>';
+      box.innerHTML=bar;
+      function upd(){ box.querySelector('.qz-score').textContent=stt.ok+' / '+stt.done+' correctas · '+stt.total+' afirmaciones'; }
+      function reveal(d,q){ d.classList.add('done'); d.querySelectorAll('.opt')[q.a?0:1].classList.add('ok'); }
+      function render(list, mostrar){
+        var cont=box.querySelector('.qz-list'); cont.innerHTML=''; stt.ok=0; stt.done=0; stt.total=list.length; upd();
+        list.forEach(function(q,i){
+          var d=document.createElement('div'); d.className='qz'; d.setAttribute('data-id',q.id);
+          d.innerHTML='<div class="qh"><span class="qn">'+(i+1)+'.</span><span class="pill a">'+(TAGS[q.t]||q.t)+'</span>'+(q.ay?'<span class="pill c">Ayudantía</span>':'')+'</div><p class="qt">'+q.q+'</p>'+
+            '<p class="jtxt">Antes de elegir, di (o escribe) tu justificación.</p>'+
+            '<button class="opt" data-v="1"><span class="l">V</span><span>Verdadero</span></button><button class="opt" data-v="0"><span class="l">F</span><span>Falso</span></button>'+
+            '<div class="exp"><b>'+(q.a?'Verdadero.':'Falso.')+'</b> '+q.j+(q.tr?'<span class="trampa"><b>La trampa:</b> '+q.tr+'</span>':'')+'<div class="src">Fuente: '+q.src+'</div></div>';
+          d.querySelectorAll('.opt').forEach(function(b){ b.addEventListener('click',function(){
+            if(d.classList.contains('done')) return;
+            var v=b.getAttribute('data-v')==='1'; reveal(d,q); var w=loadW();
+            if(v!==q.a){ b.classList.add('bad'); w[q.id]=1; } else { stt.ok++; delete w[q.id]; }
+            saveW(w); stt.done++; upd(); });});
+          if(mostrar) reveal(d,q);
+          cont.appendChild(d);
+        });
+      }
+      var sel=box.querySelector('.qz-tag'), src=box.querySelector('.qz-src');
+      function pool(){ return BANK.filter(function(q){
+        return (sel.value==='all'||q.t===sel.value) && (src.value==='all'||(src.value==='ay')===!!q.ay); }); }
+      render(current,false);
+      sel.addEventListener('change',function(){ current=pool(); render(current,false); });
+      src.addEventListener('change',function(){ current=pool(); render(current,false); });
+      box.querySelector('.qz-re').addEventListener('click',function(){ render(current,false); });
+      box.querySelector('.qz-show').addEventListener('click',function(){ render(current,true); });
+      box.querySelector('.qz-sim').addEventListener('click',function(){ current=shuffle(pool()).slice(0,10); render(current,false); box.scrollIntoView(); });
+      box.querySelector('.qz-wrong').addEventListener('click',function(){ var w=loadW(); var l=BANK.filter(function(q){return w[q.id];});
+        if(!l.length){ alert('No tienes afirmaciones falladas guardadas (o tu navegador no guarda datos locales).'); return; } current=l; render(current,false); });
+    });
+  }
+})();
+
+</script>
+</body>
+</html>

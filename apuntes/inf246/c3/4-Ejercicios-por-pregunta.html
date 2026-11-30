@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="author" content="Gabriel Quezada">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ejercicios por pregunta · Certamen 3 SO</title>
+<style>
+
+:root{
+  --bg:#f7f7f5; --panel:#ffffff; --ink:#1f2330; --muted:#5b6172;
+  --line:#e6e6ea; --brand:#1d6fa5; --brand-soft:#e4f0f8;
+  --accent:#0e7a5f; --accent-soft:#e3f4ee;
+  --warn:#c2410c; --warn-soft:#fdecdf;
+  --ex:#7c3aed; --ex-soft:#f1eafe;
+  --ana:#b4306e; --ana-soft:#fce8f1;
+  --cert:#a16207; --cert-soft:#fdf5d8;
+  --ok:#0e7a5f; --ok-soft:#dff3ea; --no:#c0392b; --no-soft:#fbe4e1;
+  --code:#f0f1f4;
+  --g-mov:#f3f3f6; --g-sal:#edf1ff; --g-inv:#e6f5ef; --g-res:#fdf0e6;
+  --shadow:0 1px 3px rgba(20,20,40,.06),0 6px 24px rgba(20,20,40,.05);
+  --sidew:300px;
+}
+:root[data-theme="dark"]{
+  --bg:#14161c; --panel:#1b1e26; --ink:#e8eaf0; --muted:#a2a8ba;
+  --line:#2a2e39; --brand:#63b3e8; --brand-soft:#152a3a;
+  --accent:#4fd1ab; --accent-soft:#16302a;
+  --warn:#f5a15f; --warn-soft:#3a2413;
+  --ex:#c4a6ff; --ex-soft:#271c3d;
+  --ana:#ff9ec4; --ana-soft:#3a1a2a;
+  --cert:#f2c94c; --cert-soft:#332a10;
+  --ok:#4fd1ab; --ok-soft:#153129; --no:#ff8a80; --no-soft:#3a1c1a;
+  --code:#232733;
+  --g-mov:#20232c; --g-sal:#1d2436; --g-inv:#162a24; --g-res:#2f2318;
+  --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14161c; --panel:#1b1e26; --ink:#e8eaf0; --muted:#a2a8ba;
+    --line:#2a2e39; --brand:#63b3e8; --brand-soft:#152a3a;
+    --accent:#4fd1ab; --accent-soft:#16302a;
+    --warn:#f5a15f; --warn-soft:#3a2413;
+    --ex:#c4a6ff; --ex-soft:#271c3d;
+    --ana:#ff9ec4; --ana-soft:#3a1a2a;
+    --cert:#f2c94c; --cert-soft:#332a10;
+    --ok:#4fd1ab; --ok-soft:#153129; --no:#ff8a80; --no-soft:#3a1c1a;
+    --code:#232733;
+    --g-mov:#20232c; --g-sal:#1d2436; --g-inv:#162a24; --g-res:#2f2318;
+    --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.62;font-size:16.5px;-webkit-font-smoothing:antialiased}
+.layout{display:flex;align-items:flex-start}
+.sidebar{width:var(--sidew);flex:0 0 var(--sidew);position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--panel);border-right:1px solid var(--line);padding:22px 14px 60px}
+.content{flex:1 1 auto;min-width:0;padding:38px clamp(16px,4vw,64px) 120px;max-width:1040px;margin:0 auto}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.brand .dot{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--accent));
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:0 0 auto}
+.brand h1{font-size:15px;margin:0;line-height:1.2}
+.brand small{color:var(--muted);font-size:12px;display:block}
+nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 8px 6px;font-weight:700}
+nav a{display:block;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:7px;font-size:13.5px;opacity:.85}
+nav a:hover{background:var(--brand-soft);opacity:1}
+nav a.active{background:var(--brand-soft);color:var(--brand);font-weight:600;opacity:1}
+nav a.sec{display:flex;align-items:baseline;gap:6px}
+nav a .nt{flex:1 1 auto;min-width:0}
+nav a.page{display:flex;gap:8px;align-items:baseline}
+nav a.page .pn{font-size:11px;font-weight:700;color:var(--muted);min-width:14px}
+nav a.page.cur{background:var(--brand);color:#fff;opacity:1;font-weight:600}
+nav a.page.cur .pn{color:#fff}
+.toolbar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 10px;
+  font-size:12.5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-family:inherit}
+.btn:hover{background:var(--brand-soft)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.primary:hover{filter:brightness(1.08)}
+h2{font-size:26px;margin:8px 0 4px;letter-spacing:-.01em;scroll-margin-top:20px;line-height:1.25}
+h3{font-size:20px;margin:30px 0 6px;scroll-margin-top:20px}
+h4{font-size:16px;margin:20px 0 4px;color:var(--brand)}
+p{margin:10px 0}
+.lead{color:var(--muted);font-size:17px;margin:2px 0 8px}
+.pagehead{margin-bottom:10px}
+.pagehead .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.pagehead h1{font-size:32px;margin:4px 0 6px;letter-spacing:-.015em;line-height:1.15}
+section{border-top:1px solid var(--line);padding-top:34px;margin-top:46px}
+section:first-of-type{border-top:0;margin-top:10px}
+a{color:var(--brand)}
+ul,ol{margin:10px 0;padding-left:22px}
+li{margin:5px 0}
+code{background:var(--code);border-radius:5px;padding:1px 6px;font-size:.9em;font-family:"SF Mono",Menlo,Consolas,monospace}
+.mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--brand-soft);
+  color:var(--brand);margin-right:6px;vertical-align:middle;white-space:nowrap}
+.pill.a{background:var(--accent-soft);color:var(--accent)}
+.pill.w{background:var(--warn-soft);color:var(--warn)}
+.pill.e{background:var(--ex-soft);color:var(--ex)}
+.pill.c{background:var(--cert-soft);color:var(--cert)}
+.pill.hi{background:var(--no-soft);color:var(--no)}
+/* prioridad */
+.prio{margin:2px 0 18px;font-size:14.5px;color:var(--muted)}
+.prio strong{color:var(--ink)}
+.lv{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:1px 8px;border-radius:5px;border:1px solid var(--line);color:var(--ink);margin-right:8px;vertical-align:1px;white-space:nowrap}
+.lv.p3{color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}
+.lv.p2{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.lv.p1{color:var(--muted);border-style:dashed}
+td .lv{margin-right:0}
+.pd{display:inline-flex;gap:3px;align-items:center;color:var(--muted);vertical-align:1px;flex:0 0 auto}
+.pd i{display:inline-block;width:6px;height:6px;border-radius:50%;border:1px solid currentColor;box-sizing:border-box}
+.pd i.on{background:currentColor}
+.pd.p3{color:var(--brand)}
+.pd.p2{color:var(--accent)}
+/* cajas */
+.box{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:14px 16px;margin:16px 0;
+  background:var(--panel);box-shadow:var(--shadow)}
+.box .bt{font-weight:700;font-size:13px;letter-spacing:.02em;margin-bottom:2px}
+.box.formula{border-left-color:var(--brand);background:var(--brand-soft)} .box.formula .bt{color:var(--brand)}
+.box.tip{border-left-color:var(--accent);background:var(--accent-soft)} .box.tip .bt{color:var(--accent)}
+.box.warn{border-left-color:var(--warn);background:var(--warn-soft)} .box.warn .bt{color:var(--warn)}
+.box.ana{border-left-color:var(--ana);background:var(--ana-soft)} .box.ana .bt{color:var(--ana)}
+.box.cert{border-left-color:var(--cert);background:var(--cert-soft)} .box.cert .bt{color:var(--cert)}
+.box > :last-child{margin-bottom:0}
+.fx{display:block;text-align:center;font-size:17px;margin:14px 0;padding:10px 12px;background:var(--panel);
+  border:1px solid var(--line);border-radius:9px;font-variant-numeric:tabular-nums;overflow-x:auto}
+.fx b{color:var(--brand)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 5px}
+.frac .top{border-bottom:1.5px solid currentColor;padding:0 6px;font-size:.9em}
+.frac .bot{padding:0 6px;font-size:.9em}
+.tsec{font-size:12px;color:var(--muted)}
+/* ejercicios */
+details.ex{border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:10px;margin:16px 0;
+  background:var(--panel);overflow:hidden;box-shadow:var(--shadow)}
+details.ex>summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none;background:var(--ex-soft);color:var(--ex);flex-wrap:wrap;
+  display:flex;gap:10px;align-items:center}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary .tag{font-size:11px;background:var(--panel);color:var(--muted);padding:1px 8px;border-radius:999px;
+  border:1px solid var(--line);margin-left:auto}
+details.ex>summary::before{content:"\25B8";font-size:12px;transition:transform .15s}
+details.ex[open]>summary::before{transform:rotate(90deg)}
+details.ex .body{padding:6px 18px 16px}
+.enun{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel);box-shadow:var(--shadow);margin:16px 0}
+.enun .et{font-weight:700;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.enun ol[type="a"]{padding-left:26px}
+.step{margin:14px 0;overflow-x:auto}
+.step .n{display:inline-block;background:var(--ex);color:#fff;border-radius:6px;font-size:11px;font-weight:700;padding:1px 7px;margin-right:6px}
+.ans{display:inline-block;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:0 7px}
+/* tablas */
+.tablewrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px}
+.tablewrap.narrow{max-width:560px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:420px;background:var(--panel)}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--brand-soft);color:var(--brand);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.z{color:var(--muted);opacity:.6}
+tr.tot td{font-weight:700;border-top:2px solid var(--line);background:var(--code)}
+tr.sub td{font-weight:600;background:var(--code)}
+td.ind{padding-left:28px}
+td.grp{font-style:italic;color:var(--muted);font-size:13.5px}
+td.b{font-weight:700}
+td details summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:13.5px}
+td details[open] summary{margin-bottom:4px}
+.vf{font-weight:700} .vf.v{color:var(--ok)} .vf.f{color:var(--no)}
+.up{color:var(--ok);font-weight:700} .dn{color:var(--no);font-weight:700} .eq{color:var(--muted);font-weight:700}
+/* balance de 8 columnas */
+table.b8{font-size:13.5px;min-width:860px}
+table.b8 th,table.b8 td{padding:6px 9px}
+table.b8 th{text-align:center}
+table.b8 th.g-mov,table.b8 td:nth-child(3),table.b8 td:nth-child(4){background:var(--g-mov)}
+table.b8 th.g-sal{background:var(--g-sal);color:var(--accent)}
+table.b8 th.g-inv{background:var(--g-inv);color:var(--brand)}
+table.b8 th.g-res{background:var(--g-res);color:var(--warn)}
+table.b8 th.g-mov{color:var(--muted)}
+table.b8 tbody tr td:nth-child(5),table.b8 tbody tr td:nth-child(6){background:var(--g-sal)}
+table.b8 tbody tr td:nth-child(7),table.b8 tbody tr td:nth-child(8){background:var(--g-inv)}
+table.b8 tbody tr td:nth-child(9),table.b8 tbody tr td:nth-child(10){background:var(--g-res)}
+table.b8 tr.sub td,table.b8 tr.tot td{font-weight:700}
+table.b8 tr.tot td{border-top:2px solid var(--ink)}
+table.b8 td.sh{background:repeating-linear-gradient(45deg,var(--code),var(--code) 4px,transparent 4px,transparent 8px)!important}
+table.b8 td.hl{font-weight:800;color:var(--no);outline:2px solid var(--no);outline-offset:-3px;border-radius:4px}
+.b8wrap{border-color:var(--line)}
+/* tabla de 4 columnas (solo inventario y resultado) */
+table.b8.c4{min-width:560px}
+table.b8.c4 tbody tr td:nth-child(2),table.b8.c4 tbody tr td:nth-child(3){background:var(--g-inv)}
+table.b8.c4 tbody tr td:nth-child(4),table.b8.c4 tbody tr td:nth-child(5){background:var(--g-res)}
+table.eeff{min-width:0}
+table.eeff tr.sub td{background:var(--code)}
+table.mayor{min-width:0}
+table.rt td:nth-child(3){color:var(--muted)}
+table.esf2{min-width:620px}
+/* esquema de columnas */
+.cols8{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:6px;margin:16px 0;font-size:13.5px;text-align:center}
+.cols8 > div{border-radius:9px;padding:8px 6px;border:1px solid var(--line)}
+.cols8 .h{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.cols8 .k0{background:var(--panel)} .cols8 .k1{background:var(--g-mov)} .cols8 .k2{background:var(--g-sal)}
+.cols8 .k3{background:var(--g-inv)} .cols8 .k4{background:var(--g-res)}
+.cols8 .s{font-size:12px;color:var(--muted)}
+@media (max-width:640px){.cols8{grid-template-columns:1fr 1fr}.cols8 .k0{grid-column:1/3}}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0}
+.flow .st{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 12px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
+.flow .st small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.flow .ar{color:var(--muted);font-weight:700}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+.scale{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.scale h4{margin:0 0 6px}
+.scale .row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.scale .cl{border-radius:8px;padding:6px 8px;font-size:13.5px;text-align:center;border:1px solid var(--line)}
+.scale .cl.inv{background:var(--g-inv)} .scale .cl.res{background:var(--g-res)}
+.scale .cl.add{outline:2px dashed var(--no);outline-offset:-3px;font-weight:700}
+/* tarjetas */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel);box-shadow:var(--shadow)}
+.card .num{font-size:12px;font-weight:700;color:var(--brand)}
+.card h4{margin:2px 0 4px;color:var(--ink)}
+.card p{margin:0;font-size:13.8px;color:var(--muted)}
+a.card{text-decoration:none;color:inherit;display:block}
+a.card:hover{border-color:var(--brand)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+/* chuleta */
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin:16px 0}
+.cheat .cc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.cheat .cc h4{margin:0 0 6px}
+.cheat .cc ul{margin:4px 0;padding-left:18px;font-size:14px}
+.cheat .cc li{margin:3px 0}
+/* videos */
+.videos{margin:18px 0}
+.video{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+  margin:8px 0;background:var(--panel)}
+.video .vi{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--no);color:#fff;display:grid;place-items:center;
+  font-size:13px;margin-top:2px}
+.video a{font-weight:600;text-decoration:none}
+.video a:hover{text-decoration:underline}
+.video .meta{font-size:12.5px;color:var(--muted)}
+.video .why{font-size:14px;margin-top:2px}
+/* plan */
+.day{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0;background:var(--panel);box-shadow:var(--shadow)}
+.day h4{margin:0 0 4px;color:var(--ink)}
+.day .when{font-size:12px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.06em}
+/* quiz */
+.qz-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0;padding:12px 14px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel);position:sticky;top:0;z-index:5;box-shadow:var(--shadow)}
+.qz-bar select{font-family:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.qz-score{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.qz{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--panel);box-shadow:var(--shadow)}
+.qz .qh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.qz .qn{font-weight:800;color:var(--muted);font-size:13px}
+.qz .qt{font-weight:600;margin:0 0 8px}
+.qz .opt{display:flex;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:6px 0;
+  background:var(--panel);color:var(--ink);cursor:pointer;font-family:inherit;font-size:15px;line-height:1.45}
+.qz .opt:hover{border-color:var(--accent)}
+.qz .opt .l{font-weight:700;color:var(--muted);flex:0 0 auto}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.ok .l{color:var(--ok)}
+.qz .opt.bad{background:var(--no-soft);border-color:var(--no)}
+.qz .opt.bad .l{color:var(--no)}
+.qz.done .opt{cursor:default}
+.qz .exp{display:none;margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--code);font-size:14.5px}
+.qz.done .exp{display:block}
+.qz .src{font-size:12px;color:var(--muted);margin-top:4px}
+.menuToggle{display:none}
+@media (max-width:900px){
+  .sidebar{position:fixed;z-index:40;left:0;top:0;transform:translateX(-102%);transition:transform .22s;box-shadow:var(--shadow)}
+  .sidebar.open{transform:none}
+  .menuToggle{display:inline-flex;position:fixed;z-index:50;top:12px;left:12px}
+  .content{padding-top:64px}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+  .scrim.on{display:block}
+  .qz-bar{top:52px}
+}
+.backtop{position:fixed;right:18px;bottom:18px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.backtop.on{opacity:1;pointer-events:auto}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:60px;border-top:1px solid var(--line);padding-top:20px;flex-wrap:wrap}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);max-width:48%}
+.pager a small{display:block;color:var(--muted);font-size:12px}
+@media print{
+  .sidebar,.menuToggle,.backtop,.toolbar,.qz-bar,.pager{display:none}
+  details.ex{break-inside:avoid} details.ex:not([open]) .body{display:block}
+  body{font-size:11pt;background:#fff;color:#000}
+}
+/* ---- Certamen 2: piezas nuevas ---- */
+.tl{width:100%;max-width:660px;display:block;margin:14px auto;color:var(--ink);overflow:visible}
+.tl .ax{stroke:currentColor;stroke-width:1.5}
+.tl .tk{stroke:currentColor;stroke-width:1.2}
+.tl text{fill:currentColor;font-size:13px;font-family:inherit}
+.tl text.sm{font-size:11.5px;fill:var(--muted)}
+.tl text.b{font-weight:700}
+.tl .cap{stroke:var(--accent);fill:none;stroke-width:1.8}
+.tl .act{stroke:var(--no);fill:none;stroke-width:1.8}
+.tl .tcap{fill:var(--accent)}
+.tl .tact{fill:var(--no)}
+.tl .bup{fill:var(--ok);opacity:.85}
+.tl .bdn{fill:var(--no);opacity:.85}
+.tl .bex{fill:var(--accent);opacity:.75}
+.tl .gd{stroke:var(--line);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.legend i.up{background:var(--ok)} .legend i.dn{background:var(--no)} .legend i.ex{background:var(--accent)}
+.lado{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:760px){.lado{grid-template-columns:1fr}}
+.lado > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.lado h4{margin:0 0 6px}
+table.fc td:first-child{white-space:nowrap}
+table.fc{min-width:0}
+.big{font-size:18px;font-weight:700}
+.q{font-weight:600}
+.cuenta{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;background:var(--code);border-radius:8px;padding:10px 12px;
+  margin:10px 0;overflow-x:auto;white-space:pre;line-height:1.55}
+/* práctica */
+.datos{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--panel);box-shadow:var(--shadow);margin:14px 0}
+.datos ul{margin:6px 0}
+.part{border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:10px;padding:12px 16px;margin:14px 0;background:var(--panel)}
+.part .pq{margin:0 0 6px}
+.part .pq b.pn{color:var(--ex);margin-right:4px}
+.chk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.chk label{display:inline-flex;gap:6px;align-items:center;font-size:14.5px;flex-wrap:wrap}
+.chk input{font:inherit;font-size:14.5px;width:160px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.chk input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.chk input.bad{border-color:var(--no);background:var(--no-soft)}
+.chk .res{font-size:13.5px;font-weight:600;flex-basis:100%}
+.chk .res:empty{display:none}
+.chk .res.ok{color:var(--ok)} .chk .res.bad{color:var(--no)}
+.hints{margin:6px 0}
+.hints ol{margin:6px 0;padding-left:22px}
+.hints li{margin:5px 0;font-size:14.5px}
+.hints li[hidden]{display:none}
+.hints .btn[disabled]{opacity:.5;cursor:default}
+details.sol{margin:8px 0 2px;border-top:1px dashed var(--line);padding-top:6px}
+details.sol>summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:14px}
+details.sol[open]>summary{margin-bottom:4px}
+.ronda{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;
+  background:var(--ex);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:3px}
+.marcador{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 0;font-size:14px;color:var(--muted)}
+.marcador b{color:var(--ink);font-variant-numeric:tabular-nums}
+.qz .jtxt{font-size:13.5px;color:var(--muted);margin:2px 0 8px}
+.qz .trampa{display:block;margin-top:6px;font-size:13.5px}
+@media (max-width:900px){.layout{align-items:stretch}.content{width:100%}}
+.par{font-size:1.7em;font-weight:300;vertical-align:-.16em;line-height:1}
+.chk label > span{white-space:nowrap}
+/* ---- Certamen 3 de SO ---- */
+[hidden]{display:none!important}
+figure.fig{margin:18px 0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:var(--shadow)}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto}
+figure.fig.chica img{width:100%;max-width:520px}
+figure.fig.media img{width:100%;max-width:760px}
+figure.fig figcaption{font-size:13px;color:#5b6172;margin-top:6px;text-align:center;line-height:1.45}
+pre.code{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:12px 14px;overflow-x:auto;
+  font-size:13.5px;line-height:1.5;font-family:"SF Mono",Menlo,Consolas,monospace;margin:12px 0;white-space:pre}
+.flow .st.sys{border-color:var(--warn)} .flow .st.usr{border-color:var(--brand)}
+.flow .tr{font-size:12px;color:var(--muted);font-style:italic}
+.yasalio{font-size:13px;color:var(--muted);margin:-4px 0 10px}
+table.compacta td,table.compacta th{padding:6px 10px}
+.videos h4{margin:14px 0 4px}
+.video .min{font-size:13px;color:var(--muted);margin-top:2px}
+.check li{list-style:none;margin-left:-20px}
+.check li::before{content:"\2610";margin-right:8px;color:var(--muted)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media (max-width:760px){.dos{grid-template-columns:1fr}}
+.dos > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.dos h4{margin:0 0 6px}
+
+
+</style>
+</head>
+<body>
+<button class="btn menuToggle" id="menuToggle" type="button">&#9776; Índice</button>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="brand"><div class="dot">C3</div><div><h1>SO · Certamen 3</h1><small>INF-246 · procesos, Linux y discos · mié 2 dic</small></div></div>
+<div class="toolbar"><button class="btn" id="themeBtn" type="button">Claro / oscuro</button><button class="btn" id="printBtn" type="button">Imprimir</button><button class="btn" id="openAll" type="button">Abrir ejercicios</button></div>
+<nav id="nav"><div class="grp">Páginas</div>
+<a class="page" href="0-Guia-de-estudio-C3.html"><span class="pn">0</span><span>Guía de estudio</span></a>
+<a class="page" href="1-Interfaces-y-procesos.html"><span class="pn">1</span><span>Interfaces y procesos</span></a>
+<a class="page" href="2-Procesos-Linux.html"><span class="pn">2</span><span>Procesos Linux</span></a>
+<a class="page" href="3-Gestion-de-discos.html"><span class="pn">3</span><span>Gestión de discos</span></a>
+<a class="page cur" href="4-Ejercicios-por-pregunta.html"><span class="pn">4</span><span>Ejercicios por pregunta</span></a>
+<a class="page" href="5-Flashcards.html"><span class="pn">5</span><span>Flashcards</span></a>
+<div class="grp">Antes de empezar</div>
+<a class="sec" href="#ej-como"><span class="nt">Cómo usar esta página</span></a>
+<div class="grp">P1 · Conocimiento</div>
+<a class="sec" href="#p1-lista"><span class="nt">Las preguntas de concepto</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<div class="grp">P2 · Procesos Linux</div>
+<a class="sec" href="#p2-fork"><span class="nt">Contar procesos con fork</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#p2-codigo"><span class="nt">Analizar un código</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#p2-grafo"><span class="nt">Recorrer el grafo de estados</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<div class="grp">P3 · Discos</div>
+<a class="sec" href="#p3-concepto"><span class="nt">Conceptos de disco</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#p3-calc"><span class="nt">Cálculos de disco</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
+<div class="grp">Simulacro</div>
+<a class="sec" href="#simulacro"><span class="nt">Simulacro de 70 minutos</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+</nav></aside>
+<main class="content">
+<header class="pagehead"><div class="kicker">SO · Certamen 3 · Página 4</div><h1>Ejercicios por pregunta</h1>
+<p class="lead">Todo el banco ordenado por el tipo de pregunta que probablemente traiga el certamen, y al final un simulacro de 70 minutos.</p>
+<p>El formato del C3 no está confirmado. Lo más probable, por cómo armó el profe el C1 y el C2 y por los certámenes de 2014 a 2016: <b>70 minutos</b> y unos <b>105 puntos</b> en tres partes independientes: <b>P1, preguntas de conocimiento</b> de toda la unidad (definir, explicar, comparar); <b>P2, procesos Linux</b> (un código con fork para analizar, el grafo de estados, zombie y exec); y <b>P3, gestión de disco</b> (conceptos y quizás un cálculo). El profe siempre dice lo mismo: «son independientes, empiecen por la más fácil».</p>
+</header>
+
+<section id="ej-como" data-nav="Cómo usar esta página" data-grp="Antes de empezar">
+<h2>Cómo usar esta página</h2>
+<ol>
+<li><b>Responde en papel, como en el certamen</b>, y recién después abre la solución. Si te trabas, abre <b>una pista</b>, no la solución.</li>
+<li>En los conteos hay una <b>casilla</b>: escribe el número y aprieta «Comprobar» (o Enter). Si te equivocas con un error típico, el mensaje te dice cuál fue.</li>
+<li>Las preguntas de concepto (P1) se practican mejor con las <a href="5-Flashcards.html">flashcards</a>: aquí está la lista para saber qué entra y dónde está cada respuesta.</li>
+<li>El <b>simulacro</b> va al final: hazlo con reloj el martes en la noche, sin mirar nada.</li>
+</ol>
+</section>
+
+<section id="p1-lista" data-nav="Las preguntas de concepto" data-grp="P1 · Conocimiento" data-p="3">
+<h2>P1 · Las preguntas de concepto</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Saber responder todas en 3 a 5 líneas.</strong> Ordenadas por probabilidad. «Casi segura» = está en la ayudantía y además salió en un certamen anterior.</p>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>#</th><th>Pregunta</th><th>Nivel</th><th>Respuesta en</th></tr></thead><tbody>
+<tr><td>1</td><td>Diferencia entre interrupción y excepción, con dos ejemplos de cada una.</td><td><span class="lv p3">Casi segura</span></td><td><a href="1-Interfaces-y-procesos.html#int-exc">pág. 1</a> · Ay. P1 · C1 2015 4.2 · C1 2016 4.3</td></tr>
+<tr><td>2</td><td>Clasificar excepciones en sincrónicas y asincrónicas, con el criterio.</td><td><span class="lv p3">Casi segura</span></td><td><a href="1-Interfaces-y-procesos.html#int-exc">pág. 1</a> · Ay. P2</td></tr>
+<tr><td>3</td><td>Contexto de un proceso, pasos de la conmutación y dónde guarda Linux los registros.</td><td><span class="lv p3">Casi segura</span></td><td><a href="1-Interfaces-y-procesos.html#contexto">pág. 1</a> · Ay. P4 · C1 2015 4.3 · C1 2016 4.4</td></tr>
+<tr><td>4</td><td>Estructura task y Zona U (qué guarda, dónde está, si va a swap).</td><td><span class="lv p3">Casi segura</span></td><td><a href="2-Procesos-Linux.html#lx-zonau">pág. 2</a> · Ay. P6 · C2 2015 1.6</td></tr>
+<tr><td>5</td><td>Estado ZOMBIE: qué es y cuándo ocurre.</td><td><span class="lv p3">Casi segura</span></td><td><a href="2-Procesos-Linux.html#lx-fin">pág. 2</a> · C2 2015 1.7 y 3.1</td></tr>
+<tr><td>6</td><td>Operación atómica, MASKING y qué le pasa a una interrupción enmascarada.</td><td><span class="lv p3">Muy alta</span></td><td><a href="1-Interfaces-y-procesos.html#mask">pág. 1</a> · Ay. P3</td></tr>
+<tr><td>7</td><td>¿Un TRAP siempre termina el proceso?</td><td><span class="lv p3">Muy alta</span></td><td><a href="1-Interfaces-y-procesos.html#syscall">pág. 1</a> · Ay. P5</td></tr>
+<tr><td>8</td><td>Funcionamiento de fork() (y qué comparten padre e hijo).</td><td><span class="lv p3">Muy alta</span></td><td><a href="2-Procesos-Linux.html#lx-fork">pág. 2</a> · C2 2014 3.1</td></tr>
+<tr><td>9</td><td>Qué hace exec() y su efecto en los segmentos.</td><td><span class="lv p3">Muy alta</span></td><td><a href="2-Procesos-Linux.html#lx-exec">pág. 2</a> · C2 2014 3.4</td></tr>
+<tr><td>10</td><td>Modo usuario contra modo sistema; por qué es peligroso correr aplicaciones en modo sistema.</td><td><span class="lv p3">Alta</span></td><td><a href="1-Interfaces-y-procesos.html#modos">pág. 1</a> · C1 2014 1.2 · C1 2015 4.1 · C1 2016 1.5</td></tr>
+<tr><td>11</td><td>Los 4 casos en que un proceso pierde el procesador y sus estados; READY contra SLEEPING.</td><td><span class="lv p3">Alta</span></td><td><a href="1-Interfaces-y-procesos.html#estados">pág. 1</a> · C1 2016 4.2 · C2 2015 3.2</td></tr>
+<tr><td>12</td><td>Bit COW: para qué sirve y cuándo se usa.</td><td><span class="lv p3">Alta</span></td><td><a href="2-Procesos-Linux.html#lx-cow">pág. 2</a> · C2 2014 2.3 · C2 2015 2.6</td></tr>
+<tr><td>13</td><td>Espacio de trabajo de un proceso.</td><td><span class="lv p2">Media</span></td><td><a href="1-Interfaces-y-procesos.html#proceso">pág. 1</a> · C1 2016 4.1</td></tr>
+<tr><td>14</td><td>Por qué el tratamiento del reloj (o de cualquier interrupción) debe ser corto; qué pasa si se enmascara el reloj.</td><td><span class="lv p2">Media</span></td><td><a href="1-Interfaces-y-procesos.html#mask">pág. 1</a> · C1 2014 1.3 y 1.4 · C1 2024 1.5</td></tr>
+<tr><td>15</td><td>Dos usos de compartir un segmento de memoria entre procesos.</td><td><span class="lv p2">Media</span></td><td><a href="2-Procesos-Linux.html#lx-compartidos">pág. 2</a> · C2 2015 3.3</td></tr>
+<tr><td>16</td><td>Noción de cilindro.</td><td><span class="lv p3">Alta</span></td><td><a href="3-Gestion-de-discos.html#dk-fisica">pág. 3</a> · C2 2016 4.1</td></tr>
+<tr><td>17</td><td>Buffer cache: lectura, escritura, sync cada 30 s, víctima LRU.</td><td><span class="lv p3">Alta</span></td><td><a href="3-Gestion-de-discos.html#dk-buffer">pág. 3</a></td></tr>
+<tr><td>18</td><td>Ventajas de los 3 niveles de indirección del inode (UFS).</td><td><span class="lv p3">Alta</span></td><td><a href="3-Gestion-de-discos.html#dk-ufs">pág. 3</a> · C2 2016 4.5</td></tr>
+<tr><td>19</td><td>Rol del VFS y del device driver.</td><td><span class="lv p2">Media</span></td><td><a href="3-Gestion-de-discos.html#dk-vfs">pág. 3</a></td></tr>
+<tr><td>20</td><td>Problema de las tablas tipo FAT con discos grandes.</td><td><span class="lv p2">Media</span></td><td><a href="3-Gestion-de-discos.html#dk-fat">pág. 3</a></td></tr>
+</tbody></table></div>
+<div class="box tip"><div class="bt">Cómo responder una pregunta de concepto</div>
+<p>Primera frase: la definición con las palabras de la lámina («evento hardware esperado…»). Segunda: el porqué o la consecuencia. Tercera: un ejemplo. Si la pregunta pide comparar, una frase por cada lado y la diferencia clave al final. Así se ve completa en 3 a 5 líneas.</p></div>
+</section>
+
+<section id="p2-fork" data-nav="Contar procesos con fork" data-grp="P2 · Procesos Linux" data-p="3">
+<h2>P2 · Contar procesos con fork</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Hacer al menos E1, E3, E4 y E5.</strong> Todos se compilaron y se corrieron en Linux: las respuestas están comprobadas. El método está en la <a href="2-Procesos-Linux.html#lx-contar">página 2</a>.</p>
+
+<div class="part"><p class="pq"><b class="pn">E1.</b> Certamen 2 de 2014 (3.2). ¿Cuántos procesos hay en total al final, contando a P0?</p>
+<pre class="code">for (i = 0; i &lt; 3; i++) {
+  pid = fork();
+  if (pid == 0) sleep(15);
+}</pre>
+<div class="chk"><label><span>Procesos en total:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="8" data-tol="0" data-kind="num" data-errs='[[7,0,"7 son los creados; la pregunta pide el total, contando a P0. (En el certamen se preguntó «cuántos crea»: ahí la respuesta es 7.)"],[4,0,"Eso sería si los hijos salieran del for. Aquí el hijo duerme y después sigue con la vuelta siguiente."],[3,0,"Esos son solo los hijos directos de P0; sus hijos también hacen fork."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<div class="hints"><button class="btn hint-btn" type="button">Ver pista</button><ol>
+<li hidden>¿El hijo sale del for? Mira qué hace después del sleep.</li>
+<li hidden>No sale: sigue con i + 1. Entonces es igual que tres fork seguidos.</li>
+<li hidden>n fork seguidos sin condiciones: 2<sup>n</sup> procesos en total.</li></ol></div>
+<details class="sol"><summary>Ver la solución</summary><p>Los hijos duermen y después siguen el for, así que cada vuelta duplica los procesos: 2³ = <b>8 en total, 7 creados</b>. P0 crea 3 hijos directos. Árbol en la <a href="2-Procesos-Linux.html#lx-contar">página 2</a>.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">E2.</b> ¿Cuántas veces se imprime «hola»?</p>
+<pre class="code">fork();
+fork();
+fork();
+printf("hola\n");</pre>
+<div class="chk"><label><span>Veces:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="8" data-tol="0" data-kind="num" data-errs='[[3,0,"Cada fork duplica a TODOS los procesos que existen en ese momento, no solo al original."],[4,0,"Es 2 elevado a 3, no 3 + 1."],[7,0,"7 son los procesos creados, pero el original también imprime."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<details class="sol"><summary>Ver la solución</summary><p>1 → 2 → 4 → 8 procesos; los 8 imprimen: <b>8 veces</b>.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">E3.</b> ¿Cuántos procesos hay en total? ¿Qué forma tiene el árbol?</p>
+<pre class="code">for (i = 0; i &lt; 3; i++) {
+  if (fork() == 0) break;    /* el HIJO sale del for */
+}</pre>
+<div class="chk"><label><span>Procesos en total:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="4" data-tol="0" data-kind="num" data-errs='[[8,0,"Ese sería el caso sin break. Aquí cada hijo sale del for apenas nace."],[3,0,"Te falta contar al proceso original."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<div class="hints"><button class="btn hint-btn" type="button">Ver pista</button><ol><li hidden>¿Quién sigue en el for después de cada fork? Solo el que no hizo break.</li><li hidden>El hijo hace break apenas nace; el padre sigue y crea otro hijo en la vuelta siguiente.</li></ol></div>
+<details class="sol"><summary>Ver la solución</summary><p>Solo el padre sigue en el for: crea un hijo por vuelta. <b>4 procesos</b> (el padre y 3 hijos), en forma de <b>abanico</b>. En Linux se ve que los tres hijos tienen el mismo padre.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">E4.</b> ¿Cuántos procesos hay en total? ¿Qué forma tiene el árbol?</p>
+<pre class="code">for (i = 0; i &lt; 3; i++) {
+  if (fork() != 0) break;    /* el PADRE sale del for */
+}</pre>
+<div class="chk"><label><span>Procesos en total:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="4" data-tol="0" data-kind="num" data-errs='[[8,0,"Ese sería el caso sin break. Aquí el padre sale del for apenas crea un hijo."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<details class="sol"><summary>Ver la solución</summary><p>Ahora sale el padre y sigue el hijo: cada hijo crea al siguiente. <b>4 procesos</b> en <b>cadena</b> (P0 → H1 → H2 → H3). Comprobado: cada uno tiene como padre al anterior.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">E5.</b> ¿Cuántas veces se imprime «x»?</p>
+<pre class="code">fork() &amp;&amp; fork() || fork();
+printf("x\n");</pre>
+<div class="chk"><label><span>Veces:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="5" data-tol="0" data-kind="num" data-errs='[[8,0,"No se hacen siempre los tres fork: && y || cortan la evaluación (cortocircuito)."],[4,0,"Revisa el hijo del segundo fork: para él la parte con && dio falso, así que sí evalúa el tercer fork."],[6,0,"Revisa el proceso original: para él la parte con && dio verdadero, así que NO evalúa el tercer fork."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<div class="hints"><button class="btn hint-btn" type="button">Ver pista</button><ol>
+<li hidden>En el padre, fork() vale el PID del hijo (verdadero); en el hijo vale 0 (falso).</li>
+<li hidden>A && B: si A es falso, B no se evalúa. A || B: si A es verdadero, B no se evalúa.</li>
+<li hidden>Sigue a cada proceso por separado: el original, el hijo del primer fork y el hijo del segundo.</li></ol></div>
+<details class="sol"><summary>Ver la solución</summary>
+<ul><li><b>P0:</b> 1.er fork verdadero → hace el 2.º fork (crea H2), que para él es verdadero → «verdadero && verdadero» = verdadero → el || no evalúa el 3.º.</li>
+<li><b>H1</b> (hijo del 1.er fork): para él vale 0 → el && corta → evalúa el 3.º fork → crea H3.</li>
+<li><b>H2</b> (hijo del 2.º fork): «verdadero && 0» = falso → evalúa el 3.º → crea H4.</li>
+<li>H3 y H4 nacen al final: no hacen más fork.</li></ul>
+<p>P0, H1, H2, H3 y H4: <b>5 procesos, 5 «x»</b>.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">E6.</b> ¿Cuántos procesos hay en total?</p>
+<pre class="code">if (fork() == 0) {
+  fork();
+}
+fork();</pre>
+<div class="chk"><label><span>Procesos en total:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="6" data-tol="0" data-kind="num" data-errs='[[8,0,"El fork de adentro del if solo lo hace el hijo del primer fork, no todos."],[4,0,"Después del if, TODOS los procesos que existen hacen el último fork."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<details class="sol"><summary>Ver la solución</summary><p>Tras el primer fork hay 2 (P0 y H1). Solo H1 entra al if y crea H2: hay 3. Los 3 hacen el último fork: <b>6 procesos</b>.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">E7.</b> ¿Cuántas líneas se imprimen, y cuántas dicen 0 y cuántas 1?</p>
+<pre class="code">for (i = 0; i &lt; 2; i++) {
+  fork();
+  printf("%d\n", i);
+}</pre>
+<div class="chk"><label><span>Líneas en total:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="6" data-tol="0" data-kind="num" data-errs='[[4,0,"Ojo: el printf está DENTRO del for. También imprimen en la vuelta 0."],[8,0,"En la vuelta 0 solo hay 2 procesos imprimiendo, no 4."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<details class="sol"><summary>Ver la solución</summary><p>Vuelta 0: hay 2 procesos y los 2 imprimen 0. Vuelta 1: hay 4 y los 4 imprimen 1. <b>6 líneas: dos «0» y cuatro «1»</b>.</p></details></div>
+</section>
+
+<section id="p2-codigo" data-nav="Analizar un código" data-p="3">
+<h2>P2 · Analizar un código: variables, exec, zombies</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Hacer los cuatro.</strong> Es lo que preguntaban los C2 2014 y 2015 alrededor del código.</p>
+<details class="ex"><summary>E8 · ¿Qué imprime cada proceso? <span class="tag">COW</span></summary><div class="body">
+<pre class="code">int x = 10;
+int pid = fork();
+if (pid == 0) { x = x + 5;  printf("hijo x=%d\n", x); }
+else          { wait(NULL); x = x - 5; printf("padre x=%d\n", x); }</pre>
+<p><b>Solución:</b> «hijo x=15» y «padre x=5». Después del fork cada uno tiene <b>su propia copia</b> de x: las páginas de datos se comparten con COW, y cuando el hijo escribe, el sistema le copia la página. El padre nunca ve el cambio del hijo. (Comprobado.)</p></div></details>
+<details class="ex"><summary>E9 · fork + exec: ¿qué se imprime? <span class="tag">exec</span></summary><div class="body">
+<pre class="code">printf("A\n");
+pid = fork();
+if (pid == 0) {
+  execlp("echo", "echo", "B", NULL);
+  printf("C\n");
+  exit(1);
+}
+wait(NULL);
+printf("D\n");</pre>
+<p><b>Solución:</b> A, B, D. El hijo reemplaza su programa por <code>echo</code>, que imprime B; como el exec funcionó, <b>no vuelve</b> y la línea C nunca se ejecuta. Si el programa no existiera, exec devolvería −1, se imprimiría C y el hijo haría exit(1). (Comprobado las dos versiones.)</p>
+<div class="box ana"><div class="bt">Curiosidad si lo pruebas en tu PC</div><p>Si haces <code>printf</code> sin <code>\n</code> (o con la salida redirigida a un archivo) antes de un fork, el texto queda en el buffer de la biblioteca C, y el hijo copia también ese buffer: el texto sale dos veces. No es materia del ramo; si te pasa al probar, es eso.</p></div></div></details>
+<details class="ex"><summary>E10 · Sin wait: ¿qué estados toman los hijos? <span class="tag">ZOMBIE</span></summary><div class="body">
+<pre class="code">for (i = 0; i &lt; 3; i++)
+  if (fork() == 0) exit(0);   /* el hijo termina de inmediato */
+sleep(60);                    /* el padre no hace wait */</pre>
+<p><b>Solución:</b> los 3 hijos terminan enseguida y quedan <b>ZOMBIE</b> durante el minuto en que el padre duerme sin hacer wait: ya liberaron su memoria, pero su task sigue con el PID y el código de salida. Al probarlo, <code>ps</code> los muestra con estado <b>Z</b> (<i>defunct</i>). Si el padre termina sin hacer wait, pasan a ser hijos de INIT, que hace el wait, y desaparecen.</p></div></details>
+<details class="ex"><summary>E11 · El padre termina primero <span class="tag">huérfano</span></summary><div class="body">
+<pre class="code">pid = fork();
+if (pid == 0) { sleep(2); printf("mi padre es %d\n", getppid()); exit(0); }
+return 0;   /* el padre termina de inmediato */</pre>
+<p><b>Solución:</b> el hijo queda <b>huérfano</b>: cuando pregunta, su padre ya no es el original sino <b>INIT</b> (en un Linux moderno puede ser un proceso de la sesión que hace de padre adoptivo). Cuando el hijo termina, INIT hace el wait y el hijo no queda zombie por mucho tiempo.</p></div></details>
+</section>
+
+<section id="p2-grafo" data-nav="Recorrer el grafo de estados" data-p="3">
+<h2>P2 · Recorrer el grafo de estados</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Hacer en papel.</strong> Con el grafo de Linux (<a href="2-Procesos-Linux.html#lx-grafo">página 2</a>) o con el general de la unidad (<a href="1-Interfaces-y-procesos.html#estados">página 1</a>) cuando se habla de swap.</p>
+<details class="ex"><summary>G1 · Un proceso en RUNNING USER MODE llama a <code>sleep(2)</code> <span class="tag">Linux</span></summary><div class="body">
+<p>RUNNING USER MODE → (system call) → RUNNING SYSTEM MODE → (sleep()) → SLEEPING → (wakeup() cuando vence el plazo, desde la interrupción del reloj) → READY → (task_switch()) → RUNNING SYSTEM MODE → (syscall return) → RUNNING USER MODE. Vuelve a ejecutar <b>después de al menos 2 segundos</b>: al despertar queda en READY y tiene que esperar su turno (lo mismo que preguntaba el C1 sobre <code>sleep(n)</code>).</p></div></details>
+<details class="ex"><summary>G2 · Mientras P1 calcula en modo usuario, llega la interrupción de fin de E/S del disco que esperaba P2 <span class="tag">Linux</span></summary><div class="body">
+<p><b>P1:</b> RUNNING USER MODE → (INTR) → RUNNING SYSTEM MODE (la rutina de la interrupción corre «encima» de P1) → (retorno de la INTR) → RUNNING USER MODE: sigue con su quantum (si no hay requisición).</p>
+<p><b>P2:</b> SLEEPING → (wakeup() hecho por la rutina de la interrupción) → READY. Todavía no se ejecuta: espera que el scheduler lo elija.</p></div></details>
+<details class="ex"><summary>G3 · Un proceso dormido esperando el disco es descargado al swap y después termina su E/S <span class="tag">grafo general</span></summary><div class="body">
+<p>RUNNING → (E/S) → SLEEPING IN MEMORY → (Swap Out) → SLEEPING NOT IN MEMORY → (fin de E/S) → READY NOT IN MEMORY → (Swap In) → READY IN MEMORY → (lo eligen) → RUNNING. Es el estado LISTO_NO_EN_MEMORIA del C1 2015.</p></div></details>
+<details class="ex"><summary>G4 · El hijo escribe en una página de datos compartida con su padre <span class="tag">Linux + COW</span></summary><div class="body">
+<p>RUNNING USER MODE → (TRAP: escritura en una página con COW = 1) → RUNNING SYSTEM MODE (el sistema copia la página y se la deja escribible) → (retorno) → RUNNING USER MODE, donde se <b>vuelve a ejecutar la misma instrucción</b> de escritura. No pasa por SLEEPING: copiar la página no espera al disco.</p></div></details>
+<details class="ex"><summary>G5 · Un hijo hace <code>exit()</code> y su padre ya había terminado <span class="tag">Linux</span></summary><div class="body">
+<p>RUNNING USER MODE → (system call) → RUNNING SYSTEM MODE → (exit()) → ZOMBIE → (wait() de INIT, su nuevo padre) → TERMINATED. Y el SIGCHLD le llega a INIT.</p></div></details>
+</section>
+
+<section id="p3-concepto" data-nav="Conceptos de disco" data-grp="P3 · Discos" data-p="3">
+<h2>P3 · Conceptos de disco</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Responder en papel.</strong> Las cinco del C2 2016 más cuatro nuevas armadas con las láminas que esa vez no existían.</p>
+<ol>
+<li><b>C2 2016 4.1.</b> Explicar la noción de cilindro. → <a href="3-Gestion-de-discos.html#dk-fisica">pág. 3</a></li>
+<li><b>C2 2016 4.2.</b> ¿Qué algoritmo usar para asignar espacio contiguo a un archivo nuevo? → <a href="3-Gestion-de-discos.html#dk-contigua">pág. 3</a></li>
+<li><b>C2 2016 4.3.</b> Desventajas de la gestión continua de archivos. → <a href="3-Gestion-de-discos.html#dk-contigua">pág. 3</a></li>
+<li><b>C2 2016 4.4.</b> Algoritmo del ascensor e implicaciones en el driver. → <a href="3-Gestion-de-discos.html#dk-driver">pág. 3</a></li>
+<li><b>C2 2016 4.5.</b> Ventajas de UFS con 3 niveles de indirección. → <a href="3-Gestion-de-discos.html#dk-ufs">pág. 3</a></li>
+<li><b>Nueva.</b> Explique qué hace el sistema cuando un proceso lee un sector que no está en el buffer cache, y cuando escribe en uno que sí está. → <a href="3-Gestion-de-discos.html#dk-buffer">pág. 3</a></li>
+<li><b>Nueva.</b> ¿Qué pasa con una escritura si el sistema se cae 10 segundos después? ¿Cómo se evita? → <a href="3-Gestion-de-discos.html#dk-buffer">pág. 3</a></li>
+<li><b>Nueva.</b> ¿Para qué sirve el VFS? Dé dos ejemplos de sistemas de archivos que esconde. → <a href="3-Gestion-de-discos.html#dk-vfs">pág. 3</a></li>
+<li><b>Nueva.</b> ¿Por qué una tabla tipo FAT es un problema con los discos actuales? Justifique con números. → <a href="3-Gestion-de-discos.html#dk-asignacion">pág. 3</a></li>
+</ol>
+</section>
+
+<section id="p3-calc" data-nav="Cálculos de disco" data-p="2">
+<h2>P3 · Cálculos de disco</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Hacer una vez cada tipo.</strong> No hay cálculos en certámenes anteriores; estos son los que salen naturalmente de las láminas.</p>
+
+<div class="part"><p class="pq"><b class="pn">D1.</b> Disco de 8 GB, bloques de 4 KB, tabla tipo FAT con 4 bytes por entrada. ¿Cuántos MB ocupa la tabla?</p>
+<div class="chk"><label><span>MB:</span><input type="text" inputmode="decimal" autocomplete="off" data-ans="8" data-tol="0.05" data-kind="num" data-errs='[[2,0.05,"Ese es el número de entradas en millones (2²¹). Falta multiplicar por 4 bytes."],[0.25,0.01,"Eso sería con 1 bit por bloque (tabla de bits). La FAT usa 4 bytes por entrada."],[32,0.05,"Revisa la división: 8 GB / 4 KB = 2³³ / 2¹² = 2²¹ bloques."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<details class="sol"><summary>Ver la solución</summary><p>2³³ / 2¹² = 2²¹ bloques (unos 2 millones) × 4 B = 2²³ B = <b>8 MB</b>. Con 1 bit por bloque serían 256 KB.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">D2.</b> Bloques de 4 KB y direcciones de 4 bytes, con el inode de la lámina (10 directos, simple, doble y triple). ¿Cuántos accesos a disco hay que hacer para leer el byte 3 000 000 de un archivo abierto (inode en memoria)?</p>
+<div class="chk"><label><span>Accesos:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="2" data-tol="0" data-kind="num" data-errs='[[1,0,"El bloque 732 ya no está entre los 10 directos."],[3,0,"Revisa el rango de la indirección simple: llega hasta el bloque 1033 del archivo."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<div class="hints"><button class="btn hint-btn" type="button">Ver pista</button><ol><li hidden>Primero calcula en qué bloque del archivo está: byte / 4096.</li><li hidden>Con 1024 direcciones por bloque: directos 0-9, simple 10-1033, doble 1034-1 049 609.</li></ol></div>
+<details class="sol"><summary>Ver la solución</summary><p>3 000 000 / 4096 = bloque <b>732</b> → está en la indirección simple (10 a 1033) → bloque de índices + bloque de datos = <b>2 accesos</b>.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">D3.</b> Mismo inode, pero con bloques de 2 KB (direcciones de 4 bytes). ¿Cuántas direcciones caben en un bloque de índices?</p>
+<div class="chk"><label><span>Direcciones:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="512" data-tol="0" data-kind="num" data-errs='[[2048,0,"Esos son bytes. Cada dirección ocupa 4 bytes."],[1024,0,"Eso es con bloques de 4 KB."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<details class="sol"><summary>Ver la solución</summary><p>2048 / 4 = <b>512</b>. El archivo máximo sería 10 + 512 + 512² + 512³ bloques de 2 KB ≈ 256 GB.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">D4.</b> La cabeza está en el cilindro 30 y va subiendo. Pedidos en orden de llegada: 70, 12, 45, 90, 5. Con el algoritmo del ascensor (se devuelve en el último pedido), ¿cuántos cilindros recorre la cabeza en total?</p>
+<div class="chk"><label><span>Cilindros:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="145" data-tol="0" data-kind="num" data-errs='[[261,0,"Ese es el recorrido con FIFO (orden de llegada)."],[60,0,"Solo contaste la subida. Falta volver de 90 hasta 5."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<details class="sol"><summary>Ver la solución</summary><p>Sube atendiendo 45, 70, 90 y baja atendiendo 12, 5: (90 − 30) + (90 − 5) = 60 + 85 = <b>145</b>. Con FIFO: 40 + 58 + 33 + 45 + 85 = 261.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">D5.</b> Un disco gira a 7200 rpm. ¿Cuál es la espera media de rotación en milisegundos?</p>
+<div class="chk"><label><span>ms:</span><input type="text" inputmode="decimal" autocomplete="off" data-ans="4.1667" data-tol="0.02" data-kind="num" data-errs='[[8.3333,0.02,"Eso es una vuelta completa. En promedio se espera media vuelta."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<details class="sol"><summary>Ver la solución</summary><p>Una vuelta: 60 s / 7200 = 8,33 ms. En promedio el sector está a media vuelta: <b>4,17 ms</b>.</p></details></div>
+</section>
+
+<section id="simulacro" data-nav="Simulacro de 70 minutos" data-grp="Simulacro" data-p="3">
+<h2>Simulacro de 70 minutos</h2>
+<p class="prio"><span class="lv p3">Hacer el martes en la noche</span>Con reloj, en papel y sin mirar nada. Corrígelo con la pauta y anota lo que te faltó: eso es lo que repasas el miércoles en la mañana.</p>
+<p><b>Tiempo sugerido:</b> 20 min la Parte 1, 25 min la Parte 2, 20 min la Parte 3 y 5 de revisión. 105 puntos.</p>
+<h3>Parte 1 · Conocimiento (35 pts, 5 cada una)</h3>
+<ol>
+<li>¿Qué diferencia hay entre una interrupción y una excepción? Dé dos ejemplos de cada una.</li>
+<li>¿Qué es una operación atómica? ¿Cómo la asegura el sistema operativo?</li>
+<li>¿Qué guarda la Zona U de un proceso Linux? ¿Por qué puede ir a swap?</li>
+<li>Explique el estado ZOMBIE de un proceso y en qué caso ocurre.</li>
+<li>Cuando ocurre un TRAP, ¿el sistema siempre termina el proceso? Justifique.</li>
+<li>Explique la noción de cilindro en un disco duro.</li>
+<li>¿Para qué sirve el buffer cache? ¿Qué hace el sistema cuando un proceso escribe un sector que está en el cache?</li>
+</ol>
+<h3>Parte 2 · Procesos Linux (35 pts, 7 cada una)</h3>
+<pre class="code">int x = 0;
+int main() {
+  int i, pid;
+  for (i = 0; i &lt; 2; i++) {
+    pid = fork();
+    if (pid == 0) x = x + 1;
+  }
+  printf("pid=%d x=%d\n", getpid(), x);
+  return 0;
+}</pre>
+<ol>
+<li>¿Cuántos procesos hay en total? Justifique dibujando el árbol.</li>
+<li>¿Qué valores de x imprime cada proceso?</li>
+<li>¿Por qué un hijo que cambia x no cambia el x de su padre? Explique el mecanismo del sistema.</li>
+<li>Ningún proceso hace wait. ¿Qué pasa con un hijo que termina antes que su padre? ¿Y con uno cuyo padre terminó antes?</li>
+<li>Un proceso en RUNNING USER MODE llama a <code>sleep(2)</code>. Indique los estados y transiciones del grafo de Linux hasta que vuelve a ejecutar código de usuario.</li>
+</ol>
+<h3>Parte 3 · Gestión de discos (35 pts, 7 cada una)</h3>
+<ol>
+<li>Explique el algoritmo del ascensor y sus implicaciones en el device driver.</li>
+<li>La cabeza está en el cilindro 100 y va subiendo; llegan pedidos a 55, 58, 39, 18, 90, 160, 150, 38, 184. Indique el orden con el ascensor y los cilindros recorridos. Compare con FIFO.</li>
+<li>¿Qué ventajas tiene una tabla de archivos indexada frente a la asignación contigua?</li>
+<li>Con bloques de 4 KB y direcciones de 4 bytes, ¿cuál es el tamaño máximo de un archivo con el inode de UNIX (10 directos y tres indirecciones)?</li>
+<li>Un proceso escribe en un archivo y 10 segundos después se corta la luz. ¿Se perdió la escritura? ¿Cómo se puede evitar?</li>
+</ol>
+<details class="ex"><summary>Pauta del simulacro <span class="tag">abrir al terminar</span></summary><div class="body">
+<p><b>Parte 1.</b> Las siete están en la lista de <a href="#p1-lista">P1</a>; compara con la respuesta de la página indicada. Puntaje completo si dijiste lo que está en negrita.</p>
+<p><b>Parte 2.</b></p>
+<ol>
+<li><b>4 procesos.</b> P0 crea H1 en la vuelta 0 y H2 en la vuelta 1; H1 (que sigue el for) crea H3 en la vuelta 1. Árbol: P0 → H1 → H3, y P0 → H2.</li>
+<li>P0: x = 0 (nunca es hijo). H1: x = 1. H2: x = 1 (hijo de P0, que tenía 0). H3: x = 2 (hijo de H1, que ya tenía 1). <b>Comprobado en Linux: 0, 1, 1 y 2.</b></li>
+<li>Después del fork, las páginas de datos se comparten con el <b>bit COW = 1</b>; cuando el hijo escribe x, la escritura provoca una excepción y el sistema le hace una <b>copia de la página</b>: desde ahí cada uno tiene la suya.</li>
+<li>Si el hijo termina antes: queda <b>ZOMBIE</b> hasta que el padre haga wait (aquí nunca) o hasta que el padre termine. Si el padre terminó antes: el hijo pasa a ser hijo de <b>INIT</b>, que hace el wait cuando el hijo termina (sale de ZOMBIE a TERMINATED).</li>
+<li>USER → (system call) → SYSTEM → (sleep()) → SLEEPING → (wakeup() al vencer el plazo) → READY → (task_switch()) → SYSTEM → (syscall return) → USER.</li>
+</ol>
+<p><b>Parte 3.</b></p>
+<ol>
+<li>Ver la <a href="3-Gestion-de-discos.html#dk-driver">respuesta de la página 3</a>.</li>
+<li>Sube: 150, 160, 184; baja: 90, 58, 55, 39, 38, 18. Recorrido: (184 − 100) + (184 − 18) = 84 + 166 = <b>250</b>. FIFO: 45 + 3 + 19 + 21 + 72 + 70 + 10 + 112 + 146 = <b>498</b>. El ascensor recorre la mitad. (Es el ejemplo clásico del libro de Stallings que usa el video de Luis Zelaya.)</li>
+<li>No hay fragmentación externa, no hay que buscar bloques contiguos, no hay que saber el tamaño al crear, el archivo crece sin problema, sirve para cualquier tamaño de disco; solo una parte de la tabla está en memoria.</li>
+<li>1024 direcciones por bloque: 10 + 1024 + 1024² + 1024³ = 1 074 791 434 bloques × 4 KB ≈ <b>4 TB</b>.</li>
+<li>Probablemente <b>sí</b>: la escritura quedó en el buffer cache marcada como modificada, y el sistema escribe los bloques modificados en el disco cada ~30 s. Se evita con <code>sync</code> (o haciendo el sync del archivo) antes del corte.</li>
+</ol></div></details>
+</section>
+
+<nav class="pager"><a href="3-Gestion-de-discos.html"><small>Anterior</small>Gestión de discos</a><a href="5-Flashcards.html" style="text-align:right"><small>Siguiente</small>Flashcards</a></nav>
+</main>
+</div>
+<button class="btn backtop" id="backtop" type="button">↑ Arriba</button>
+<script>
+(function(){
+  var root=document.documentElement;
+  function setTheme(t){ if(t){root.setAttribute('data-theme',t);} try{localStorage.setItem('so-c3-theme',t||'');}catch(e){} }
+  try{var st=localStorage.getItem('so-c3-theme'); if(st) root.setAttribute('data-theme',st);}catch(e){}
+  var tb=document.getElementById('themeBtn');
+  if(tb) tb.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+    setTheme(cur==='dark'?'light':'dark');
+  });
+  var pb=document.getElementById('printBtn'); if(pb) pb.addEventListener('click',function(){
+    document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','');}); window.print();});
+  var ob=document.getElementById('openAll'); if(ob) ob.addEventListener('click',function(){
+    var ds=document.querySelectorAll('details.ex'); var anyClosed=[].some.call(ds,function(d){return !d.open;});
+    ds.forEach(function(d){d.open=anyClosed;}); ob.textContent=anyClosed?'Cerrar ejercicios':'Abrir ejercicios';});
+  var sb=document.getElementById('sidebar'), sc=document.getElementById('scrim'), mt=document.getElementById('menuToggle');
+  function closeM(){sb.classList.remove('open');sc.classList.remove('on');}
+  if(mt) mt.addEventListener('click',function(){sb.classList.toggle('open');sc.classList.toggle('on');});
+  if(sc) sc.addEventListener('click',closeM);
+  var bt=document.getElementById('backtop');
+  if(bt) bt.addEventListener('click',function(){window.scrollTo({top:0});});
+
+  var links=[].slice.call(document.querySelectorAll('#nav a.sec'));
+  links.forEach(function(a){a.addEventListener('click',function(){ if(window.innerWidth<=900) closeM(); });});
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  var ticking=false;
+  function sync(){
+    ticking=false;
+    if(bt) bt.classList.toggle('on',window.scrollY>900);
+    var y=window.scrollY+120, idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top+window.scrollY<=y) idx=i;
+    }
+    if((window.innerHeight+window.scrollY)>=document.body.scrollHeight-4) idx=targets.length-1;
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+    var act=links[idx];
+    if(act && sb && window.innerWidth>900){
+      var top=act.offsetTop, h=act.offsetHeight;
+      if(top<sb.scrollTop+60 || top+h>sb.scrollTop+sb.clientHeight-60){ sb.scrollTop=top-sb.clientHeight/2; }
+    }
+  }
+  window.addEventListener('scroll',function(){ if(!ticking){ticking=true;requestAnimationFrame(sync);} },{passive:true});
+  window.addEventListener('load',sync);
+  sync();
+
+  /* Pistas de a una */
+  document.querySelectorAll('.hints').forEach(function(h){
+    var btn=h.querySelector('.hint-btn'), items=[].slice.call(h.querySelectorAll('li')), n=0;
+    if(!btn) return;
+    function lab(){ btn.textContent = n<items.length ? ('Ver pista '+(n+1)+' de '+items.length) : 'No hay más pistas'; btn.disabled = n>=items.length; }
+    lab();
+    btn.addEventListener('click',function(){ if(n<items.length){ items[n].hidden=false; n++; lab(); } });
+  });
+
+  /* Comprobar resultados */
+  function candidatos(txt){
+    var s=String(txt).trim().replace(/[\s$%]/g,'').replace(/−/g,'-');
+    if(!s) return [];
+    var out=[], a=s.replace(/\./g,'').replace(',','.'), b=s.replace(/,/g,'');
+    [a,b].forEach(function(x){ if(/^-?\d*\.?\d+$/.test(x)){ var v=parseFloat(x); if(!isNaN(v)) out.push(v); } });
+    return out;
+  }
+  function fmt(v,kind){
+    if(kind==='pct') return v.toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:4})+' %';
+    if(kind==='num') return v.toLocaleString('es-CL',{maximumFractionDigits:4});
+    return '$'+Math.round(v).toLocaleString('es-CL');
+  }
+  document.querySelectorAll('.chk').forEach(function(c){
+    var inp=c.querySelector('input,select'), btn=c.querySelector('button'), res=c.querySelector('.res');
+    if(!inp||!btn||!res) return;
+    if(inp.tagName==='SELECT'){
+      btn.addEventListener('click',function(){
+        inp.classList.remove('ok','bad'); res.classList.remove('ok','bad');
+        if(!inp.value){ res.textContent=''; return; }
+        var ok=inp.value===inp.getAttribute('data-ans');
+        inp.classList.add(ok?'ok':'bad'); res.classList.add(ok?'ok':'bad');
+        res.textContent=ok?'Correcto.':('No es. '+(inp.getAttribute('data-msg')||'Revisa la pista.'));
+      });
+      return;
+    }
+    var ans=parseFloat(inp.getAttribute('data-ans')), tol=parseFloat(inp.getAttribute('data-tol')||'0');
+    var kind=inp.getAttribute('data-kind')||'money', errs=[];
+    try{ errs=JSON.parse(inp.getAttribute('data-errs')||'[]'); }catch(e){ errs=[]; }
+    function cerca(v,x,t){ return Math.abs(v-x)<=t; }
+    function revisar(){
+      var cs=candidatos(inp.value);
+      inp.classList.remove('ok','bad'); res.classList.remove('ok','bad');
+      if(!cs.length){ res.textContent=''; return; }
+      var prueba=[];
+      cs.forEach(function(v){ prueba.push(v); if(kind==='pct') prueba.push(v*100); });
+      var bien=prueba.some(function(v){ return cerca(v,ans,tol); });
+      if(bien){
+        inp.classList.add('ok'); res.classList.add('ok');
+        res.textContent='Correcto. La pauta da '+fmt(ans,kind)+'.';
+        return;
+      }
+      inp.classList.add('bad'); res.classList.add('bad');
+      var msg=null;
+      errs.forEach(function(e){ if(msg) return; if(prueba.some(function(v){ return cerca(v,e[0],e[1]); })) msg=e[2]; });
+      res.textContent = msg ? ('No es. '+msg) : ('No coincide. '+(inp.getAttribute('data-msg')||'Revisa el procedimiento con las pistas.'));
+    }
+    btn.addEventListener('click',revisar);
+    inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); revisar(); } });
+  });
+
+  /* Banco de verdadero o falso */
+  if(window.VFBANK){
+    var TAGS=window.VFTAGS||{}, KEY='imafi-c2vf-wrong';
+    var loadW=function(){ try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return {};} };
+    var saveW=function(w){ try{localStorage.setItem(KEY,JSON.stringify(w));}catch(e){} };
+    var shuffle=function(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; };
+    document.querySelectorAll('.vfquiz').forEach(function(box){
+      var BANK=window.VFBANK, stt={ok:0,done:0,total:0}, current=BANK.slice();
+      var bar='<div class="qz-bar"><select class="qz-tag"><option value="all">Todos los temas ('+BANK.length+')</option>';
+      Object.keys(TAGS).forEach(function(k){ var c=BANK.filter(function(q){return q.t===k;}).length; if(c) bar+='<option value="'+k+'">'+TAGS[k]+' ('+c+')</option>'; });
+      var nAy=BANK.filter(function(q){return q.ay;}).length;
+      bar+='</select><select class="qz-src"><option value="all">Todas las fuentes</option><option value="ay">Solo las de las ayudantías ('+nAy+')</option><option value="new">Solo las nuevas ('+(BANK.length-nAy)+')</option></select>'+
+        '<button class="btn primary qz-sim">Simulacro: 10 al azar</button><button class="btn qz-wrong">Solo las que fallé</button>'+
+        '<button class="btn qz-show">Ver todas las respuestas</button><button class="btn qz-re">Reiniciar</button><span class="qz-score"></span></div><div class="qz-list"></div>';
+      box.innerHTML=bar;
+      function upd(){ box.querySelector('.qz-score').textContent=stt.ok+' / '+stt.done+' correctas · '+stt.total+' afirmaciones'; }
+      function reveal(d,q){ d.classList.add('done'); d.querySelectorAll('.opt')[q.a?0:1].classList.add('ok'); }
+      function render(list, mostrar){
+        var cont=box.querySelector('.qz-list'); cont.innerHTML=''; stt.ok=0; stt.done=0; stt.total=list.length; upd();
+        list.forEach(function(q,i){
+          var d=document.createElement('div'); d.className='qz'; d.setAttribute('data-id',q.id);
+          d.innerHTML='<div class="qh"><span class="qn">'+(i+1)+'.</span><span class="pill a">'+(TAGS[q.t]||q.t)+'</span>'+(q.ay?'<span class="pill c">Ayudantía</span>':'')+'</div><p class="qt">'+q.q+'</p>'+
+            '<p class="jtxt">Antes de elegir, di (o escribe) tu justificación.</p>'+
+            '<button class="opt" data-v="1"><span class="l">V</span><span>Verdadero</span></button><button class="opt" data-v="0"><span class="l">F</span><span>Falso</span></button>'+
+            '<div class="exp"><b>'+(q.a?'Verdadero.':'Falso.')+'</b> '+q.j+(q.tr?'<span class="trampa"><b>La trampa:</b> '+q.tr+'</span>':'')+'<div class="src">Fuente: '+q.src+'</div></div>';
+          d.querySelectorAll('.opt').forEach(function(b){ b.addEventListener('click',function(){
+            if(d.classList.contains('done')) return;
+            var v=b.getAttribute('data-v')==='1'; reveal(d,q); var w=loadW();
+            if(v!==q.a){ b.classList.add('bad'); w[q.id]=1; } else { stt.ok++; delete w[q.id]; }
+            saveW(w); stt.done++; upd(); });});
+          if(mostrar) reveal(d,q);
+          cont.appendChild(d);
+        });
+      }
+      var sel=box.querySelector('.qz-tag'), src=box.querySelector('.qz-src');
+      function pool(){ return BANK.filter(function(q){
+        return (sel.value==='all'||q.t===sel.value) && (src.value==='all'||(src.value==='ay')===!!q.ay); }); }
+      render(current,false);
+      sel.addEventListener('change',function(){ current=pool(); render(current,false); });
+      src.addEventListener('change',function(){ current=pool(); render(current,false); });
+      box.querySelector('.qz-re').addEventListener('click',function(){ render(current,false); });
+      box.querySelector('.qz-show').addEventListener('click',function(){ render(current,true); });
+      box.querySelector('.qz-sim').addEventListener('click',function(){ current=shuffle(pool()).slice(0,10); render(current,false); box.scrollIntoView(); });
+      box.querySelector('.qz-wrong').addEventListener('click',function(){ var w=loadW(); var l=BANK.filter(function(q){return w[q.id];});
+        if(!l.length){ alert('No tienes afirmaciones falladas guardadas (o tu navegador no guarda datos locales).'); return; } current=l; render(current,false); });
+    });
+  }
+})();
+
+</script>
+</body>
+</html>

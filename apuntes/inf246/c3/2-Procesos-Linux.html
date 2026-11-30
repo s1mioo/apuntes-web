@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="author" content="Gabriel Quezada">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procesos Linux · Certamen 3 SO</title>
+<style>
+
+:root{
+  --bg:#f7f7f5; --panel:#ffffff; --ink:#1f2330; --muted:#5b6172;
+  --line:#e6e6ea; --brand:#1d6fa5; --brand-soft:#e4f0f8;
+  --accent:#0e7a5f; --accent-soft:#e3f4ee;
+  --warn:#c2410c; --warn-soft:#fdecdf;
+  --ex:#7c3aed; --ex-soft:#f1eafe;
+  --ana:#b4306e; --ana-soft:#fce8f1;
+  --cert:#a16207; --cert-soft:#fdf5d8;
+  --ok:#0e7a5f; --ok-soft:#dff3ea; --no:#c0392b; --no-soft:#fbe4e1;
+  --code:#f0f1f4;
+  --g-mov:#f3f3f6; --g-sal:#edf1ff; --g-inv:#e6f5ef; --g-res:#fdf0e6;
+  --shadow:0 1px 3px rgba(20,20,40,.06),0 6px 24px rgba(20,20,40,.05);
+  --sidew:300px;
+}
+:root[data-theme="dark"]{
+  --bg:#14161c; --panel:#1b1e26; --ink:#e8eaf0; --muted:#a2a8ba;
+  --line:#2a2e39; --brand:#63b3e8; --brand-soft:#152a3a;
+  --accent:#4fd1ab; --accent-soft:#16302a;
+  --warn:#f5a15f; --warn-soft:#3a2413;
+  --ex:#c4a6ff; --ex-soft:#271c3d;
+  --ana:#ff9ec4; --ana-soft:#3a1a2a;
+  --cert:#f2c94c; --cert-soft:#332a10;
+  --ok:#4fd1ab; --ok-soft:#153129; --no:#ff8a80; --no-soft:#3a1c1a;
+  --code:#232733;
+  --g-mov:#20232c; --g-sal:#1d2436; --g-inv:#162a24; --g-res:#2f2318;
+  --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14161c; --panel:#1b1e26; --ink:#e8eaf0; --muted:#a2a8ba;
+    --line:#2a2e39; --brand:#63b3e8; --brand-soft:#152a3a;
+    --accent:#4fd1ab; --accent-soft:#16302a;
+    --warn:#f5a15f; --warn-soft:#3a2413;
+    --ex:#c4a6ff; --ex-soft:#271c3d;
+    --ana:#ff9ec4; --ana-soft:#3a1a2a;
+    --cert:#f2c94c; --cert-soft:#332a10;
+    --ok:#4fd1ab; --ok-soft:#153129; --no:#ff8a80; --no-soft:#3a1c1a;
+    --code:#232733;
+    --g-mov:#20232c; --g-sal:#1d2436; --g-inv:#162a24; --g-res:#2f2318;
+    --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.62;font-size:16.5px;-webkit-font-smoothing:antialiased}
+.layout{display:flex;align-items:flex-start}
+.sidebar{width:var(--sidew);flex:0 0 var(--sidew);position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--panel);border-right:1px solid var(--line);padding:22px 14px 60px}
+.content{flex:1 1 auto;min-width:0;padding:38px clamp(16px,4vw,64px) 120px;max-width:1040px;margin:0 auto}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.brand .dot{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--accent));
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:0 0 auto}
+.brand h1{font-size:15px;margin:0;line-height:1.2}
+.brand small{color:var(--muted);font-size:12px;display:block}
+nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 8px 6px;font-weight:700}
+nav a{display:block;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:7px;font-size:13.5px;opacity:.85}
+nav a:hover{background:var(--brand-soft);opacity:1}
+nav a.active{background:var(--brand-soft);color:var(--brand);font-weight:600;opacity:1}
+nav a.sec{display:flex;align-items:baseline;gap:6px}
+nav a .nt{flex:1 1 auto;min-width:0}
+nav a.page{display:flex;gap:8px;align-items:baseline}
+nav a.page .pn{font-size:11px;font-weight:700;color:var(--muted);min-width:14px}
+nav a.page.cur{background:var(--brand);color:#fff;opacity:1;font-weight:600}
+nav a.page.cur .pn{color:#fff}
+.toolbar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 10px;
+  font-size:12.5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-family:inherit}
+.btn:hover{background:var(--brand-soft)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.primary:hover{filter:brightness(1.08)}
+h2{font-size:26px;margin:8px 0 4px;letter-spacing:-.01em;scroll-margin-top:20px;line-height:1.25}
+h3{font-size:20px;margin:30px 0 6px;scroll-margin-top:20px}
+h4{font-size:16px;margin:20px 0 4px;color:var(--brand)}
+p{margin:10px 0}
+.lead{color:var(--muted);font-size:17px;margin:2px 0 8px}
+.pagehead{margin-bottom:10px}
+.pagehead .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.pagehead h1{font-size:32px;margin:4px 0 6px;letter-spacing:-.015em;line-height:1.15}
+section{border-top:1px solid var(--line);padding-top:34px;margin-top:46px}
+section:first-of-type{border-top:0;margin-top:10px}
+a{color:var(--brand)}
+ul,ol{margin:10px 0;padding-left:22px}
+li{margin:5px 0}
+code{background:var(--code);border-radius:5px;padding:1px 6px;font-size:.9em;font-family:"SF Mono",Menlo,Consolas,monospace}
+.mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--brand-soft);
+  color:var(--brand);margin-right:6px;vertical-align:middle;white-space:nowrap}
+.pill.a{background:var(--accent-soft);color:var(--accent)}
+.pill.w{background:var(--warn-soft);color:var(--warn)}
+.pill.e{background:var(--ex-soft);color:var(--ex)}
+.pill.c{background:var(--cert-soft);color:var(--cert)}
+.pill.hi{background:var(--no-soft);color:var(--no)}
+/* prioridad */
+.prio{margin:2px 0 18px;font-size:14.5px;color:var(--muted)}
+.prio strong{color:var(--ink)}
+.lv{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:1px 8px;border-radius:5px;border:1px solid var(--line);color:var(--ink);margin-right:8px;vertical-align:1px;white-space:nowrap}
+.lv.p3{color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}
+.lv.p2{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.lv.p1{color:var(--muted);border-style:dashed}
+td .lv{margin-right:0}
+.pd{display:inline-flex;gap:3px;align-items:center;color:var(--muted);vertical-align:1px;flex:0 0 auto}
+.pd i{display:inline-block;width:6px;height:6px;border-radius:50%;border:1px solid currentColor;box-sizing:border-box}
+.pd i.on{background:currentColor}
+.pd.p3{color:var(--brand)}
+.pd.p2{color:var(--accent)}
+/* cajas */
+.box{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:14px 16px;margin:16px 0;
+  background:var(--panel);box-shadow:var(--shadow)}
+.box .bt{font-weight:700;font-size:13px;letter-spacing:.02em;margin-bottom:2px}
+.box.formula{border-left-color:var(--brand);background:var(--brand-soft)} .box.formula .bt{color:var(--brand)}
+.box.tip{border-left-color:var(--accent);background:var(--accent-soft)} .box.tip .bt{color:var(--accent)}
+.box.warn{border-left-color:var(--warn);background:var(--warn-soft)} .box.warn .bt{color:var(--warn)}
+.box.ana{border-left-color:var(--ana);background:var(--ana-soft)} .box.ana .bt{color:var(--ana)}
+.box.cert{border-left-color:var(--cert);background:var(--cert-soft)} .box.cert .bt{color:var(--cert)}
+.box > :last-child{margin-bottom:0}
+.fx{display:block;text-align:center;font-size:17px;margin:14px 0;padding:10px 12px;background:var(--panel);
+  border:1px solid var(--line);border-radius:9px;font-variant-numeric:tabular-nums;overflow-x:auto}
+.fx b{color:var(--brand)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 5px}
+.frac .top{border-bottom:1.5px solid currentColor;padding:0 6px;font-size:.9em}
+.frac .bot{padding:0 6px;font-size:.9em}
+.tsec{font-size:12px;color:var(--muted)}
+/* ejercicios */
+details.ex{border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:10px;margin:16px 0;
+  background:var(--panel);overflow:hidden;box-shadow:var(--shadow)}
+details.ex>summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none;background:var(--ex-soft);color:var(--ex);flex-wrap:wrap;
+  display:flex;gap:10px;align-items:center}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary .tag{font-size:11px;background:var(--panel);color:var(--muted);padding:1px 8px;border-radius:999px;
+  border:1px solid var(--line);margin-left:auto}
+details.ex>summary::before{content:"\25B8";font-size:12px;transition:transform .15s}
+details.ex[open]>summary::before{transform:rotate(90deg)}
+details.ex .body{padding:6px 18px 16px}
+.enun{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel);box-shadow:var(--shadow);margin:16px 0}
+.enun .et{font-weight:700;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.enun ol[type="a"]{padding-left:26px}
+.step{margin:14px 0;overflow-x:auto}
+.step .n{display:inline-block;background:var(--ex);color:#fff;border-radius:6px;font-size:11px;font-weight:700;padding:1px 7px;margin-right:6px}
+.ans{display:inline-block;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:0 7px}
+/* tablas */
+.tablewrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px}
+.tablewrap.narrow{max-width:560px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:420px;background:var(--panel)}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--brand-soft);color:var(--brand);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.z{color:var(--muted);opacity:.6}
+tr.tot td{font-weight:700;border-top:2px solid var(--line);background:var(--code)}
+tr.sub td{font-weight:600;background:var(--code)}
+td.ind{padding-left:28px}
+td.grp{font-style:italic;color:var(--muted);font-size:13.5px}
+td.b{font-weight:700}
+td details summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:13.5px}
+td details[open] summary{margin-bottom:4px}
+.vf{font-weight:700} .vf.v{color:var(--ok)} .vf.f{color:var(--no)}
+.up{color:var(--ok);font-weight:700} .dn{color:var(--no);font-weight:700} .eq{color:var(--muted);font-weight:700}
+/* balance de 8 columnas */
+table.b8{font-size:13.5px;min-width:860px}
+table.b8 th,table.b8 td{padding:6px 9px}
+table.b8 th{text-align:center}
+table.b8 th.g-mov,table.b8 td:nth-child(3),table.b8 td:nth-child(4){background:var(--g-mov)}
+table.b8 th.g-sal{background:var(--g-sal);color:var(--accent)}
+table.b8 th.g-inv{background:var(--g-inv);color:var(--brand)}
+table.b8 th.g-res{background:var(--g-res);color:var(--warn)}
+table.b8 th.g-mov{color:var(--muted)}
+table.b8 tbody tr td:nth-child(5),table.b8 tbody tr td:nth-child(6){background:var(--g-sal)}
+table.b8 tbody tr td:nth-child(7),table.b8 tbody tr td:nth-child(8){background:var(--g-inv)}
+table.b8 tbody tr td:nth-child(9),table.b8 tbody tr td:nth-child(10){background:var(--g-res)}
+table.b8 tr.sub td,table.b8 tr.tot td{font-weight:700}
+table.b8 tr.tot td{border-top:2px solid var(--ink)}
+table.b8 td.sh{background:repeating-linear-gradient(45deg,var(--code),var(--code) 4px,transparent 4px,transparent 8px)!important}
+table.b8 td.hl{font-weight:800;color:var(--no);outline:2px solid var(--no);outline-offset:-3px;border-radius:4px}
+.b8wrap{border-color:var(--line)}
+/* tabla de 4 columnas (solo inventario y resultado) */
+table.b8.c4{min-width:560px}
+table.b8.c4 tbody tr td:nth-child(2),table.b8.c4 tbody tr td:nth-child(3){background:var(--g-inv)}
+table.b8.c4 tbody tr td:nth-child(4),table.b8.c4 tbody tr td:nth-child(5){background:var(--g-res)}
+table.eeff{min-width:0}
+table.eeff tr.sub td{background:var(--code)}
+table.mayor{min-width:0}
+table.rt td:nth-child(3){color:var(--muted)}
+table.esf2{min-width:620px}
+/* esquema de columnas */
+.cols8{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:6px;margin:16px 0;font-size:13.5px;text-align:center}
+.cols8 > div{border-radius:9px;padding:8px 6px;border:1px solid var(--line)}
+.cols8 .h{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.cols8 .k0{background:var(--panel)} .cols8 .k1{background:var(--g-mov)} .cols8 .k2{background:var(--g-sal)}
+.cols8 .k3{background:var(--g-inv)} .cols8 .k4{background:var(--g-res)}
+.cols8 .s{font-size:12px;color:var(--muted)}
+@media (max-width:640px){.cols8{grid-template-columns:1fr 1fr}.cols8 .k0{grid-column:1/3}}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0}
+.flow .st{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 12px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
+.flow .st small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.flow .ar{color:var(--muted);font-weight:700}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+.scale{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.scale h4{margin:0 0 6px}
+.scale .row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.scale .cl{border-radius:8px;padding:6px 8px;font-size:13.5px;text-align:center;border:1px solid var(--line)}
+.scale .cl.inv{background:var(--g-inv)} .scale .cl.res{background:var(--g-res)}
+.scale .cl.add{outline:2px dashed var(--no);outline-offset:-3px;font-weight:700}
+/* tarjetas */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel);box-shadow:var(--shadow)}
+.card .num{font-size:12px;font-weight:700;color:var(--brand)}
+.card h4{margin:2px 0 4px;color:var(--ink)}
+.card p{margin:0;font-size:13.8px;color:var(--muted)}
+a.card{text-decoration:none;color:inherit;display:block}
+a.card:hover{border-color:var(--brand)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+/* chuleta */
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin:16px 0}
+.cheat .cc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.cheat .cc h4{margin:0 0 6px}
+.cheat .cc ul{margin:4px 0;padding-left:18px;font-size:14px}
+.cheat .cc li{margin:3px 0}
+/* videos */
+.videos{margin:18px 0}
+.video{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+  margin:8px 0;background:var(--panel)}
+.video .vi{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--no);color:#fff;display:grid;place-items:center;
+  font-size:13px;margin-top:2px}
+.video a{font-weight:600;text-decoration:none}
+.video a:hover{text-decoration:underline}
+.video .meta{font-size:12.5px;color:var(--muted)}
+.video .why{font-size:14px;margin-top:2px}
+/* plan */
+.day{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0;background:var(--panel);box-shadow:var(--shadow)}
+.day h4{margin:0 0 4px;color:var(--ink)}
+.day .when{font-size:12px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.06em}
+/* quiz */
+.qz-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0;padding:12px 14px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel);position:sticky;top:0;z-index:5;box-shadow:var(--shadow)}
+.qz-bar select{font-family:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.qz-score{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.qz{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--panel);box-shadow:var(--shadow)}
+.qz .qh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.qz .qn{font-weight:800;color:var(--muted);font-size:13px}
+.qz .qt{font-weight:600;margin:0 0 8px}
+.qz .opt{display:flex;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:6px 0;
+  background:var(--panel);color:var(--ink);cursor:pointer;font-family:inherit;font-size:15px;line-height:1.45}
+.qz .opt:hover{border-color:var(--accent)}
+.qz .opt .l{font-weight:700;color:var(--muted);flex:0 0 auto}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.ok .l{color:var(--ok)}
+.qz .opt.bad{background:var(--no-soft);border-color:var(--no)}
+.qz .opt.bad .l{color:var(--no)}
+.qz.done .opt{cursor:default}
+.qz .exp{display:none;margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--code);font-size:14.5px}
+.qz.done .exp{display:block}
+.qz .src{font-size:12px;color:var(--muted);margin-top:4px}
+.menuToggle{display:none}
+@media (max-width:900px){
+  .sidebar{position:fixed;z-index:40;left:0;top:0;transform:translateX(-102%);transition:transform .22s;box-shadow:var(--shadow)}
+  .sidebar.open{transform:none}
+  .menuToggle{display:inline-flex;position:fixed;z-index:50;top:12px;left:12px}
+  .content{padding-top:64px}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+  .scrim.on{display:block}
+  .qz-bar{top:52px}
+}
+.backtop{position:fixed;right:18px;bottom:18px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.backtop.on{opacity:1;pointer-events:auto}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:60px;border-top:1px solid var(--line);padding-top:20px;flex-wrap:wrap}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);max-width:48%}
+.pager a small{display:block;color:var(--muted);font-size:12px}
+@media print{
+  .sidebar,.menuToggle,.backtop,.toolbar,.qz-bar,.pager{display:none}
+  details.ex{break-inside:avoid} details.ex:not([open]) .body{display:block}
+  body{font-size:11pt;background:#fff;color:#000}
+}
+/* ---- Certamen 2: piezas nuevas ---- */
+.tl{width:100%;max-width:660px;display:block;margin:14px auto;color:var(--ink);overflow:visible}
+.tl .ax{stroke:currentColor;stroke-width:1.5}
+.tl .tk{stroke:currentColor;stroke-width:1.2}
+.tl text{fill:currentColor;font-size:13px;font-family:inherit}
+.tl text.sm{font-size:11.5px;fill:var(--muted)}
+.tl text.b{font-weight:700}
+.tl .cap{stroke:var(--accent);fill:none;stroke-width:1.8}
+.tl .act{stroke:var(--no);fill:none;stroke-width:1.8}
+.tl .tcap{fill:var(--accent)}
+.tl .tact{fill:var(--no)}
+.tl .bup{fill:var(--ok);opacity:.85}
+.tl .bdn{fill:var(--no);opacity:.85}
+.tl .bex{fill:var(--accent);opacity:.75}
+.tl .gd{stroke:var(--line);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.legend i.up{background:var(--ok)} .legend i.dn{background:var(--no)} .legend i.ex{background:var(--accent)}
+.lado{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:760px){.lado{grid-template-columns:1fr}}
+.lado > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.lado h4{margin:0 0 6px}
+table.fc td:first-child{white-space:nowrap}
+table.fc{min-width:0}
+.big{font-size:18px;font-weight:700}
+.q{font-weight:600}
+.cuenta{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;background:var(--code);border-radius:8px;padding:10px 12px;
+  margin:10px 0;overflow-x:auto;white-space:pre;line-height:1.55}
+/* práctica */
+.datos{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--panel);box-shadow:var(--shadow);margin:14px 0}
+.datos ul{margin:6px 0}
+.part{border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:10px;padding:12px 16px;margin:14px 0;background:var(--panel)}
+.part .pq{margin:0 0 6px}
+.part .pq b.pn{color:var(--ex);margin-right:4px}
+.chk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.chk label{display:inline-flex;gap:6px;align-items:center;font-size:14.5px;flex-wrap:wrap}
+.chk input{font:inherit;font-size:14.5px;width:160px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.chk input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.chk input.bad{border-color:var(--no);background:var(--no-soft)}
+.chk .res{font-size:13.5px;font-weight:600;flex-basis:100%}
+.chk .res:empty{display:none}
+.chk .res.ok{color:var(--ok)} .chk .res.bad{color:var(--no)}
+.hints{margin:6px 0}
+.hints ol{margin:6px 0;padding-left:22px}
+.hints li{margin:5px 0;font-size:14.5px}
+.hints li[hidden]{display:none}
+.hints .btn[disabled]{opacity:.5;cursor:default}
+details.sol{margin:8px 0 2px;border-top:1px dashed var(--line);padding-top:6px}
+details.sol>summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:14px}
+details.sol[open]>summary{margin-bottom:4px}
+.ronda{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;
+  background:var(--ex);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:3px}
+.marcador{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 0;font-size:14px;color:var(--muted)}
+.marcador b{color:var(--ink);font-variant-numeric:tabular-nums}
+.qz .jtxt{font-size:13.5px;color:var(--muted);margin:2px 0 8px}
+.qz .trampa{display:block;margin-top:6px;font-size:13.5px}
+@media (max-width:900px){.layout{align-items:stretch}.content{width:100%}}
+.par{font-size:1.7em;font-weight:300;vertical-align:-.16em;line-height:1}
+.chk label > span{white-space:nowrap}
+/* ---- Certamen 3 de SO ---- */
+[hidden]{display:none!important}
+figure.fig{margin:18px 0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:var(--shadow)}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto}
+figure.fig.chica img{width:100%;max-width:520px}
+figure.fig.media img{width:100%;max-width:760px}
+figure.fig figcaption{font-size:13px;color:#5b6172;margin-top:6px;text-align:center;line-height:1.45}
+pre.code{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:12px 14px;overflow-x:auto;
+  font-size:13.5px;line-height:1.5;font-family:"SF Mono",Menlo,Consolas,monospace;margin:12px 0;white-space:pre}
+.flow .st.sys{border-color:var(--warn)} .flow .st.usr{border-color:var(--brand)}
+.flow .tr{font-size:12px;color:var(--muted);font-style:italic}
+.yasalio{font-size:13px;color:var(--muted);margin:-4px 0 10px}
+table.compacta td,table.compacta th{padding:6px 10px}
+.videos h4{margin:14px 0 4px}
+.video .min{font-size:13px;color:var(--muted);margin-top:2px}
+.check li{list-style:none;margin-left:-20px}
+.check li::before{content:"\2610";margin-right:8px;color:var(--muted)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media (max-width:760px){.dos{grid-template-columns:1fr}}
+.dos > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.dos h4{margin:0 0 6px}
+
+
+</style>
+</head>
+<body>
+<button class="btn menuToggle" id="menuToggle" type="button">&#9776; Índice</button>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="brand"><div class="dot">C3</div><div><h1>SO · Certamen 3</h1><small>INF-246 · procesos, Linux y discos · mié 2 dic</small></div></div>
+<div class="toolbar"><button class="btn" id="themeBtn" type="button">Claro / oscuro</button><button class="btn" id="printBtn" type="button">Imprimir</button><button class="btn" id="openAll" type="button">Abrir ejercicios</button></div>
+<nav id="nav"><div class="grp">Páginas</div>
+<a class="page" href="0-Guia-de-estudio-C3.html"><span class="pn">0</span><span>Guía de estudio</span></a>
+<a class="page" href="1-Interfaces-y-procesos.html"><span class="pn">1</span><span>Interfaces y procesos</span></a>
+<a class="page cur" href="2-Procesos-Linux.html"><span class="pn">2</span><span>Procesos Linux</span></a>
+<a class="page" href="3-Gestion-de-discos.html"><span class="pn">3</span><span>Gestión de discos</span></a>
+<a class="page" href="4-Ejercicios-por-pregunta.html"><span class="pn">4</span><span>Ejercicios por pregunta</span></a>
+<a class="page" href="5-Flashcards.html"><span class="pn">5</span><span>Flashcards</span></a>
+<div class="grp">Estructura</div>
+<a class="sec" href="#lx-estructura"><span class="nt">Estructura de un proceso</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#lx-task"><span class="nt">La estructura task</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#lx-zonau"><span class="nt">La Zona U</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#lx-compartidos"><span class="nt">Segmentos compartidos</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
+<div class="grp">Estados</div>
+<a class="sec" href="#lx-grafo"><span class="nt">El grafo de estados de Linux</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#lx-recorridos"><span class="nt">Recorridos típicos (pregunta 7)</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<div class="grp">fork, exec y fin</div>
+<a class="sec" href="#lx-fork"><span class="nt">fork(): crear un proceso</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#lx-cow"><span class="nt">Copy On Write</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#lx-contar"><span class="nt">Contar procesos con fork</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#lx-exec"><span class="nt">exec(): otro programa</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#lx-fin"><span class="nt">Terminación: ZOMBIE, wait, INIT</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<div class="grp">Para practicar</div>
+<a class="sec" href="#ej-ayud2"><span class="nt">Ayudantía: preguntas 6 y 7</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#ej-cert2"><span class="nt">Lo que preguntaron otros años</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+</nav></aside>
+<main class="content">
+<header class="pagehead"><div class="kicker">SO · Certamen 3 · Página 2</div><h1>Procesos Linux</h1>
+<p class="lead">Estructura task, Zona U, el grafo de estados, fork con Copy On Write, exec y la terminación con ZOMBIE, wait e INIT. Es la Parte 2 de la ayudantía (preguntas 6 y 7) y la sección «Gestión de procesos» que tenían los C2 de 2014 y 2015.</p>
+<p>Fuente principal: <code>c3/LinuxProcess.pdf</code> (19 láminas). Todos los códigos con <code>fork</code> de esta página se compilaron y se corrieron en Linux (WSL) para comprobar los conteos.</p>
+</header>
+
+<section id="lx-estructura" data-nav="Estructura de un proceso" data-grp="Estructura" data-p="3">
+<h2>Estructura de un proceso UNIX/Linux</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> Láminas 2 y 3; la ayudantía la resume en la Parte 2.</p>
+<div class="box formula"><div class="bt">Definición de la lámina</div>
+<p>Un proceso es una <b>instancia de ejecución de un programa, con su espacio de trabajo</b>. Contiene un conjunto de <b>estructuras de datos</b> (para gestionarlo) y <b>3 segmentos de memoria virtual</b>: <b>código ejecutable</b>, <b>datos fijos</b> y <b>pila de ejecución</b>. Algunos segmentos se pueden <b>compartir</b> entre procesos (por ejemplo, el código).</p></div>
+<ul>
+<li><b>2 modos de ejecución</b>: usuario y sistema.</li>
+<li><b>2 zonas de memoria virtual</b>: la <b>zona usuario</b> (accesible en modo usuario) y la <b>zona sistema</b> (Zona U, pila sistema y estructuras; solo en modo sistema).</li>
+<li><b>El kernel es parte de la zona de memoria virtual del proceso.</b> No es «otro programa aparte»: cuando el proceso hace una llamada al sistema, sigue siendo el mismo proceso, pero ejecutando código del kernel en modo sistema.</li>
+</ul>
+<figure class="fig chica"><img src="img/lx-zonas.png" alt="Espacio de trabajo con zona usuario (zona propia y pila de ejecución) y zona sistema (Zona U, pila sistema y estructuras)"><figcaption>Lámina 3. La zona usuario se accede en modo usuario; la zona sistema, solo en modo sistema.</figcaption></figure>
+
+</section>
+
+<section id="lx-task" data-nav="La estructura task" data-p="3">
+<h2>La estructura task</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo.</strong> Pregunta 6a de la ayudantía.</p>
+<p>Para cada proceso el sistema maneja un <b>descriptor de proceso</b> con la información para gestionarlo: estado, registros, memoria, archivos abiertos. En Linux ese descriptor es la <b>estructura task</b> (en el código del kernel, <code>struct task_struct</code>; el profe dejó la definición completa en <code>documentos e informaciones adicionales/Linux_task_struct</code>).</p>
+<p>La task <b>apunta a los segmentos de código, datos y pila</b> del proceso, y a su <b>Zona U</b>. La Zona U, a su vez, guarda el <b>contexto hardware</b> y la <b>pila sistema</b>.</p>
+<figure class="fig media"><img src="img/lx-task.png" alt="Estructura Task con Text Segment, Data Segment, Stack Segment y Zona U; la Zona U tiene contexto hardware y pila sistema"><figcaption>Lámina 5. Text Segment → código, Data Segment → datos, Stack Segment → pila de ejecución, y Zona U → contexto hardware + pila sistema.</figcaption></figure>
+<div class="box tip"><div class="bt">Cómo no confundirlas</div>
+<p>La <b>task</b> es la ficha del proceso que el kernel tiene siempre a mano (con punteros a todo). La <b>Zona U</b> es la parte del proceso que guarda su contexto y su pila sistema, y <b>puede irse al swap</b>. Si te preguntan «¿qué es la task y a qué apunta?», responde: descriptor de proceso de Linux; apunta a los segmentos de código, datos y pila, y a la Zona U.</p></div>
+</section>
+
+<section id="lx-zonau" data-nav="La Zona U" data-p="3">
+<h2>La Zona U</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo y aprenderse la lista.</strong> Pregunta 6b de la ayudantía y C2 2015 1.6 («¿Cuál es el rol de la ZonaU? Explicar su contenido»).</p>
+<p>La <b>Zona U</b> es <b>parte del espacio del proceso</b> y <b>puede ser swapped out</b>. Está en la <b>zona sistema</b>, así que solo se accede en <b>modo sistema</b>. Contiene:</p>
+<div class="dos">
+<div><h4>Informaciones sobre el proceso</h4><ul>
+<li>El <b>contexto</b> (el contexto hardware, ver al lado)</li>
+<li><b>UID y GID reales</b></li>
+<li><b>Argumentos</b> del proceso y el <b>código de error</b> del system call</li>
+<li>Informaciones sobre las <b>señales</b></li>
+<li><b>Header del programa</b> (para el linker)</li>
+<li><b>Lista de los archivos abiertos</b></li>
+<li>Punteros al <b>vnode del directorio corriente</b> y al <b>terminal</b></li>
+<li><b>Estadísticas</b>: uso del procesador, límites, cuotas</li>
+<li>La <b>pila sistema</b> (System Stack)</li></ul></div>
+<div><h4>Contexto hardware</h4><ul>
+<li>Registro <b>PC</b></li>
+<li><b>Stack Pointer</b></li>
+<li>Registro de estado (<b>Process Status Word</b>)</li>
+<li><b>Modo de ejecución</b>, nivel de prioridad de interrupciones…</li>
+<li>Registro de <b>gestión de memoria</b></li>
+<li>Registros de la <b>FPU</b> (Floating Point Unit)</li></ul>
+<p><b>Cuando ocurre una conmutación de proceso, el contexto hardware se salva en la Zona U.</b></p></div>
+</div>
+<p>La lámina 4 también separa el <b>contexto</b> de un proceso en tres partes: el <b>espacio usuario</b> (código, datos, stack), las <b>informaciones de control</b> (Zona U, estructura proc) y las <b>variables de ambiente</b>.</p>
+<p class="yasalio"><span class="pill c">Ayudantía P6</span> <span class="pill c">C2 2015 · 1.6</span></p>
+<div class="box ana"><div class="bt">¿Y por qué puede irse al swap?</div>
+<p>Porque solo se necesita cuando el proceso está ejecutándose (o el sistema trabaja para él). Un proceso dormido y descargado al disco no necesita su pila sistema ni su contexto en RAM: se cargan de nuevo con el Swap In. Lo que <b>no</b> se va al swap es la task, porque el scheduler y el resto del kernel la consultan siempre (por eso, al terminar, la task es lo último que se libera).</p></div>
+</section>
+
+<section id="lx-compartidos" data-nav="Segmentos compartidos" data-p="2">
+<h2>Segmentos compartidos</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Leer.</strong> Lámina 7. Salió en el C2 2015 (3.3): «plantear dos usos diferentes de compartir un segmento de memoria virtual entre procesos».</p>
+<figure class="fig"><img src="img/lx-compartidos.png" alt="Tres procesos cuyos Text Segment apuntan al mismo segmento de código compartido"><figcaption>Lámina 7: tres procesos que ejecutan el mismo programa. Cada uno tiene su task, su Zona U, sus datos y su pila, pero los tres Text Segment apuntan al <b>mismo código</b> en memoria.</figcaption></figure>
+<p>Usos que sirven para el C2 2015 3.3:</p>
+<ol>
+<li><b>Compartir el código</b> de un programa que corre varias veces (varias terminales, varios usuarios con el mismo editor): una sola copia en RAM en vez de una por proceso.</li>
+<li><b>Comunicar procesos</b> (memoria compartida): dos procesos escriben y leen el mismo segmento de datos.</li>
+<li>Después de un <b>fork</b>, padre e hijo comparten código y datos (los datos con Copy On Write), y con <b>exec</b> el código se comparte si ya está en memoria.</li>
+<li>Las <b>bibliotecas compartidas</b> (la biblioteca C, por ejemplo) se cargan una vez para todos los procesos.</li>
+</ol>
+</section>
+
+<section id="lx-grafo" data-nav="El grafo de estados de Linux" data-grp="Estados" data-p="3">
+<h2>El grafo de estados de Linux</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Saber dibujarlo de memoria.</strong> Lámina 8; la pregunta 7 de la ayudantía pide recorrerlo.</p>
+<figure class="fig"><img src="img/lx-estados.png" alt="Grafo con Parent Process, READY, RUNNING SYSTEM MODE, RUNNING USER MODE, SLEEPING, ZOMBIE y TERMINATED"><figcaption>Lámina 8, «Grafo de estados de un proceso».</figcaption></figure>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Transición</th><th>Qué la provoca</th></tr></thead><tbody>
+<tr><td>Padre → <b>READY</b></td><td><code>fork()</code>: el hijo nace listo</td></tr>
+<tr><td><b>READY → RUNNING SYSTEM MODE</b></td><td><code>task_switch()</code>: el scheduler lo elige</td></tr>
+<tr><td><b>RUNNING SYSTEM → RUNNING USER</b></td><td>Retorno de interrupción (INTR) o de la llamada al sistema (<i>Syscall Return</i>)</td></tr>
+<tr><td><b>RUNNING USER → RUNNING SYSTEM</b></td><td>Una <b>interrupción</b> o una <b>System Call</b></td></tr>
+<tr><td><b>RUNNING SYSTEM → SLEEPING</b></td><td><code>sleep()</code>: espera una E/S, un timer o una sincronización</td></tr>
+<tr><td><b>SLEEPING → READY</b></td><td><code>wakeup()</code>: ocurrió lo que esperaba</td></tr>
+<tr><td><b>RUNNING SYSTEM → ZOMBIE</b></td><td><code>exit()</code></td></tr>
+<tr><td><b>ZOMBIE → TERMINATED</b></td><td>El padre hace <code>wait()</code></td></tr>
+</tbody></table></div>
+<div class="box tip"><div class="bt">Las tres reglas que sacan puntos</div>
+<ol>
+<li><b>Para volver a modo usuario siempre se pasa por RUNNING SYSTEM MODE.</b> Todo lo «interesante» (dormirse, despertar, terminar, cambiar de proceso) pasa en modo sistema.</li>
+<li><b>De SLEEPING se vuelve a READY</b>, nunca directo a ejecución: hay que esperar que el scheduler lo elija.</li>
+<li><b>exit, sleep y task_switch salen de RUNNING SYSTEM MODE</b>: son cosas que hace el kernel. Un proceso en modo usuario primero tiene que entrar al sistema (system call o interrupción).</li>
+</ol></div>
+<div class="box ana"><div class="bt">¿Y el fin de quantum?</div>
+<p>La lámina dibuja <code>task_switch()</code> solo de READY hacia RUNNING SYSTEM MODE (el elegido entra). Al proceso al que se le acaba el quantum le pasa lo contrario: la interrupción del reloj lo lleva de USER a SYSTEM, y ahí el mismo <code>task_switch()</code> lo deja en <b>READY</b> para que entre otro. El grafo general de la unidad (el de la ayudantía, en la <a href="1-Interfaces-y-procesos.html#estados">página 1</a>) sí dibuja esa flecha: RUNNING → READY por fin de quantum o requisición. Si te lo preguntan, dilo así.</p></div>
+
+</section>
+
+<section id="lx-recorridos" data-nav="Recorridos típicos (pregunta 7)" data-p="3">
+<h2>Recorridos típicos en el grafo</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Hacer cada uno en papel antes de abrirlo.</strong> El primero es la pregunta 7 de la ayudantía; los otros son variaciones que el profe podría pedir con el mismo grafo.</p>
+<details class="ex" open><summary>Recorrido 1 · Ayudantía P7: un <code>read</code> de un dispositivo que todavía no tiene los datos <span class="tag">ayudantía</span></summary><div class="body">
+<div class="flow"><span class="st usr">RUNNING USER MODE</span><span class="tr">system call</span><span class="ar">→</span><span class="st sys">RUNNING SYSTEM MODE</span><span class="tr">sleep()</span><span class="ar">→</span><span class="st">SLEEPING</span><span class="tr">wakeup() al terminar la E/S</span><span class="ar">→</span><span class="st">READY</span><span class="tr">task_switch()</span><span class="ar">→</span><span class="st sys">RUNNING SYSTEM MODE</span><span class="tr">syscall return</span><span class="ar">→</span><span class="st usr">RUNNING USER MODE</span></div>
+<p><b>Ojo:</b> al despertar no vuelve directo a ejecutarse: queda en READY hasta que el scheduler lo elija. Y vuelve a <b>modo sistema</b>, porque se había dormido en medio del <code>read</code> (estaba usando su pila sistema); recién al terminar la llamada vuelve a modo usuario.</p>
+<p><b>Quién hace el wakeup:</b> el controlador del dispositivo genera una interrupción cuando llegan los datos; la rutina de esa interrupción (que corre «encima» del proceso que esté ejecutándose en ese momento) hace el <code>wakeup()</code>.</p></div></details>
+<details class="ex"><summary>Recorrido 2 · Se le acaba el quantum mientras calcula en modo usuario <span class="tag">variación</span></summary><div class="body">
+<div class="flow"><span class="st usr">RUNNING USER MODE</span><span class="tr">INTR del reloj</span><span class="ar">→</span><span class="st sys">RUNNING SYSTEM MODE</span><span class="tr">task_switch() (fin de quantum)</span><span class="ar">→</span><span class="st">READY</span><span class="tr">task_switch() (lo eligen)</span><span class="ar">→</span><span class="st sys">RUNNING SYSTEM MODE</span><span class="tr">retorno de la INTR</span><span class="ar">→</span><span class="st usr">RUNNING USER MODE</span></div>
+<p>No pasa por SLEEPING: no espera ningún evento, solo perdió el turno.</p></div></details>
+<details class="ex"><summary>Recorrido 3 · Accede a una página que no está en memoria (page fault) <span class="tag">variación</span></summary><div class="body">
+<div class="flow"><span class="st usr">RUNNING USER MODE</span><span class="tr">TRAP (excepción sincrónica)</span><span class="ar">→</span><span class="st sys">RUNNING SYSTEM MODE</span><span class="tr">sleep() mientras se lee la página del disco</span><span class="ar">→</span><span class="st">SLEEPING</span><span class="tr">wakeup()</span><span class="ar">→</span><span class="st">READY</span><span class="tr">task_switch()</span><span class="ar">→</span><span class="st sys">RUNNING SYSTEM MODE</span><span class="tr">retorno</span><span class="ar">→</span><span class="st usr">RUNNING USER MODE</span></div>
+<p>Y se <b>vuelve a ejecutar la misma instrucción</b> que falló. Es el ejemplo de TRAP que no termina el proceso (pregunta 5).</p></div></details>
+<details class="ex"><summary>Recorrido 4 · Un proceso nuevo: desde el fork hasta que ejecuta su código <span class="tag">variación</span></summary><div class="body">
+<div class="flow"><span class="st">Padre</span><span class="tr">fork()</span><span class="ar">→</span><span class="st">READY</span><span class="tr">task_switch()</span><span class="ar">→</span><span class="st sys">RUNNING SYSTEM MODE</span><span class="tr">retorno del fork (devuelve 0)</span><span class="ar">→</span><span class="st usr">RUNNING USER MODE</span></div>
+<p>El hijo nace «dentro» de la llamada <code>fork()</code> (tiene una copia del contexto del padre), así que lo primero que hace al ser elegido es terminar esa llamada en modo sistema y volver a usuario con el valor 0.</p></div></details>
+<details class="ex"><summary>Recorrido 5 · Termina con <code>exit()</code> y el padre todavía no hace <code>wait()</code> <span class="tag">variación</span></summary><div class="body">
+<div class="flow"><span class="st usr">RUNNING USER MODE</span><span class="tr">system call exit()</span><span class="ar">→</span><span class="st sys">RUNNING SYSTEM MODE</span><span class="tr">exit()</span><span class="ar">→</span><span class="st">ZOMBIE</span><span class="tr">wait() del padre (o de INIT)</span><span class="ar">→</span><span class="st">TERMINATED</span></div>
+<p>Mientras el padre no haga <code>wait()</code>, se queda en ZOMBIE. Ver <a href="#lx-fin">Terminación</a>.</p></div></details>
+
+</section>
+
+<section id="lx-fork" data-nav="fork(): crear un proceso" data-grp="fork, exec y fin" data-p="3">
+<h2>fork(): crear un proceso</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo y aprenderse el algoritmo.</strong> C2 2014 3.1 («Explicar el funcionamiento de la llamada de sistema fork()»), láminas 9 a 15.</p>
+<p>UNIX/Linux maneja los procesos con una relación <b>PADRE ⇆ HIJO</b>:</p>
+<ul>
+<li>Cada proceso tiene un padre, <b>excepto el primero</b>, creado durante la inicialización del kernel: <b>INIT</b>, creado justo después del boot.</li>
+<li>Cada proceso puede crear hijos.</li>
+<li>Hay un <b>límite global</b> de número de procesos y un <b>límite por usuario</b>; los puede cambiar el administrador.</li>
+<li>El hijo se crea con la llamada al sistema <code>fork()</code>.</li>
+</ul>
+<figure class="fig chica"><img src="img/lx-arbol.png" alt="Árbol con INIT arriba, sus hijos P0, P1, P2 y PN, y los nietos P01 y P21"><figcaption>Lámina 9: el árbol de procesos parte en INIT.</figcaption></figure>
+<h3>El algoritmo de fork(), lámina 11</h3>
+<ol>
+<li>Crear el nuevo proceso y asignarle un <b>nuevo PID</b>.</li>
+<li>Inicializar la <b>estructura task</b>.</li>
+<li>Asignar una <b>zona de memoria virtual</b> (espacio de trabajo).</li>
+<li>Asignar una <b>Zona U</b> (copia de la del padre).</li>
+<li><b>Compartir</b> los segmentos de <b>código y datos</b> entre los dos procesos.</li>
+<li><b>Copiar</b> el segmento de <b>stack</b> del padre.</li>
+<li><b>Copiar el contexto hardware</b> del padre.</li>
+<li>Poner al hijo en estado <b>Listo</b> e insertarlo en la lista de ejecución.</li>
+<li>Poner en 1 el bit <b>COW</b> (Copy On Write) de todas las páginas del segmento de datos, <b>para ambos procesos</b>.</li>
+<li><b>Retornar 0 al hijo.</b></li>
+<li><b>Retornar el PID del hijo al padre.</b></li>
+</ol>
+<p>Y si falla (por ejemplo, se llegó al límite de procesos), <code>fork()</code> devuelve <b>−1</b> al padre y no hay hijo.</p>
+<div class="box warn"><div class="bt">«Comparten el contexto hardware y el PC»</div>
+<p>La lámina 10 dice que después del fork padre e hijo «comparten» el contexto hardware y el valor del PC. Léelo como «el hijo parte con una <b>copia</b> del contexto del padre» (así lo dice el algoritmo: «copiar el contexto hardware»). La consecuencia es lo que importa: <b>los dos siguen ejecutando desde la misma instrucción, justo después del fork</b>, y lo único que los distingue es el valor que devolvió <code>fork()</code>.</p></div>
+<figure class="fig chica"><img src="img/lx-fork.png" alt="El fork llama a clone; el Process 2 comparte Text y Data Segment 1 con el Process 1 y tiene su propio Stack Segment 2; Copy On Write lleva a Data Segment 2"><figcaption>Lámina 13. Internamente <code>fork()</code> usa <code>clone()</code>. El hijo comparte el Text Segment 1 y el Data Segment 1, tiene su propio Stack Segment 2 y, cuando alguien escribe, Copy On Write crea el Data Segment 2.</figcaption></figure>
+<h3>El patrón de código, lámina 15</h3>
+<pre class="code">pid = fork();
+switch (pid) {
+  case -1: perror("Error fork");   /* no se pudo crear */
+           exit(1);
+  case 0:  RunChild();             /* esto lo ejecuta el HIJO */
+           break;
+  default: RunFather();            /* esto lo ejecuta el PADRE (pid = PID del hijo) */
+           break;
+}</pre>
+<p class="yasalio"><span class="pill c">Salió en C2 2014 · 3.1</span> «Explicar el funcionamiento de la llamada de sistema fork().» Respuesta: crea un proceso hijo, copia del padre, con nuevo PID; con el algoritmo de arriba (al menos: task nueva, Zona U copiada, código y datos compartidos con COW, stack copiado, contexto copiado, hijo en Listo) y los dos valores de retorno.</p>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=22umSM5TEL0" target="_blank" rel="noopener">S. Operativos||Creación de procesos con Función fork();</a><div class="meta">Gus IM · 6:44 · español</div><div class="why">Lo básico: fork crea una réplica, padre e hijo, y qué valor devuelve a cada uno. Corto, para partir.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=VwjP-KFuZCM" target="_blank" rel="noopener">fork(). Parte I: Creación de un nuevo proceso, hijos, padres, zombies y huérfanos</a><div class="meta">WhileTrueThenDream · 15:08 · español</div><div class="why">El mejor de esta parte. Padre e hijo con su PID; en el minuto 12:05 mata al padre y el hijo queda huérfano; en el 13:43 muestra un zombie con estado Z en ps.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=iM5fqosoFas" target="_blank" rel="noopener">S. Operativos||Árboles de Procesos con Función fork() (Ejemplo 1)</a><div class="meta">Gus IM · 12:09 · español</div><div class="why">Para contar procesos: tres fork seguidos dan 8 (2 elevado a n, minuto 2:13) y cómo armar una cadena condicionando con el valor del fork (minuto 6:00).</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=pRMlcy5q6wU" target="_blank" rel="noopener">S. Operativos||Árboles de Procesos con Función fork() (Ejemplo 2)</a><div class="meta">Gus IM · 10:17 · español</div><div class="why">Un padre con tres hijos (abanico) y árboles mezclados, comprobados con ps.</div></div></div></div>
+</section>
+
+<section id="lx-cow" data-nav="Copy On Write" data-p="3">
+<h2>Copy On Write (COW)</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> Láminas 12 y 14. El bit COW salió en el C2 2014 (2.3) y el C2 2015 (2.6), y estaba en las tablas de páginas del C2 de este año.</p>
+<p>Después de un fork, las páginas del segmento de datos quedan <b>compartidas</b> y con el bit <b>COW = 1</b> en las tablas de páginas de ambos procesos. Mientras los dos solo lean, no se copia nada.</p>
+<figure class="fig media"><img src="img/lx-cow-tabla.png" alt="Tabla de páginas con columnas V, U, D, R, COW, R, W, X y Frame; la columna COW en 1"><figcaption>Lámina 12. «El sistema lo pone con el valor 1 para el segmento de datos después de un fork()».</figcaption></figure>
+<p><b>Cuando uno de los dos escribe</b> en una página compartida, el sistema <b>hace una copia de esa página</b>, que desde ese momento es distinta para los dos procesos (lámina 14). En la figura, el proceso 2 escribe en la página 2: aparece la «Page K», que es solo suya.</p>
+<figure class="fig media"><img src="img/lx-cow.png" alt="Antes y después de escribir en la página 2: el Data Segment 2 pasa a apuntar a una copia, Page K"><figcaption>Lámina 14, COPY ON WRITE.</figcaption></figure>
+<div class="box ana"><div class="bt">Por qué conviene</div>
+<p>Copiar todo el segmento de datos en cada fork sería caro y muchas veces inútil: lo típico es que el hijo haga <code>exec()</code> enseguida y tire todo. Con COW el fork es rápido y solo se copian las páginas que de verdad alguien modifica. Por eso, en el código, <b>cada proceso ve su propia variable</b> después del fork: si el hijo cambia <code>x</code>, el padre no lo ve (ejercicio 7 de la <a href="4-Ejercicios-por-pregunta.html#p2-codigo">página 4</a>).</p></div>
+<p><b>Cómo lo nota el sistema:</b> al escribir en una página con COW = 1, la MMU genera una excepción (un TRAP); el sistema copia la página, la deja solo para el proceso que escribió (sin COW) y repite la instrucción. Es otra vez el caso de «la misma instrucción se ejecuta de nuevo». (En la tabla de la lámina 12 las páginas tienen W = 1: lo que manda es el bit COW.)</p>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=Iwfe5d-DlVU" target="_blank" rel="noopener">Using COW in Unix processes and database B-trees (Copy-on-write)</a><div class="meta">Ben Dicken · 10:27 · inglés, con doblaje automático al español</div><div class="why">Los primeros 2 minutos: cómo el fork comparte las páginas y solo copia la que alguien escribe. El resto es de bases de datos, no hace falta.</div></div></div></div>
+</section>
+
+<section id="lx-contar" data-nav="Contar procesos con fork" data-p="3">
+<h2>Contar los procesos de un código con fork</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Practicar con los ejercicios de la página 4.</strong> C2 2014 3.2 («¿Cuántos procesos crea este código en total? Justificar») y C2 2015 3.1.</p>
+<p>El método que nunca falla: <b>dibujar el árbol</b> y, para cada proceso, anotar <b>en qué línea va</b> y <b>el valor de i</b> (si hay un for). Las reglas:</p>
+<ol>
+<li>Después de un <code>fork()</code> hay <b>dos procesos en la misma línea</b>, con las mismas variables (copias) y el mismo valor de i. El hijo ve <code>pid == 0</code>; el padre, el PID del hijo.</li>
+<li><b>n forks seguidos, sin condiciones</b>, dan <b>2<sup>n</sup> procesos</b> en total (contando el original), o sea, <b>2<sup>n</sup> − 1 creados</b>.</li>
+<li>Un <b>for</b> con un fork adentro se comporta igual que forks seguidos: <b>el hijo también sigue el for</b> desde la vuelta siguiente, salvo que algo lo saque (<code>break</code>, <code>exit</code>, <code>exec</code>).</li>
+<li>Un <code>sleep()</code> <b>no cambia la cuenta</b>: solo atrasa.</li>
+<li>Si el hijo hace <code>break</code> o <code>exit</code> → <b>abanico</b> (el padre crea todos). Si el padre hace <code>break</code> → <b>cadena</b> (cada hijo crea al siguiente).</li>
+</ol>
+<h3>El del C2 2014 (3.2), resuelto</h3>
+<pre class="code">for (i = 0; i &lt; 3; i++) {
+  pid = fork();
+  if (pid == 0) sleep(15);   /* el hijo duerme 15 s y SIGUE el for */
+}</pre>
+<p>El hijo no sale del for: después de dormir sigue con la vuelta siguiente y también hace fork. Es como tres forks seguidos: <b>2<sup>3</sup> = 8 procesos en total, 7 creados</b>. P0 crea 3 hijos directos (uno por vuelta); el hijo de la vuelta 0 crea 2; los de la vuelta 1 crean 1 cada uno.</p>
+<pre class="code">P0 ─┬─ vuelta 0 ─ H1 ─┬─ vuelta 1 ─ H4 ── vuelta 2 ─ H7
+    │                 └─ vuelta 2 ─ H5
+    ├─ vuelta 1 ─ H2 ──── vuelta 2 ─ H6
+    └─ vuelta 2 ─ H3</pre>
+<p><b>Comprobado en Linux:</b> el programa imprime 8 líneas (una por proceso).</p>
+</section>
+
+<section id="lx-exec" data-nav="exec(): otro programa" data-p="3">
+<h2>exec(): ejecutar otro programa</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> C2 2014 3.4 («Explicar lo que hace exec(). ¿Qué impacto tiene sobre los segmentos de memoria?»), láminas 16 y 17, y la ayudantía.</p>
+<p><code>exec()</code> permite que un proceso ejecute un <b>nuevo programa</b>: provoca un cambio de programa, no un proceso nuevo.</p>
+<div class="dos">
+<div><h4>Se mantiene</h4><ul><li>El <b>mismo PID</b></li><li>Los <b>mismos archivos abiertos</b></li></ul></div>
+<div><h4>Cambia</h4><ul><li>El <b>espacio de trabajo</b> (nueva zona de memoria virtual)</li><li>El <b>segmento de código</b> (si ese código ya está en memoria, se <b>comparte</b>)</li><li>El <b>segmento de datos</b> (variables nuevas)</li><li>El <b>stack</b> (se ejecuta un código distinto)</li></ul></div>
+</div>
+<div class="box formula"><div class="bt">Valor de retorno</div><p><b>exec() solo retorna en caso de error.</b> Si funciona, no vuelve nunca: el código que lo llamó ya no existe. Por eso lo que viene después del exec solo se ejecuta si el exec falló.</p></div>
+<figure class="fig"><img src="img/lx-exec.png" alt="Después del fork, el exec reemplaza los segmentos del Process 2: LOAD para código y datos, INIT para el stack y la pila sistema; mismos archivos abiertos y mismo PID"><figcaption>Lámina 17. Con <code>exec()</code>, la task del proceso 2 queda con código y datos nuevos (LOAD), stack nuevo (INIT) y pila sistema nueva; la Zona U conserva los mismos archivos abiertos y el mismo PID.</figcaption></figure>
+<p>El uso típico es <b>fork + exec</b>: así lanza programas una terminal. El padre hace fork; el hijo hace exec del programa pedido; el padre espera con <code>wait()</code>.</p>
+<p class="yasalio"><span class="pill c">Salió en C2 2014 · 3.4</span> Respuesta: exec reemplaza el programa del proceso por otro; conserva PID y archivos abiertos; el proceso recibe una nueva zona de memoria virtual: segmento de código nuevo (compartido si ya está cargado), segmento de datos nuevo y stack nuevo; solo retorna si hay error.</p>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=QWt2cgxQ_jg" target="_blank" rel="noopener">¿Te explicaron bien lo que es un proceso en Linux?</a><div class="meta">Sec2john · 13:00 · español</div><div class="why">Del minuto 4:04 al 6:20 cuenta fork, exec, wait y zombie como una sola historia, con analogías. Muy bueno para amarrar la página.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=yIe_9lqng2I" target="_blank" rel="noopener">execv(...): llamada al sistema, familia «exec». Linux, C</a><div class="meta">WhileTrueThenDream · 11:56 · español</div><div class="why">La familia exec «reemplaza la imagen del proceso» (minuto 0:30) y lo comprueba imprimiendo el PID antes y después: es el mismo.</div></div></div></div>
+</section>
+
+<section id="lx-fin" data-nav="Terminación: ZOMBIE, wait, INIT" data-p="3">
+<h2>Terminación: exit, ZOMBIE, wait e INIT</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo.</strong> Salió en tres preguntas: C2 2015 1.7 (estado ZOMBIE), C2 2015 3.1 (hijos del while con fork) y C2 2014 3.3 (estado transitorio de los hijos cuando P0 termina).</p>
+<p>Lámina 18, cuando un proceso termina:</p>
+<ol>
+<li>El sistema <b>libera el espacio de trabajo</b>: zonas de memoria virtual, zonas en el swap, etc., <b>pero no la estructura task</b>.</li>
+<li>El sistema elige a otro proceso <b>READY</b>.</li>
+<li>El proceso pasa a <b>ZOMBIE</b>, y se queda así <b>hasta que su padre haga <code>wait()</code></b>. <code>wait()</code> le devuelve al padre el PID del hijo que terminó.</li>
+<li>Si el padre <b>ya terminó</b>, el sistema le cambia el padre al proceso: pasa a ser hijo de <b>INIT</b>, y <b>INIT hace el <code>wait()</code></b>.</li>
+<li>Después del wait, pasa a <b>TERMINATED</b> y el sistema libera sus estructuras (Zona U, proc…).</li>
+<li>Cuando el proceso hace <code>exit()</code>, el sistema le manda la señal <b>SIGCHLD</b> al padre.</li>
+</ol>
+<figure class="fig chica"><img src="img/lx-terminacion.png" alt="El padre hace fork; el hijo hace exit, pasa a ZOMBIE y manda SIG_CHILD; el padre hace wait y el hijo pasa a TERMINATED"><figcaption>Lámina 19. Los dos están dentro de la llamada <code>fork()</code>; el padre recibe CHILD_PID, el hijo 0. El hijo hace <code>exit()</code>, queda ZOMBIE y avisa con SIGCHLD; el <code>wait()</code> del padre lo pasa a TERMINATED.</figcaption></figure>
+<div class="box formula"><div class="bt">ZOMBIE, en una frase</div><p>Un proceso <b>que ya terminó</b> (no ejecuta nada y su memoria ya se liberó) pero <b>cuya task sigue existiendo</b>, porque guarda su PID y su código de salida hasta que <b>el padre los recoja con <code>wait()</code></b>.</p></div>
+<div class="dos">
+<div><h4>Zombie</h4><p>El <b>hijo terminó antes</b> y el padre todavía no hace wait. Ocupa una entrada de proceso (cuenta para el límite).</p></div>
+<div><h4>Huérfano</h4><p>El <b>padre terminó antes</b> que el hijo. El hijo sigue vivo y pasa a ser hijo de <b>INIT</b>, que hará el wait cuando termine.</p></div>
+</div>
+<h3>Lo que se vio en Linux al probarlo</h3>
+<ul>
+<li>Un padre crea 3 hijos que hacen <code>exit(0)</code> de inmediato y espera 1 segundo sin hacer wait: <code>ps</code> muestra los 3 hijos con estado <b>Z</b> (<i>defunct</i>). Después del <code>wait()</code> desaparecen.</li>
+<li>Un padre termina sin esperar a su hijo: el hijo pregunta <code>getppid()</code> y su padre cambió. En un Linux moderno el padre adoptivo puede ser un proceso «subreaper» de la sesión en vez del PID 1 (aquí fue el proceso 297). <b>En el certamen se responde INIT</b>, como dice la lámina.</li>
+</ul>
+<p class="yasalio"><span class="pill c">Salió en C2 2015 · 1.7</span> «Explicar el estado ZOMBIE y en qué caso ocurre.» Con la frase de arriba y «ocurre cuando el hijo termina y el padre todavía no hizo wait».</p>
+<p class="yasalio"><span class="pill c">Salió en C2 2014 · 3.3</span> «¿En qué estado transitorio se quedan los 3 hijos de P0 cuando P0 se termina? ¿Por qué y cómo salen?» P0 no duerme (el <code>sleep</code> es solo para los hijos), así que termina enseguida, sin hacer wait, mientras sus hijos siguen en <b>SLEEPING</b> por el <code>sleep(15)</code>. Los hijos quedan <b>huérfanos</b> y el sistema los pasa a ser hijos de <b>INIT</b>. Cuando cada uno termina, queda en <b>ZOMBIE</b> (el estado transitorio que busca la pregunta), porque su padre original ya no existe para hacer el wait; salen de ese estado cuando <b>INIT hace el <code>wait()</code></b> y pasan a TERMINATED. Si quieres cubrirte, nombra los dos: duermen (SLEEPING) cuando P0 termina y, al terminar, son ZOMBIE hasta el wait de INIT.</p>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=Dt9z_ohQWHI" target="_blank" rel="noopener">fork(). Parte II. wait, fork, exit status, múltiples hijos</a><div class="meta">WhileTrueThenDream · 10:45 · español</div><div class="why">wait: el padre espera a sus hijos y recibe su estado de salida; un padre con varios hijos.</div></div></div></div>
+</section>
+
+<section id="ej-ayud2" data-nav="Ayudantía: preguntas 6 y 7" data-grp="Para practicar" data-p="3">
+<h2>La ayudantía de repaso: preguntas 6 y 7</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Responder sin mirar.</strong></p>
+<details class="ex"><summary>P6 · a) ¿Qué es la estructura task y a qué apunta? b) ¿Qué guarda la Zona U? ¿En qué zona está, en qué modo se accede? ¿Puede ir a swap? <span class="tag">task y Zona U</span></summary><div class="body">
+<ol type="a"><li>Es el <b>descriptor de proceso</b> de Linux: tiene la información para gestionar el proceso (estado, registros, memoria, archivos abiertos). <b>Apunta a los segmentos de código, datos y pila, y a la Zona U.</b></li>
+<li>Guarda el <b>contexto hardware</b> (PC, stack pointer, PSW, registros de memoria y FPU) y la <b>pila sistema</b> (además de UID/GID, argumentos, señales, archivos abiertos y estadísticas). Está en la <b>zona sistema</b>, así que solo se accede en <b>modo sistema</b>. <b>Sí</b>, la Zona U puede ser <b>swapped out</b>.</li></ol></div></details>
+<details class="ex"><summary>P7 · Un proceso en RUNNING USER MODE hace un read de un dispositivo sin datos. ¿Qué estados y transiciones recorre hasta volver a ejecutar código de usuario? <span class="tag">grafo</span></summary><div class="body">
+<p>RUNNING USER MODE → (system call) → RUNNING SYSTEM MODE → (sleep()) → SLEEPING → (wakeup() al terminar la E/S) → READY → (task_switch()) → RUNNING SYSTEM MODE → (syscall return) → RUNNING USER MODE.</p>
+<p><b>Ojo:</b> al despertar no vuelve directo a ejecutarse; queda READY hasta que el scheduler lo elija.</p></div></details>
+</section>
+
+<section id="ej-cert2" data-nav="Lo que preguntaron otros años" data-p="3">
+<h2>Lo que preguntaron otros años</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Responder sin mirar.</strong> Los C2 de 2014 y 2015 traían una sección «Gestión de procesos» de 20 puntos.</p>
+<details class="ex"><summary>C2 2014 · 3.1 a 3.4 · fork, el for con sleep, el estado transitorio y exec (5 pts c/u) <span class="tag">sin pauta</span></summary><div class="body">
+<ol><li><b>fork():</b> ver <a href="#lx-fork">el algoritmo</a>.</li>
+<li><b>¿Cuántos procesos crea?</b> 7 (8 en total con P0); ver <a href="#lx-contar">el árbol</a>.</li>
+<li><b>Estado transitorio:</b> huérfanos adoptados por INIT y ZOMBIE hasta el wait de INIT; ver <a href="#lx-fin">terminación</a>.</li>
+<li><b>exec():</b> ver <a href="#lx-exec">exec</a>.</li></ol></div></details>
+<details class="ex"><summary>C2 2015 · 3.1 · El while(1) con fork y switch <span class="tag">sin pauta · comprobado en Linux</span></summary><div class="body">
+<pre class="code">while (1) {
+  pid = fork();
+  switch (pid) {
+    case -1: printf("Error\n");
+    case 0:  exit(1);
+    default: break;
+  }
+}</pre>
+<ul>
+<li><b>¿Cuándo entra al caso −1?</b> Cuando <code>fork()</code> falla porque se llegó al <b>límite de procesos</b> (el global o el del usuario). Y se llega, porque los hijos hacen <code>exit(1)</code> de inmediato pero el padre nunca hace <code>wait()</code>: cada hijo queda <b>ZOMBIE</b> y sigue ocupando su entrada.</li>
+<li><b>¿En qué estado quedan los hijos?</b> <b>ZOMBIE</b>: terminaron y nadie los esperó.</li>
+<li><b>¿Qué pasa cuando el padre termina con exit(1)?</b> (Ojo: <b>en el caso −1 no hay break</b>, así que después de imprimir «Error» el padre cae al <code>case 0</code> y hace <code>exit(1)</code>.) Los zombies pasan a ser hijos de <b>INIT</b>, que hace <code>wait()</code> por ellos; pasan a TERMINATED y se liberan sus estructuras.</li>
+</ul>
+<p><b>Comprobado en Linux</b> con el límite de procesos del usuario bajado a propósito (a 60, con unos 38 procesos del usuario ya corriendo): el fork falló en la vuelta 22, con 21 hijos zombie acumulados; se imprimió «Error» y el padre terminó con código de salida 1, el del <code>exit(1)</code> del case 0. Un segundo después no quedaba ningún zombie: los adoptó el padre adoptivo y los esperó.</p></div></details>
+<details class="ex"><summary>C2 2015 · 1.6, 1.7, 3.2 y 3.3 · Zona U, ZOMBIE, READY contra SLEEPING, segmentos compartidos <span class="tag">sin pauta</span></summary><div class="body">
+<ul><li><b>1.6 Zona U:</b> ver <a href="#lx-zonau">la lista</a>.</li>
+<li><b>1.7 ZOMBIE:</b> ver <a href="#lx-fin">la definición</a>.</li>
+<li><b>3.2 READY contra SLEEPING:</b> READY no espera nada y es candidato del scheduler; SLEEPING espera un evento y no es candidato hasta su wakeup.</li>
+<li><b>3.3 Dos usos de compartir un segmento:</b> ver <a href="#lx-compartidos">segmentos compartidos</a>.</li></ul></div></details>
+<details class="ex"><summary>C2 2015 · 2.6 y C2 2014 · 2.3 · El bit COW <span class="tag">sin pauta</span></summary><div class="body">
+<p>Marca las páginas compartidas entre padre e hijo después de un fork (segmento de datos). Cuando uno escribe en una de esas páginas, el sistema hace una copia para que cada proceso tenga la suya. Sirve para que el fork sea rápido y solo se copie lo que de verdad se modifica.</p></div></details>
+</section>
+
+<nav class="pager"><a href="1-Interfaces-y-procesos.html"><small>Anterior</small>Interfaces y procesos</a><a href="3-Gestion-de-discos.html" style="text-align:right"><small>Siguiente</small>Gestión de discos</a></nav>
+</main>
+</div>
+<button class="btn backtop" id="backtop" type="button">↑ Arriba</button>
+<script>
+(function(){
+  var root=document.documentElement;
+  function setTheme(t){ if(t){root.setAttribute('data-theme',t);} try{localStorage.setItem('so-c3-theme',t||'');}catch(e){} }
+  try{var st=localStorage.getItem('so-c3-theme'); if(st) root.setAttribute('data-theme',st);}catch(e){}
+  var tb=document.getElementById('themeBtn');
+  if(tb) tb.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+    setTheme(cur==='dark'?'light':'dark');
+  });
+  var pb=document.getElementById('printBtn'); if(pb) pb.addEventListener('click',function(){
+    document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','');}); window.print();});
+  var ob=document.getElementById('openAll'); if(ob) ob.addEventListener('click',function(){
+    var ds=document.querySelectorAll('details.ex'); var anyClosed=[].some.call(ds,function(d){return !d.open;});
+    ds.forEach(function(d){d.open=anyClosed;}); ob.textContent=anyClosed?'Cerrar ejercicios':'Abrir ejercicios';});
+  var sb=document.getElementById('sidebar'), sc=document.getElementById('scrim'), mt=document.getElementById('menuToggle');
+  function closeM(){sb.classList.remove('open');sc.classList.remove('on');}
+  if(mt) mt.addEventListener('click',function(){sb.classList.toggle('open');sc.classList.toggle('on');});
+  if(sc) sc.addEventListener('click',closeM);
+  var bt=document.getElementById('backtop');
+  if(bt) bt.addEventListener('click',function(){window.scrollTo({top:0});});
+
+  var links=[].slice.call(document.querySelectorAll('#nav a.sec'));
+  links.forEach(function(a){a.addEventListener('click',function(){ if(window.innerWidth<=900) closeM(); });});
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  var ticking=false;
+  function sync(){
+    ticking=false;
+    if(bt) bt.classList.toggle('on',window.scrollY>900);
+    var y=window.scrollY+120, idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top+window.scrollY<=y) idx=i;
+    }
+    if((window.innerHeight+window.scrollY)>=document.body.scrollHeight-4) idx=targets.length-1;
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+    var act=links[idx];
+    if(act && sb && window.innerWidth>900){
+      var top=act.offsetTop, h=act.offsetHeight;
+      if(top<sb.scrollTop+60 || top+h>sb.scrollTop+sb.clientHeight-60){ sb.scrollTop=top-sb.clientHeight/2; }
+    }
+  }
+  window.addEventListener('scroll',function(){ if(!ticking){ticking=true;requestAnimationFrame(sync);} },{passive:true});
+  window.addEventListener('load',sync);
+  sync();
+
+  /* Pistas de a una */
+  document.querySelectorAll('.hints').forEach(function(h){
+    var btn=h.querySelector('.hint-btn'), items=[].slice.call(h.querySelectorAll('li')), n=0;
+    if(!btn) return;
+    function lab(){ btn.textContent = n<items.length ? ('Ver pista '+(n+1)+' de '+items.length) : 'No hay más pistas'; btn.disabled = n>=items.length; }
+    lab();
+    btn.addEventListener('click',function(){ if(n<items.length){ items[n].hidden=false; n++; lab(); } });
+  });
+
+  /* Comprobar resultados */
+  function candidatos(txt){
+    var s=String(txt).trim().replace(/[\s$%]/g,'').replace(/−/g,'-');
+    if(!s) return [];
+    var out=[], a=s.replace(/\./g,'').replace(',','.'), b=s.replace(/,/g,'');
+    [a,b].forEach(function(x){ if(/^-?\d*\.?\d+$/.test(x)){ var v=parseFloat(x); if(!isNaN(v)) out.push(v); } });
+    return out;
+  }
+  function fmt(v,kind){
+    if(kind==='pct') return v.toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:4})+' %';
+    if(kind==='num') return v.toLocaleString('es-CL',{maximumFractionDigits:4});
+    return '$'+Math.round(v).toLocaleString('es-CL');
+  }
+  document.querySelectorAll('.chk').forEach(function(c){
+    var inp=c.querySelector('input,select'), btn=c.querySelector('button'), res=c.querySelector('.res');
+    if(!inp||!btn||!res) return;
+    if(inp.tagName==='SELECT'){
+      btn.addEventListener('click',function(){
+        inp.classList.remove('ok','bad'); res.classList.remove('ok','bad');
+        if(!inp.value){ res.textContent=''; return; }
+        var ok=inp.value===inp.getAttribute('data-ans');
+        inp.classList.add(ok?'ok':'bad'); res.classList.add(ok?'ok':'bad');
+        res.textContent=ok?'Correcto.':('No es. '+(inp.getAttribute('data-msg')||'Revisa la pista.'));
+      });
+      return;
+    }
+    var ans=parseFloat(inp.getAttribute('data-ans')), tol=parseFloat(inp.getAttribute('data-tol')||'0');
+    var kind=inp.getAttribute('data-kind')||'money', errs=[];
+    try{ errs=JSON.parse(inp.getAttribute('data-errs')||'[]'); }catch(e){ errs=[]; }
+    function cerca(v,x,t){ return Math.abs(v-x)<=t; }
+    function revisar(){
+      var cs=candidatos(inp.value);
+      inp.classList.remove('ok','bad'); res.classList.remove('ok','bad');
+      if(!cs.length){ res.textContent=''; return; }
+      var prueba=[];
+      cs.forEach(function(v){ prueba.push(v); if(kind==='pct') prueba.push(v*100); });
+      var bien=prueba.some(function(v){ return cerca(v,ans,tol); });
+      if(bien){
+        inp.classList.add('ok'); res.classList.add('ok');
+        res.textContent='Correcto. La pauta da '+fmt(ans,kind)+'.';
+        return;
+      }
+      inp.classList.add('bad'); res.classList.add('bad');
+      var msg=null;
+      errs.forEach(function(e){ if(msg) return; if(prueba.some(function(v){ return cerca(v,e[0],e[1]); })) msg=e[2]; });
+      res.textContent = msg ? ('No es. '+msg) : ('No coincide. '+(inp.getAttribute('data-msg')||'Revisa el procedimiento con las pistas.'));
+    }
+    btn.addEventListener('click',revisar);
+    inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); revisar(); } });
+  });
+
+  /* Banco de verdadero o falso */
+  if(window.VFBANK){
+    var TAGS=window.VFTAGS||{}, KEY='imafi-c2vf-wrong';
+    var loadW=function(){ try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return {};} };
+    var saveW=function(w){ try{localStorage.setItem(KEY,JSON.stringify(w));}catch(e){} };
+    var shuffle=function(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; };
+    document.querySelectorAll('.vfquiz').forEach(function(box){
+      var BANK=window.VFBANK, stt={ok:0,done:0,total:0}, current=BANK.slice();
+      var bar='<div class="qz-bar"><select class="qz-tag"><option value="all">Todos los temas ('+BANK.length+')</option>';
+      Object.keys(TAGS).forEach(function(k){ var c=BANK.filter(function(q){return q.t===k;}).length; if(c) bar+='<option value="'+k+'">'+TAGS[k]+' ('+c+')</option>'; });
+      var nAy=BANK.filter(function(q){return q.ay;}).length;
+      bar+='</select><select class="qz-src"><option value="all">Todas las fuentes</option><option value="ay">Solo las de las ayudantías ('+nAy+')</option><option value="new">Solo las nuevas ('+(BANK.length-nAy)+')</option></select>'+
+        '<button class="btn primary qz-sim">Simulacro: 10 al azar</button><button class="btn qz-wrong">Solo las que fallé</button>'+
+        '<button class="btn qz-show">Ver todas las respuestas</button><button class="btn qz-re">Reiniciar</button><span class="qz-score"></span></div><div class="qz-list"></div>';
+      box.innerHTML=bar;
+      function upd(){ box.querySelector('.qz-score').textContent=stt.ok+' / '+stt.done+' correctas · '+stt.total+' afirmaciones'; }
+      function reveal(d,q){ d.classList.add('done'); d.querySelectorAll('.opt')[q.a?0:1].classList.add('ok'); }
+      function render(list, mostrar){
+        var cont=box.querySelector('.qz-list'); cont.innerHTML=''; stt.ok=0; stt.done=0; stt.total=list.length; upd();
+        list.forEach(function(q,i){
+          var d=document.createElement('div'); d.className='qz'; d.setAttribute('data-id',q.id);
+          d.innerHTML='<div class="qh"><span class="qn">'+(i+1)+'.</span><span class="pill a">'+(TAGS[q.t]||q.t)+'</span>'+(q.ay?'<span class="pill c">Ayudantía</span>':'')+'</div><p class="qt">'+q.q+'</p>'+
+            '<p class="jtxt">Antes de elegir, di (o escribe) tu justificación.</p>'+
+            '<button class="opt" data-v="1"><span class="l">V</span><span>Verdadero</span></button><button class="opt" data-v="0"><span class="l">F</span><span>Falso</span></button>'+
+            '<div class="exp"><b>'+(q.a?'Verdadero.':'Falso.')+'</b> '+q.j+(q.tr?'<span class="trampa"><b>La trampa:</b> '+q.tr+'</span>':'')+'<div class="src">Fuente: '+q.src+'</div></div>';
+          d.querySelectorAll('.opt').forEach(function(b){ b.addEventListener('click',function(){
+            if(d.classList.contains('done')) return;
+            var v=b.getAttribute('data-v')==='1'; reveal(d,q); var w=loadW();
+            if(v!==q.a){ b.classList.add('bad'); w[q.id]=1; } else { stt.ok++; delete w[q.id]; }
+            saveW(w); stt.done++; upd(); });});
+          if(mostrar) reveal(d,q);
+          cont.appendChild(d);
+        });
+      }
+      var sel=box.querySelector('.qz-tag'), src=box.querySelector('.qz-src');
+      function pool(){ return BANK.filter(function(q){
+        return (sel.value==='all'||q.t===sel.value) && (src.value==='all'||(src.value==='ay')===!!q.ay); }); }
+      render(current,false);
+      sel.addEventListener('change',function(){ current=pool(); render(current,false); });
+      src.addEventListener('change',function(){ current=pool(); render(current,false); });
+      box.querySelector('.qz-re').addEventListener('click',function(){ render(current,false); });
+      box.querySelector('.qz-show').addEventListener('click',function(){ render(current,true); });
+      box.querySelector('.qz-sim').addEventListener('click',function(){ current=shuffle(pool()).slice(0,10); render(current,false); box.scrollIntoView(); });
+      box.querySelector('.qz-wrong').addEventListener('click',function(){ var w=loadW(); var l=BANK.filter(function(q){return w[q.id];});
+        if(!l.length){ alert('No tienes afirmaciones falladas guardadas (o tu navegador no guarda datos locales).'); return; } current=l; render(current,false); });
+    });
+  }
+})();
+
+</script>
+</body>
+</html>
