@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="author" content="Gabriel Quezada">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fork paso a paso · Certamen 3 SO</title>
+<style>
+
+:root{
+  --bg:#f7f7f5; --panel:#ffffff; --ink:#1f2330; --muted:#5b6172;
+  --line:#e6e6ea; --brand:#1d6fa5; --brand-soft:#e4f0f8;
+  --accent:#0e7a5f; --accent-soft:#e3f4ee;
+  --warn:#c2410c; --warn-soft:#fdecdf;
+  --ex:#7c3aed; --ex-soft:#f1eafe;
+  --ana:#b4306e; --ana-soft:#fce8f1;
+  --cert:#a16207; --cert-soft:#fdf5d8;
+  --ok:#0e7a5f; --ok-soft:#dff3ea; --no:#c0392b; --no-soft:#fbe4e1;
+  --code:#f0f1f4;
+  --g-mov:#f3f3f6; --g-sal:#edf1ff; --g-inv:#e6f5ef; --g-res:#fdf0e6;
+  --shadow:0 1px 3px rgba(20,20,40,.06),0 6px 24px rgba(20,20,40,.05);
+  --sidew:300px;
+}
+:root[data-theme="dark"]{
+  --bg:#14161c; --panel:#1b1e26; --ink:#e8eaf0; --muted:#a2a8ba;
+  --line:#2a2e39; --brand:#63b3e8; --brand-soft:#152a3a;
+  --accent:#4fd1ab; --accent-soft:#16302a;
+  --warn:#f5a15f; --warn-soft:#3a2413;
+  --ex:#c4a6ff; --ex-soft:#271c3d;
+  --ana:#ff9ec4; --ana-soft:#3a1a2a;
+  --cert:#f2c94c; --cert-soft:#332a10;
+  --ok:#4fd1ab; --ok-soft:#153129; --no:#ff8a80; --no-soft:#3a1c1a;
+  --code:#232733;
+  --g-mov:#20232c; --g-sal:#1d2436; --g-inv:#162a24; --g-res:#2f2318;
+  --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14161c; --panel:#1b1e26; --ink:#e8eaf0; --muted:#a2a8ba;
+    --line:#2a2e39; --brand:#63b3e8; --brand-soft:#152a3a;
+    --accent:#4fd1ab; --accent-soft:#16302a;
+    --warn:#f5a15f; --warn-soft:#3a2413;
+    --ex:#c4a6ff; --ex-soft:#271c3d;
+    --ana:#ff9ec4; --ana-soft:#3a1a2a;
+    --cert:#f2c94c; --cert-soft:#332a10;
+    --ok:#4fd1ab; --ok-soft:#153129; --no:#ff8a80; --no-soft:#3a1c1a;
+    --code:#232733;
+    --g-mov:#20232c; --g-sal:#1d2436; --g-inv:#162a24; --g-res:#2f2318;
+    --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.62;font-size:16.5px;-webkit-font-smoothing:antialiased}
+.layout{display:flex;align-items:flex-start}
+.sidebar{width:var(--sidew);flex:0 0 var(--sidew);position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--panel);border-right:1px solid var(--line);padding:22px 14px 60px}
+.content{flex:1 1 auto;min-width:0;padding:38px clamp(16px,4vw,64px) 120px;max-width:1040px;margin:0 auto}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.brand .dot{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--accent));
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:0 0 auto}
+.brand h1{font-size:15px;margin:0;line-height:1.2}
+.brand small{color:var(--muted);font-size:12px;display:block}
+nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 8px 6px;font-weight:700}
+nav a{display:block;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:7px;font-size:13.5px;opacity:.85}
+nav a:hover{background:var(--brand-soft);opacity:1}
+nav a.active{background:var(--brand-soft);color:var(--brand);font-weight:600;opacity:1}
+nav a.sec{display:flex;align-items:baseline;gap:6px}
+nav a .nt{flex:1 1 auto;min-width:0}
+nav a.page{display:flex;gap:8px;align-items:baseline}
+nav a.page .pn{font-size:11px;font-weight:700;color:var(--muted);min-width:14px}
+nav a.page.cur{background:var(--brand);color:#fff;opacity:1;font-weight:600}
+nav a.page.cur .pn{color:#fff}
+.toolbar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 10px;
+  font-size:12.5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-family:inherit}
+.btn:hover{background:var(--brand-soft)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.primary:hover{filter:brightness(1.08)}
+h2{font-size:26px;margin:8px 0 4px;letter-spacing:-.01em;scroll-margin-top:20px;line-height:1.25}
+h3{font-size:20px;margin:30px 0 6px;scroll-margin-top:20px}
+h4{font-size:16px;margin:20px 0 4px;color:var(--brand)}
+p{margin:10px 0}
+.lead{color:var(--muted);font-size:17px;margin:2px 0 8px}
+.pagehead{margin-bottom:10px}
+.pagehead .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.pagehead h1{font-size:32px;margin:4px 0 6px;letter-spacing:-.015em;line-height:1.15}
+section{border-top:1px solid var(--line);padding-top:34px;margin-top:46px}
+section:first-of-type{border-top:0;margin-top:10px}
+a{color:var(--brand)}
+ul,ol{margin:10px 0;padding-left:22px}
+li{margin:5px 0}
+code{background:var(--code);border-radius:5px;padding:1px 6px;font-size:.9em;font-family:"SF Mono",Menlo,Consolas,monospace}
+.mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--brand-soft);
+  color:var(--brand);margin-right:6px;vertical-align:middle;white-space:nowrap}
+.pill.a{background:var(--accent-soft);color:var(--accent)}
+.pill.w{background:var(--warn-soft);color:var(--warn)}
+.pill.e{background:var(--ex-soft);color:var(--ex)}
+.pill.c{background:var(--cert-soft);color:var(--cert)}
+.pill.hi{background:var(--no-soft);color:var(--no)}
+/* prioridad */
+.prio{margin:2px 0 18px;font-size:14.5px;color:var(--muted)}
+.prio strong{color:var(--ink)}
+.lv{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:1px 8px;border-radius:5px;border:1px solid var(--line);color:var(--ink);margin-right:8px;vertical-align:1px;white-space:nowrap}
+.lv.p3{color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}
+.lv.p2{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.lv.p1{color:var(--muted);border-style:dashed}
+td .lv{margin-right:0}
+.pd{display:inline-flex;gap:3px;align-items:center;color:var(--muted);vertical-align:1px;flex:0 0 auto}
+.pd i{display:inline-block;width:6px;height:6px;border-radius:50%;border:1px solid currentColor;box-sizing:border-box}
+.pd i.on{background:currentColor}
+.pd.p3{color:var(--brand)}
+.pd.p2{color:var(--accent)}
+/* cajas */
+.box{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:14px 16px;margin:16px 0;
+  background:var(--panel);box-shadow:var(--shadow)}
+.box .bt{font-weight:700;font-size:13px;letter-spacing:.02em;margin-bottom:2px}
+.box.formula{border-left-color:var(--brand);background:var(--brand-soft)} .box.formula .bt{color:var(--brand)}
+.box.tip{border-left-color:var(--accent);background:var(--accent-soft)} .box.tip .bt{color:var(--accent)}
+.box.warn{border-left-color:var(--warn);background:var(--warn-soft)} .box.warn .bt{color:var(--warn)}
+.box.ana{border-left-color:var(--ana);background:var(--ana-soft)} .box.ana .bt{color:var(--ana)}
+.box.cert{border-left-color:var(--cert);background:var(--cert-soft)} .box.cert .bt{color:var(--cert)}
+.box > :last-child{margin-bottom:0}
+.fx{display:block;text-align:center;font-size:17px;margin:14px 0;padding:10px 12px;background:var(--panel);
+  border:1px solid var(--line);border-radius:9px;font-variant-numeric:tabular-nums;overflow-x:auto}
+.fx b{color:var(--brand)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 5px}
+.frac .top{border-bottom:1.5px solid currentColor;padding:0 6px;font-size:.9em}
+.frac .bot{padding:0 6px;font-size:.9em}
+.tsec{font-size:12px;color:var(--muted)}
+/* ejercicios */
+details.ex{border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:10px;margin:16px 0;
+  background:var(--panel);overflow:hidden;box-shadow:var(--shadow)}
+details.ex>summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none;background:var(--ex-soft);color:var(--ex);flex-wrap:wrap;
+  display:flex;gap:10px;align-items:center}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary .tag{font-size:11px;background:var(--panel);color:var(--muted);padding:1px 8px;border-radius:999px;
+  border:1px solid var(--line);margin-left:auto}
+details.ex>summary::before{content:"\25B8";font-size:12px;transition:transform .15s}
+details.ex[open]>summary::before{transform:rotate(90deg)}
+details.ex .body{padding:6px 18px 16px}
+.enun{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel);box-shadow:var(--shadow);margin:16px 0}
+.enun .et{font-weight:700;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.enun ol[type="a"]{padding-left:26px}
+.step{margin:14px 0;overflow-x:auto}
+.step .n{display:inline-block;background:var(--ex);color:#fff;border-radius:6px;font-size:11px;font-weight:700;padding:1px 7px;margin-right:6px}
+.ans{display:inline-block;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:0 7px}
+/* tablas */
+.tablewrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px}
+.tablewrap.narrow{max-width:560px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:420px;background:var(--panel)}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--brand-soft);color:var(--brand);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.z{color:var(--muted);opacity:.6}
+tr.tot td{font-weight:700;border-top:2px solid var(--line);background:var(--code)}
+tr.sub td{font-weight:600;background:var(--code)}
+td.ind{padding-left:28px}
+td.grp{font-style:italic;color:var(--muted);font-size:13.5px}
+td.b{font-weight:700}
+td details summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:13.5px}
+td details[open] summary{margin-bottom:4px}
+.vf{font-weight:700} .vf.v{color:var(--ok)} .vf.f{color:var(--no)}
+.up{color:var(--ok);font-weight:700} .dn{color:var(--no);font-weight:700} .eq{color:var(--muted);font-weight:700}
+/* balance de 8 columnas */
+table.b8{font-size:13.5px;min-width:860px}
+table.b8 th,table.b8 td{padding:6px 9px}
+table.b8 th{text-align:center}
+table.b8 th.g-mov,table.b8 td:nth-child(3),table.b8 td:nth-child(4){background:var(--g-mov)}
+table.b8 th.g-sal{background:var(--g-sal);color:var(--accent)}
+table.b8 th.g-inv{background:var(--g-inv);color:var(--brand)}
+table.b8 th.g-res{background:var(--g-res);color:var(--warn)}
+table.b8 th.g-mov{color:var(--muted)}
+table.b8 tbody tr td:nth-child(5),table.b8 tbody tr td:nth-child(6){background:var(--g-sal)}
+table.b8 tbody tr td:nth-child(7),table.b8 tbody tr td:nth-child(8){background:var(--g-inv)}
+table.b8 tbody tr td:nth-child(9),table.b8 tbody tr td:nth-child(10){background:var(--g-res)}
+table.b8 tr.sub td,table.b8 tr.tot td{font-weight:700}
+table.b8 tr.tot td{border-top:2px solid var(--ink)}
+table.b8 td.sh{background:repeating-linear-gradient(45deg,var(--code),var(--code) 4px,transparent 4px,transparent 8px)!important}
+table.b8 td.hl{font-weight:800;color:var(--no);outline:2px solid var(--no);outline-offset:-3px;border-radius:4px}
+.b8wrap{border-color:var(--line)}
+/* tabla de 4 columnas (solo inventario y resultado) */
+table.b8.c4{min-width:560px}
+table.b8.c4 tbody tr td:nth-child(2),table.b8.c4 tbody tr td:nth-child(3){background:var(--g-inv)}
+table.b8.c4 tbody tr td:nth-child(4),table.b8.c4 tbody tr td:nth-child(5){background:var(--g-res)}
+table.eeff{min-width:0}
+table.eeff tr.sub td{background:var(--code)}
+table.mayor{min-width:0}
+table.rt td:nth-child(3){color:var(--muted)}
+table.esf2{min-width:620px}
+/* esquema de columnas */
+.cols8{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:6px;margin:16px 0;font-size:13.5px;text-align:center}
+.cols8 > div{border-radius:9px;padding:8px 6px;border:1px solid var(--line)}
+.cols8 .h{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.cols8 .k0{background:var(--panel)} .cols8 .k1{background:var(--g-mov)} .cols8 .k2{background:var(--g-sal)}
+.cols8 .k3{background:var(--g-inv)} .cols8 .k4{background:var(--g-res)}
+.cols8 .s{font-size:12px;color:var(--muted)}
+@media (max-width:640px){.cols8{grid-template-columns:1fr 1fr}.cols8 .k0{grid-column:1/3}}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0}
+.flow .st{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 12px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
+.flow .st small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.flow .ar{color:var(--muted);font-weight:700}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+.scale{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.scale h4{margin:0 0 6px}
+.scale .row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.scale .cl{border-radius:8px;padding:6px 8px;font-size:13.5px;text-align:center;border:1px solid var(--line)}
+.scale .cl.inv{background:var(--g-inv)} .scale .cl.res{background:var(--g-res)}
+.scale .cl.add{outline:2px dashed var(--no);outline-offset:-3px;font-weight:700}
+/* tarjetas */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel);box-shadow:var(--shadow)}
+.card .num{font-size:12px;font-weight:700;color:var(--brand)}
+.card h4{margin:2px 0 4px;color:var(--ink)}
+.card p{margin:0;font-size:13.8px;color:var(--muted)}
+a.card{text-decoration:none;color:inherit;display:block}
+a.card:hover{border-color:var(--brand)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+/* chuleta */
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin:16px 0}
+.cheat .cc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.cheat .cc h4{margin:0 0 6px}
+.cheat .cc ul{margin:4px 0;padding-left:18px;font-size:14px}
+.cheat .cc li{margin:3px 0}
+/* videos */
+.videos{margin:18px 0}
+.video{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+  margin:8px 0;background:var(--panel)}
+.video .vi{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--no);color:#fff;display:grid;place-items:center;
+  font-size:13px;margin-top:2px}
+.video a{font-weight:600;text-decoration:none}
+.video a:hover{text-decoration:underline}
+.video .meta{font-size:12.5px;color:var(--muted)}
+.video .why{font-size:14px;margin-top:2px}
+/* plan */
+.day{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0;background:var(--panel);box-shadow:var(--shadow)}
+.day h4{margin:0 0 4px;color:var(--ink)}
+.day .when{font-size:12px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.06em}
+/* quiz */
+.qz-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0;padding:12px 14px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel);position:sticky;top:0;z-index:5;box-shadow:var(--shadow)}
+.qz-bar select{font-family:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.qz-score{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.qz{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--panel);box-shadow:var(--shadow)}
+.qz .qh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.qz .qn{font-weight:800;color:var(--muted);font-size:13px}
+.qz .qt{font-weight:600;margin:0 0 8px}
+.qz .opt{display:flex;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:6px 0;
+  background:var(--panel);color:var(--ink);cursor:pointer;font-family:inherit;font-size:15px;line-height:1.45}
+.qz .opt:hover{border-color:var(--accent)}
+.qz .opt .l{font-weight:700;color:var(--muted);flex:0 0 auto}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.ok .l{color:var(--ok)}
+.qz .opt.bad{background:var(--no-soft);border-color:var(--no)}
+.qz .opt.bad .l{color:var(--no)}
+.qz.done .opt{cursor:default}
+.qz .exp{display:none;margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--code);font-size:14.5px}
+.qz.done .exp{display:block}
+.qz .src{font-size:12px;color:var(--muted);margin-top:4px}
+.menuToggle{display:none}
+@media (max-width:900px){
+  .sidebar{position:fixed;z-index:40;left:0;top:0;transform:translateX(-102%);transition:transform .22s;box-shadow:var(--shadow)}
+  .sidebar.open{transform:none}
+  .menuToggle{display:inline-flex;position:fixed;z-index:50;top:12px;left:12px}
+  .content{padding-top:64px}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+  .scrim.on{display:block}
+  .qz-bar{top:52px}
+}
+.backtop{position:fixed;right:18px;bottom:18px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.backtop.on{opacity:1;pointer-events:auto}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:60px;border-top:1px solid var(--line);padding-top:20px;flex-wrap:wrap}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);max-width:48%}
+.pager a small{display:block;color:var(--muted);font-size:12px}
+@media print{
+  .sidebar,.menuToggle,.backtop,.toolbar,.qz-bar,.pager{display:none}
+  details.ex{break-inside:avoid} details.ex:not([open]) .body{display:block}
+  body{font-size:11pt;background:#fff;color:#000}
+}
+/* ---- Certamen 2: piezas nuevas ---- */
+.tl{width:100%;max-width:660px;display:block;margin:14px auto;color:var(--ink);overflow:visible}
+.tl .ax{stroke:currentColor;stroke-width:1.5}
+.tl .tk{stroke:currentColor;stroke-width:1.2}
+.tl text{fill:currentColor;font-size:13px;font-family:inherit}
+.tl text.sm{font-size:11.5px;fill:var(--muted)}
+.tl text.b{font-weight:700}
+.tl .cap{stroke:var(--accent);fill:none;stroke-width:1.8}
+.tl .act{stroke:var(--no);fill:none;stroke-width:1.8}
+.tl .tcap{fill:var(--accent)}
+.tl .tact{fill:var(--no)}
+.tl .bup{fill:var(--ok);opacity:.85}
+.tl .bdn{fill:var(--no);opacity:.85}
+.tl .bex{fill:var(--accent);opacity:.75}
+.tl .gd{stroke:var(--line);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.legend i.up{background:var(--ok)} .legend i.dn{background:var(--no)} .legend i.ex{background:var(--accent)}
+.lado{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:760px){.lado{grid-template-columns:1fr}}
+.lado > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.lado h4{margin:0 0 6px}
+table.fc td:first-child{white-space:nowrap}
+table.fc{min-width:0}
+.big{font-size:18px;font-weight:700}
+.q{font-weight:600}
+.cuenta{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;background:var(--code);border-radius:8px;padding:10px 12px;
+  margin:10px 0;overflow-x:auto;white-space:pre;line-height:1.55}
+/* práctica */
+.datos{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--panel);box-shadow:var(--shadow);margin:14px 0}
+.datos ul{margin:6px 0}
+.part{border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:10px;padding:12px 16px;margin:14px 0;background:var(--panel)}
+.part .pq{margin:0 0 6px}
+.part .pq b.pn{color:var(--ex);margin-right:4px}
+.chk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.chk label{display:inline-flex;gap:6px;align-items:center;font-size:14.5px;flex-wrap:wrap}
+.chk input{font:inherit;font-size:14.5px;width:160px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.chk input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.chk input.bad{border-color:var(--no);background:var(--no-soft)}
+.chk .res{font-size:13.5px;font-weight:600;flex-basis:100%}
+.chk .res:empty{display:none}
+.chk .res.ok{color:var(--ok)} .chk .res.bad{color:var(--no)}
+.hints{margin:6px 0}
+.hints ol{margin:6px 0;padding-left:22px}
+.hints li{margin:5px 0;font-size:14.5px}
+.hints li[hidden]{display:none}
+.hints .btn[disabled]{opacity:.5;cursor:default}
+details.sol{margin:8px 0 2px;border-top:1px dashed var(--line);padding-top:6px}
+details.sol>summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:14px}
+details.sol[open]>summary{margin-bottom:4px}
+.ronda{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;
+  background:var(--ex);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:3px}
+.marcador{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 0;font-size:14px;color:var(--muted)}
+.marcador b{color:var(--ink);font-variant-numeric:tabular-nums}
+.qz .jtxt{font-size:13.5px;color:var(--muted);margin:2px 0 8px}
+.qz .trampa{display:block;margin-top:6px;font-size:13.5px}
+@media (max-width:900px){.layout{align-items:stretch}.content{width:100%}}
+.par{font-size:1.7em;font-weight:300;vertical-align:-.16em;line-height:1}
+.chk label > span{white-space:nowrap}
+/* ---- Certamen 3 de SO ---- */
+[hidden]{display:none!important}
+figure.fig{margin:18px 0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:var(--shadow)}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto}
+figure.fig.chica img{width:100%;max-width:520px}
+figure.fig.media img{width:100%;max-width:760px}
+figure.fig figcaption{font-size:13px;color:#5b6172;margin-top:6px;text-align:center;line-height:1.45}
+pre.code{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:12px 14px;overflow-x:auto;
+  font-size:13.5px;line-height:1.5;font-family:"SF Mono",Menlo,Consolas,monospace;margin:12px 0;white-space:pre}
+.flow .st.sys{border-color:var(--warn)} .flow .st.usr{border-color:var(--brand)}
+.flow .tr{font-size:12px;color:var(--muted);font-style:italic}
+.yasalio{font-size:13px;color:var(--muted);margin:-4px 0 10px}
+table.compacta td,table.compacta th{padding:6px 10px}
+.videos h4{margin:14px 0 4px}
+.video .min{font-size:13px;color:var(--muted);margin-top:2px}
+.check li{list-style:none;margin-left:-20px}
+.check li::before{content:"\2610";margin-right:8px;color:var(--muted)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media (max-width:760px){.dos{grid-template-columns:1fr}}
+.dos > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.dos h4{margin:0 0 6px}
+/* ---- página 3: árboles de procesos y código anotado ---- */
+.arbolwrap{overflow-x:auto;margin:14px 0;padding:4px 0}
+.arbol{display:flex;justify-content:center;min-width:max-content;padding:0 4px}
+.arbol ul{display:flex;justify-content:center;margin:0;padding:16px 0 0;position:relative}
+.arbol>ul{padding-top:0}
+.arbol li{list-style:none;margin:0;padding:16px 3px 0;position:relative;text-align:center}
+.arbol li::before,.arbol li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:16px;border-top:1.5px solid var(--muted)}
+.arbol li::after{right:auto;left:50%;border-left:1.5px solid var(--muted)}
+.arbol li:only-child::before,.arbol li:only-child::after{display:none}
+.arbol li:only-child{padding-top:0}
+.arbol li:first-child::before,.arbol li:last-child::after{border:0 none}
+.arbol li:last-child::before{border-right:1.5px solid var(--muted);border-radius:0 6px 0 0}
+.arbol li:first-child::after{border-radius:6px 0 0 0}
+.arbol ul ul::before{content:"";position:absolute;top:0;left:50%;height:16px;border-left:1.5px solid var(--muted)}
+.arbol .nd{display:inline-block;border:1.5px solid var(--ex);background:var(--panel);border-radius:8px;padding:3px 9px;line-height:1.25;white-space:nowrap}
+.arbol .nd b{display:block;font-size:14px}
+.arbol .nd small{display:block;font-size:11.5px;color:var(--muted)}
+.arbol .nd.p0{border-color:var(--brand);background:var(--brand-soft)}
+pre.code .cm{color:var(--muted)}
+pre.code .aqui{background:var(--brand-soft);color:var(--brand);font-weight:700;border-radius:4px}
+
+
+</style>
+</head>
+<body>
+<button class="btn menuToggle" id="menuToggle" type="button">&#9776; Índice</button>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="brand"><div class="dot">C3</div><div><h1>SO · Certamen 3</h1><small>INF-246 · interfaces y procesos Linux · mié 2 dic</small></div></div>
+<div class="toolbar"><button class="btn" id="themeBtn" type="button">Claro / oscuro</button><button class="btn" id="printBtn" type="button">Imprimir</button><button class="btn" id="openAll" type="button">Abrir ejercicios</button></div>
+<nav id="nav"><div class="grp">Páginas</div>
+<a class="page" href="0-Guia-de-estudio-C3.html"><span class="pn">0</span><span>Guía de estudio</span></a>
+<a class="page" href="1-Interfaces-y-procesos.html"><span class="pn">1</span><span>Interfaces y procesos</span></a>
+<a class="page" href="2-Procesos-Linux.html"><span class="pn">2</span><span>Procesos Linux</span></a>
+<a class="page cur" href="3-Fork-paso-a-paso.html"><span class="pn">3</span><span>fork paso a paso</span></a>
+<a class="page" href="4-Ejercicios-por-pregunta.html"><span class="pn">4</span><span>Ejercicios por pregunta</span></a>
+<a class="page" href="5-Flashcards.html"><span class="pn">5</span><span>Flashcards</span></a>
+<div class="grp">No entra en el C3</div>
+<a class="page" href="6-Gestion-de-discos.html"><span class="pn">6</span><span>Gestión de discos (no entra)</span></a>
+<div class="grp">Cómo funciona fork</div>
+<a class="sec" href="#fk-idea"><span class="nt">La idea: una copia que sigue andando</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#fk-retorno"><span class="nt">El valor de retorno decide quién hace qué</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#fk-memoria"><span class="nt">Qué se copia y qué se comparte</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<div class="grp">Cómo resolver un código</div>
+<a class="sec" href="#fk-metodo"><span class="nt">El método en cinco pasos</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#fk-atajos"><span class="nt">Atajos para los patrones de siempre</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<div class="grp">Casos resueltos</div>
+<a class="sec" href="#caso-seguidos"><span class="nt">Caso 1 · fork seguidos</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#caso-for"><span class="nt">Caso 2 · fork en un for (C2 2014)</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#caso-printf"><span class="nt">Caso 3 · cuántas veces se imprime</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
+<a class="sec" href="#caso-abanico"><span class="nt">Caso 4 · el hijo sale: abanico</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#caso-cadena"><span class="nt">Caso 5 · el padre sale: cadena</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
+<a class="sec" href="#caso-if"><span class="nt">Caso 6 · fork dentro de un if</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#caso-logico"><span class="nt">Caso 7 · fork en una condición</span><span class="pd p1" title="Probabilidad baja"><i class="on"></i><i></i><i></i></span></a>
+<a class="sec" href="#caso-variables"><span class="nt">Caso 8 · el valor de cada variable</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#caso-wait"><span class="nt">Caso 9 · quién imprime primero</span><span class="pd p2" title="Probabilidad media"><i class="on"></i><i class="on"></i><i></i></span></a>
+<a class="sec" href="#caso-exec"><span class="nt">Caso 10 · exec dentro del hijo</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#caso-zombie"><span class="nt">Caso 11 · zombies y huérfanos</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<div class="grp">En el certamen</div>
+<a class="sec" href="#fk-responder"><span class="nt">Cómo escribir la respuesta</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#fk-errores"><span class="nt">Errores típicos con fork</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<div class="grp">Practicar</div>
+<a class="sec" href="#fk-practica"><span class="nt">Práctica: nueve códigos</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+<a class="sec" href="#fk-resumen"><span class="nt">Resumen para el último repaso</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
+</nav></aside>
+<main class="content">
+<header class="pagehead"><div class="kicker">SO · Certamen 3 · Página 3</div><h1>fork paso a paso</h1>
+<p class="lead">Cómo funciona fork() mirando el código, un método de cinco pasos que sirve para cualquier ejercicio y once casos resueltos. Todos los códigos se compilaron y se corrieron en Linux.</p>
+<p>La teoría (el algoritmo de la lámina 11, COW, exec y la terminación) está en la <a href="2-Procesos-Linux.html#lx-fork">página 2</a>; esta página es para <b>leer y resolver códigos</b>. En los C2 de 2014 y 2015, el código con fork venía con dos o tres preguntas: cuántos procesos crea, en qué estado quedan los hijos, qué pasa cuando el padre termina o cuándo falla el fork. Al final hay nueve códigos para practicar con casillas.</p>
+</header>
+
+<section id="fk-idea" data-nav="La idea: una copia que sigue andando" data-grp="Cómo funciona fork" data-p="3">
+<h2>La idea: una copia que sigue andando</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo.</strong> Es la base de todos los ejercicios: si esto queda claro, el resto son aplicaciones.</p>
+<p>Cuando un proceso llama a <code>fork()</code>, el sistema crea un proceso nuevo, el <b>hijo</b>, que es una copia del que llamó, el <b>padre</b>: el mismo programa, una copia de todas sus variables y el mismo punto de ejecución. Desde ese instante hay <b>dos procesos ejecutando el mismo código</b>, cada uno por su cuenta.</p>
+<div class="box formula"><div class="bt">Las tres reglas que explican todos los ejercicios</div>
+<ol>
+<li><b>El hijo no parte desde el principio del main.</b> Parte justo donde quedó el padre: en el retorno del fork. El algoritmo del fork le <b>copia el contexto hardware</b> del padre, incluido el PC (lámina 11). Lo que estaba antes del fork lo ejecutó solo el padre.</li>
+<li><b>fork() se llama una vez y retorna dos veces</b>: en el padre devuelve el <b>PID del hijo</b> (un número mayor que 0) y en el hijo devuelve <b>0</b>. Si falla, devuelve <b>−1</b> en el padre y no hay hijo.</li>
+<li><b>Después del fork, cada uno tiene sus propias variables.</b> Parten con los mismos valores, pero lo que cambie uno el otro no lo ve.</li>
+</ol></div>
+<div class="box ana"><div class="bt">Para imaginarlo: una partida guardada</div>
+<p>Es como guardar la partida de un juego y cargarla en dos consolas a la vez. Las dos parten en el mismo punto, con las mismas vidas y el mismo inventario, y desde ahí cada una juega por su cuenta: lo que pierdas en una no se pierde en la otra. La única diferencia es una nota que deja el fork: en una dice «eres la copia» (0) y en la otra «tu copia es la número 1235» (el PID del hijo).</p></div>
+<h3>El ejemplo más chico</h3>
+<pre class="code">printf("antes\n");
+pid = fork();
+printf("después: pid = %d\n", pid);</pre>
+<p>Así ve cada proceso el código justo después del fork, si el padre tiene PID 1234 y el hijo 1235:</p>
+<div class="dos">
+<div><h4>Padre (PID 1234)</h4>
+<pre class="code">printf("antes\n");     <span class="cm">/* ya lo hizo */</span>
+pid = fork();          <span class="cm">/* pid = 1235 */</span>
+<span class="aqui">printf("después...");</span>  <span class="cm">/* sigue aquí */</span></pre>
+<p>Imprime «antes» y «después: pid = 1235».</p></div>
+<div><h4>Hijo (PID 1235)</h4>
+<pre class="code">printf("antes\n");     <span class="cm">/* aún no existía */</span>
+pid = fork();          <span class="cm">/* pid = 0 */</span>
+<span class="aqui">printf("después...");</span>  <span class="cm">/* sigue aquí */</span></pre>
+<p>Imprime solo «después: pid = 0».</p></div>
+</div>
+<p><b>Resultado:</b> «antes» sale <b>una vez</b> y «después» sale <b>dos veces</b>, una con el PID del hijo y otra con 0. En Linux salió:</p>
+<pre class="code">antes
+después: pid = 406
+después: pid = 0</pre>
+<p>El orden de las dos últimas líneas no está asegurado: lo decide el scheduler (<a href="#caso-wait">caso 9</a>).</p>
+</section>
+
+<section id="fk-retorno" data-nav="El valor de retorno decide quién hace qué" data-p="3">
+<h2>El valor de retorno decide quién hace qué</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo.</strong> Todas las condiciones de los códigos se leen con esta tabla.</p>
+<p>Padre e hijo ejecutan el mismo código, así que la única forma de que hagan cosas distintas es preguntar <b>qué devolvió el fork</b>:</p>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Quién</th><th>fork() devuelve</th><th>Cómo aparece en el código</th></tr></thead><tbody>
+<tr><td><b>Padre</b></td><td>el <b>PID del hijo</b>, mayor que 0</td><td><code>pid &gt; 0</code>, <code>pid != 0</code>, el <code>else</code> de <code>if (pid == 0)</code>, <code>if (fork())</code>, el <code>default:</code> del switch</td></tr>
+<tr><td><b>Hijo</b></td><td><b>0</b></td><td><code>pid == 0</code>, <code>if (fork() == 0)</code>, <code>if (!fork())</code>, el <code>case 0:</code></td></tr>
+<tr><td><b>Error</b> (no hay hijo)</td><td><b>−1</b>, solo en el padre</td><td><code>pid == -1</code>, <code>pid &lt; 0</code>, el <code>case -1:</code></td></tr>
+</tbody></table></div>
+<p>El patrón de la lámina 15, con switch, y el mismo con if, que es como suele venir en los ejercicios:</p>
+<div class="dos">
+<div><h4>Con switch (lámina 15)</h4>
+<pre class="code">pid = fork();
+switch (pid) {
+  case -1: perror("Error fork");
+           exit(1);
+  case 0:  RunChild();   /* hijo */
+           break;
+  default: RunFather();  /* padre */
+           break;
+}</pre></div>
+<div><h4>Con if</h4>
+<pre class="code">pid = fork();
+if (pid == -1) {         /* error */
+  perror("fork");
+  exit(1);
+} else if (pid == 0) {
+  /* solo el HIJO */
+} else {
+  /* solo el PADRE */
+}
+/* aquí siguen los dos */</pre></div>
+</div>
+<div class="box tip"><div class="bt">Por qué devuelve eso y no otra cosa</div>
+<p>El hijo puede averiguar quién es su padre cuando quiera, con <code>getppid()</code>. El padre, en cambio, no tiene otra forma de conocer el PID de su hijo: por eso fork se lo entrega a él. Al hijo le devuelve 0, que nunca es el PID de un proceso creado con fork, y así cada uno sabe cuál es. <code>getpid()</code> devuelve el PID propio en cualquiera de los dos.</p></div>
+<p><b>¿Cuándo devuelve −1?</b> Cuando no se puede crear el proceso: típicamente porque se llegó al <b>límite de procesos</b>, el global o el del usuario (lámina 10). Es lo que preguntaba el C2 2015 (<a href="#caso-zombie">caso 11</a>).</p>
+<div class="box ana"><div class="bt">0 es falso; cualquier otro número, verdadero</div>
+<p>En C, <code>if (fork())</code> significa «si soy el padre» e <code>if (!fork())</code>, «si soy el hijo». Lo mismo vale dentro de <code>&amp;&amp;</code> y <code>||</code>: en el padre el fork vale verdadero y en el hijo, falso (<a href="#caso-logico">caso 7</a>).</p></div>
+</section>
+
+<section id="fk-memoria" data-nav="Qué se copia y qué se comparte" data-p="3">
+<h2>Qué se copia y qué se comparte</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer completo.</strong> Es lo que preguntan cuando el código tiene variables. El bit COW salió en el C2 2014 (2.3) y en el C2 2015 (2.6).</p>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Qué</th><th>Después del fork</th><th>Por qué (algoritmo de la lámina 11)</th></tr></thead><tbody>
+<tr><td>Variables: locales, <b>globales</b> y las pedidas con malloc</td><td><b>Cada uno tiene las suyas</b>, con el valor que tenían en el momento del fork</td><td>Los datos se comparten con <b>COW = 1</b> y se copian cuando alguien escribe; el stack se copia</td></tr>
+<tr><td>Código del programa</td><td>Compartido</td><td>Solo se lee, así que no hace falta copiarlo</td></tr>
+<tr><td>Registros y PC</td><td>Copiados: por eso el hijo sigue en la misma instrucción</td><td>«Copiar el contexto hardware del padre»</td></tr>
+<tr><td>Archivos abiertos, también la pantalla</td><td>Los mismos: los dos escriben en la misma terminal</td><td>La Zona U del hijo es copia de la del padre</td></tr>
+<tr><td>PID</td><td>Distinto: el hijo recibe uno nuevo</td><td>Primer paso del algoritmo</td></tr>
+</tbody></table></div>
+<p>Comprobado con una variable global y una local:</p>
+<pre class="code">int g = 1;                        /* global */
+int main() {
+  int x = 10;                     /* local */
+  int pid = fork();
+  if (pid == 0) {                 /* hijo */
+    g = 2;  x = 20;
+    printf("hijo:  g=%d x=%d\n", g, x);
+    exit(0);
+  }
+  wait(NULL);                     /* el padre espera al hijo */
+  printf("padre: g=%d x=%d\n", g, x);
+}</pre>
+<p>Sale «hijo: g=2 x=20» y después «padre: g=1 x=10». <b>Ni la variable global se comparte</b>: el padre nunca ve los cambios del hijo.</p>
+<div class="box ana"><div class="bt">Qué pasa por dentro: COW</div>
+<p>Después del fork, las páginas de datos de los dos procesos apuntan a los <b>mismos marcos</b>, marcadas con <b>COW = 1</b>. Mientras solo lean, no se copia nada. Cuando el hijo escribe <code>g = 2</code>, la escritura provoca una excepción (un TRAP); el sistema le <b>copia la página</b>, se la deja solo a él y repite la instrucción. Desde ahí cada uno tiene su página.</p>
+<p>Si los dos imprimen la dirección <code>&amp;x</code>, sale <b>la misma</b> (en Linux, 0x7ffded31ff40 en los dos). No es una contradicción: es la misma <b>dirección virtual</b>, pero cada proceso tiene su propia tabla de páginas y, después de la copia, la traduce a un <b>marco distinto</b>. Es la paginación del C2 trabajando.</p></div>
+<p>Lo único que dos procesos comparten de verdad es un <a href="2-Procesos-Linux.html#lx-compartidos">segmento compartido</a> creado a propósito, y eso no aparece en los códigos de fork del profe.</p>
+</section>
+
+<section id="fk-metodo" data-nav="El método en cinco pasos" data-grp="Cómo resolver un código" data-p="3">
+<h2>El método en cinco pasos</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Aprenderlo y usarlo en todos los casos de abajo.</strong> El árbol que sale de aquí es la justificación que pide el «Justificar» del certamen.</p>
+<ol>
+<li><b>Marca el código.</b> Ponle nombre a cada fork (F1, F2…) y encierra lo que saca a un proceso del camino: <code>break</code> (sale del for, pero sigue con lo que viene después), <code>exit</code> o el <code>return</code> del main (termina) y un <code>exec</code> que funciona (deja de ejecutar este programa).</li>
+<li><b>Parte con un solo proceso, P0</b>, y avanza línea por línea. Si hay un for, <b>desenróllalo</b>: escribe las vueltas una debajo de otra, con i = 0, 1, 2…</li>
+<li><b>En cada fork, duplica a todos los que llegan a esa línea.</b> Por cada proceso que pasa por el fork, dibuja un hijo en el árbol y anota con qué nace: en qué fork y en qué vuelta, y el valor de sus variables, que son las de su padre en ese momento. El hijo sigue en la línea siguiente con pid = 0; el padre, con el PID del hijo.</li>
+<li><b>En cada condición, separa.</b> Lo de <code>if (pid == 0)</code> lo hace solo el hijo, y el <code>else</code>, solo el padre. Si alguien hace break, exit o exec, mira hasta dónde sigue.</li>
+<li><b>Cuenta y responde.</b> Procesos en total = nodos del árbol. Procesos <b>creados</b> = total − 1, porque a P0 no lo creó el código. Líneas impresas = cuántos procesos pasan por el printf; si está dentro de un for, se suma vuelta por vuelta.</li>
+</ol>
+<div class="box tip"><div class="bt">Para revisar rápido: la cuenta por línea</div>
+<p>Al lado de cada línea, escribe cuántos procesos la ejecutan. Una línea con fork que ejecutan <b>k</b> procesos deja <b>2k</b> después.</p>
+<pre class="code">fork();              /* F1: la hace 1 proceso  → quedan 2 */
+fork();              /* F2: la hacen 2         → quedan 4 */
+printf("hola\n");    /* la hacen 4             → 4 «hola» */</pre></div>
+<div class="box warn"><div class="bt">¿«Crea» o «en total»?</div>
+<p>«¿Cuántos procesos <b>crea</b> este código?», como lo preguntó el C2 2014, es <b>sin contar a P0</b>. «¿Cuántos procesos hay?» o «en total, contando el original» es <b>con P0</b>. Si la pregunta no es clara, da los dos: «crea 7; con P0 son 8».</p></div>
+</section>
+
+<section id="fk-atajos" data-nav="Atajos para los patrones de siempre" data-p="3">
+<h2>Atajos para los patrones de siempre</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Saberlos, pero siempre con el árbol al lado.</strong> Un if o un break cambian todo: el atajo solo sirve si el código calza exacto.</p>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Patrón</th><th>Resultado</th><th>Por qué</th><th>Caso</th></tr></thead><tbody>
+<tr><td>n fork seguidos, o un for de n vueltas con un fork y nada que saque al hijo</td><td><b>2ⁿ en total</b>, 2ⁿ − 1 creados</td><td>Cada fork lo hacen todos los que existen: se duplica n veces</td><td><a href="#caso-seguidos">1</a> y <a href="#caso-for">2</a></td></tr>
+<tr><td>for de n vueltas en que el <b>hijo</b> hace break o exit</td><td><b>n + 1</b>, en <b>abanico</b></td><td>Solo P0 sigue en el for: crea un hijo por vuelta</td><td><a href="#caso-abanico">4</a></td></tr>
+<tr><td>for de n vueltas en que el <b>padre</b> hace break</td><td><b>n + 1</b>, en <b>cadena</b></td><td>Solo el hijo nuevo sigue: cada uno crea al siguiente</td><td><a href="#caso-cadena">5</a></td></tr>
+<tr><td>printf dentro del for, <b>después</b> del fork, sin salidas</td><td>2 + 4 + … + 2ⁿ líneas (con n = 3, <b>14</b>)</td><td>En la vuelta i imprimen los 2<sup>i+1</sup> que hay después de ese fork</td><td><a href="#caso-printf">3</a></td></tr>
+<tr><td>printf dentro del for, <b>antes</b> del fork, sin salidas</td><td>1 + 2 + … + 2ⁿ⁻¹ líneas (con n = 3, <b>7</b>)</td><td>En la vuelta i imprimen los 2<sup>i</sup> que había antes de ese fork</td><td><a href="#caso-printf">3</a></td></tr>
+<tr><td>sleep, wait o printf en cualquier parte</td><td><b>No cambian la cuenta</b></td><td>Atrasan, esperan o muestran, pero no crean ni terminan procesos</td><td><a href="#caso-for">2</a></td></tr>
+<tr><td>exec que funciona dentro del hijo</td><td>El hijo <b>no sigue</b> el código</td><td>Su programa se reemplazó: para la cuenta es como un exit</td><td><a href="#caso-exec">10</a></td></tr>
+</tbody></table></div>
+<p>Un dato más para dibujar rápido: en un for de n vueltas sin salidas, P0 crea un hijo en cada vuelta (<b>n hijos directos</b>), y el hijo que nace en la vuelta i sigue con las vueltas que quedan, así que crea <b>n − 1 − i</b> hijos directos.</p>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=iM5fqosoFas" target="_blank" rel="noopener">S. Operativos||Árboles de Procesos con Función fork() (Ejemplo 1)</a><div class="meta">Gus IM · 12:09 · español</div><div class="why">Dibuja el árbol de tres fork seguidos y llega a los 8 procesos con la regla de 2 elevado a n (minuto 2:13), como el caso 1. Desde el minuto 6:00 arma una cadena usando el valor que devuelve fork, como el caso 5.</div></div></div><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=pRMlcy5q6wU" target="_blank" rel="noopener">S. Operativos||Árboles de Procesos con Función fork() (Ejemplo 2)</a><div class="meta">Gus IM · 10:17 · español</div><div class="why">Un padre con tres hijos usando un for y un break en el hijo, el abanico del caso 4 (minuto 1:11), comprobado con ps; después combina condiciones con el contador para armar un árbol a gusto.</div></div></div></div>
+</section>
+
+<section id="caso-seguidos" data-nav="Caso 1 · fork seguidos" data-grp="Casos resueltos" data-p="3">
+<h2>Caso 1 · Dos fork seguidos</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer y rehacer en papel.</strong> Es el ladrillo de todos los demás.</p>
+<pre class="code">fork();              /* F1 */
+fork();              /* F2 */
+printf("hola\n");</pre>
+<ol>
+<li><b>F1</b> lo hace solo P0: nace <b>H1</b>. Ahora hay 2 procesos, los dos parados justo antes de F2.</li>
+<li><b>F2</b> lo hacen <b>los dos</b>: P0 crea a <b>H2</b> y H1 crea a <b>H3</b>. Ahora hay 4.</li>
+<li>Los 4 llegan al printf: <b>4 «hola»</b>.</li>
+</ol>
+<div class="arbolwrap"><div class="arbol"><ul><li><span class="nd p0"><b>P0</b> <small>original</small></span><ul>
+<li><span class="nd"><b>H1</b> <small>nace en F1</small></span><ul><li><span class="nd"><b>H3</b> <small>nace en F2</small></span></li></ul></li>
+<li><span class="nd"><b>H2</b> <small>nace en F2</small></span></li>
+</ul></li></ul></div></div>
+<p><b>Comprobado en Linux:</b> 4 «hola»; P0 es padre de dos procesos y H1, de uno. Con 3 fork seguidos son 8 procesos (el E2 de la <a href="4-Ejercicios-por-pregunta.html#p2-fork">página 4</a>); con n, <b>2ⁿ</b>.</p>
+<div class="box tip"><div class="bt">La clave</div><p>Cada fork lo ejecutan <b>todos los procesos que llegan a esa línea</b>, no solo el original. Por eso la cantidad se duplica.</p></div>
+</section>
+
+<section id="caso-for" data-nav="Caso 2 · fork en un for (C2 2014)" data-p="3">
+<h2>Caso 2 · fork dentro de un for: el del C2 2014</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo.</strong> Es el ejercicio del profe; el árbol y la línea de tiempo responden sus dos preguntas.</p>
+<p class="yasalio"><span class="pill c">Salió en C2 2014 · 3.2 y 3.3</span> «¿Cuántos procesos crea este código en total? Justificar.» y «¿En qué estado transitorio se quedan los 3 procesos hijos de P0 cuando P0 se termina?»</p>
+<pre class="code">for (i = 0; i &lt; 3; i++) {
+  pid = fork();
+  if (pid == 0) sleep(15);   /* dormir 15 segundos */
+}</pre>
+<p><b>La clave:</b> el hijo duerme, pero <b>no sale del for</b>. Cuando despierta, sigue con la vuelta siguiente a la que nació, igual que su padre. Desenrollado, el código es:</p>
+<pre class="code">pid = fork();  if (pid == 0) sleep(15);   /* vuelta 0 */
+pid = fork();  if (pid == 0) sleep(15);   /* vuelta 1 */
+pid = fork();  if (pid == 0) sleep(15);   /* vuelta 2 */</pre>
+<p>Son tres fork seguidos con un sleep que solo atrasa: <b>2³ = 8 procesos, 7 creados</b>.</p>
+<div class="arbolwrap"><div class="arbol"><ul><li><span class="nd p0"><b>P0</b> <small>original</small></span><ul>
+<li><span class="nd"><b>H1</b> <small>vuelta 0</small></span><ul>
+<li><span class="nd"><b>H4</b> <small>vuelta 1</small></span><ul><li><span class="nd"><b>H7</b> <small>vuelta 2</small></span></li></ul></li>
+<li><span class="nd"><b>H5</b> <small>vuelta 2</small></span></li></ul></li>
+<li><span class="nd"><b>H2</b> <small>vuelta 1</small></span><ul><li><span class="nd"><b>H6</b> <small>vuelta 2</small></span></li></ul></li>
+<li><span class="nd"><b>H3</b> <small>vuelta 2</small></span></li>
+</ul></li></ul></div></div>
+<h3>La línea de tiempo</h3>
+<p>Seguir el reloj ayuda a ver que el sleep no cambia la cuenta y responde la pregunta 3.3. Ojo con un detalle: cuando un hijo despierta y hace el fork de la vuelta siguiente, en ese fork él es el <b>padre</b> (recibe un PID, no 0), así que no vuelve a dormir y sigue de inmediato.</p>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Momento</th><th>Qué pasa</th><th>Quedan vivos</th></tr></thead><tbody>
+<tr><td>0 s</td><td>P0 no duerme nunca, porque el sleep es solo para el hijo: hace las 3 vueltas seguidas, crea a <b>H1</b> (vuelta 0), <b>H2</b> (vuelta 1) y <b>H3</b> (vuelta 2), y <b>termina</b>.</td><td>H1, H2 y H3, durmiendo</td></tr>
+<tr><td>15 s</td><td>Despiertan H1, H2 y H3. H1 sigue en la vuelta 1 y crea a <b>H4</b>; en la vuelta 2 crea a <b>H5</b>. H2 sigue en la vuelta 2 y crea a <b>H6</b>. H3 ya estaba en la última vuelta. Los tres terminan.</td><td>H4, H5 y H6, durmiendo</td></tr>
+<tr><td>30 s</td><td>Despiertan H4, H5 y H6. H4 sigue en la vuelta 2 y crea a <b>H7</b>. Los tres terminan.</td><td>H7, durmiendo</td></tr>
+<tr><td>45 s</td><td>Despierta H7 y termina.</td><td>ninguno</td></tr>
+</tbody></table></div>
+<p><b>Comprobado en Linux</b> con <code>sleep(1)</code> para no esperar: nacieron 3 procesos en t = 0, 3 en t = 1 y 1 en t = 2, y el último terminó en t = 3. En total, <b>7 nacimientos</b>.</p>
+<div class="box cert"><div class="bt">Cómo responderlo en el certamen</div>
+<p><b>3.2 · ¿Cuántos procesos crea? Justificar.</b> «Crea <b>7 procesos</b>. El sleep solo atrasa a cada hijo: después de dormir, el hijo sigue con el for desde la vuelta siguiente, así que en cada vuelta todos los procesos que existen hacen fork y la cantidad se duplica: 1 → 2 → 4 → 8. Son 2³ = 8 procesos contando a P0, o sea, 7 creados.» Y el árbol.</p>
+<p><b>3.3 · ¿En qué estado transitorio quedan los 3 hijos de P0 cuando P0 termina? ¿Por qué y cómo salen?</b> «P0 no duerme, así que termina enseguida, sin hacer wait. En ese momento sus 3 hijos están en <b>SLEEPING</b> por el sleep(15) y quedan <b>huérfanos</b>: el sistema los pasa a ser hijos de <b>INIT</b>. Cuando cada uno termina, queda en <b>ZOMBIE</b> (ya liberó su memoria, pero su task sigue) hasta que <b>INIT hace wait()</b>; ahí pasa a <b>TERMINATED</b>.» Es la misma respuesta de la <a href="2-Procesos-Linux.html#lx-fin">página 2</a>, que nombra los dos estados para cubrirse.</p></div>
+</section>
+
+<section id="caso-printf" data-nav="Caso 3 · cuántas veces se imprime" data-p="2">
+<h2>Caso 3 · ¿Cuántas veces se imprime? El printf antes o después del fork</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Leer.</strong> El profe preguntó cuántos procesos, no cuántas líneas; pero si el código trae un printf, es la misma cuenta hecha vuelta por vuelta.</p>
+<div class="dos">
+<div><h4>A · printf después del fork</h4>
+<pre class="code">for (i = 0; i &lt; 3; i++) {
+  fork();
+  printf("%d\n", i);
+}</pre></div>
+<div><h4>B · printf antes del fork</h4>
+<pre class="code">for (i = 0; i &lt; 3; i++) {
+  printf("%d\n", i);
+  fork();
+}</pre></div>
+</div>
+<p>Los dos terminan con 8 procesos, pero imprimen distinto. La pregunta es <b>cuántos procesos pasan por el printf en cada vuelta</b>:</p>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Vuelta</th><th>Procesos antes del fork</th><th>Después del fork</th><th>A imprime</th><th>B imprime</th></tr></thead><tbody>
+<tr><td>i = 0</td><td>1</td><td>2</td><td>2 veces «0»</td><td>1 vez «0»</td></tr>
+<tr><td>i = 1</td><td>2</td><td>4</td><td>4 veces «1»</td><td>2 veces «1»</td></tr>
+<tr><td>i = 2</td><td>4</td><td>8</td><td>8 veces «2»</td><td>4 veces «2»</td></tr>
+<tr class="tot"><td>Total</td><td></td><td>8 procesos</td><td>14 líneas</td><td>7 líneas</td></tr>
+</tbody></table></div>
+<p><b>Comprobado en Linux:</b> A imprimió 14 líneas (dos 0, cuatro 1 y ocho 2) y B, 7 (un 0, dos 1 y cuatro 2).</p>
+<div class="box tip"><div class="bt">La clave</div><p>Cuenta <b>cuántos procesos ejecutan esa línea</b>, no cuántos hay al final. Un printf puesto después del for, en cambio, lo ejecutan todos los que lleguen ahí: con 8 procesos, 8 líneas.</p></div>
+</section>
+
+<section id="caso-abanico" data-nav="Caso 4 · el hijo sale: abanico" data-p="3">
+<h2>Caso 4 · El hijo sale del for: abanico</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer y entender la diferencia entre exit y break.</strong> En el C2 2015 los hijos hacían exit apenas nacían.</p>
+<pre class="code">for (i = 0; i &lt; 3; i++) {
+  pid = fork();
+  if (pid == 0) {                       /* solo el hijo */
+    printf("hijo de la vuelta %d\n", i);
+    exit(0);                            /* termina: no vuelve al for */
+  }
+}
+while (wait(NULL) &gt; 0);                 /* el padre espera a los 3 */
+printf("ya terminaron mis 3 hijos\n");</pre>
+<p>Cada hijo imprime y termina apenas nace, así que <b>solo P0 sigue en el for</b> y crea un hijo por vuelta. Árbol en <b>abanico</b>: 4 procesos, 3 creados, todos hijos de P0.</p>
+<div class="arbolwrap"><div class="arbol"><ul><li><span class="nd p0"><b>P0</b> <small>original</small></span><ul>
+<li><span class="nd"><b>H1</b> <small>vuelta 0</small></span></li>
+<li><span class="nd"><b>H2</b> <small>vuelta 1</small></span></li>
+<li><span class="nd"><b>H3</b> <small>vuelta 2</small></span></li>
+</ul></li></ul></div></div>
+<p><b>Comprobado en Linux:</b> «hijo de la vuelta 0», «… 1» y «… 2», los tres con el mismo padre, y al final la línea de P0.</p>
+<h3>¿Y si en vez de exit hace break?</h3>
+<pre class="code">for (i = 0; i &lt; 3; i++) {
+  if (fork() == 0) break;      /* el hijo sale del for... */
+}
+printf("fin, i=%d\n", i);       /* ...pero esta línea la ejecuta igual */</pre>
+<p>El árbol es el mismo abanico, pero <b>break no termina al hijo: solo lo saca del for</b>. Los 3 hijos llegan al printf, y P0 también cuando se acaba el for: <b>4 «fin»</b>. Cada uno con su i: H1 sale con i = 0, H2 con 1, H3 con 2 y P0 con 3, porque termina el for. Comprobado.</p>
+<div class="box tip"><div class="bt">La clave</div><p><b>exit</b> termina el proceso; <b>break</b> solo lo saca del for. Antes de contar, mira qué hay después del for.</p></div>
+</section>
+
+<section id="caso-cadena" data-nav="Caso 5 · el padre sale: cadena" data-p="2">
+<h2>Caso 5 · El padre sale del for: cadena, y el orden que impone wait</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Leer.</strong> Es el abanico al revés; sirve además para entender wait.</p>
+<pre class="code">for (i = 0; i &lt; 3; i++) {
+  pid = fork();
+  if (pid &gt; 0) {         /* solo el padre */
+    wait(NULL);           /* espera a su hijo */
+    break;                /* y sale del for */
+  }
+}
+printf("i=%d\n", i);</pre>
+<p>Ahora el que sale es el <b>padre</b>, y el que sigue en el for es el hijo recién nacido: P0 crea a H1 y sale; H1 sigue en la vuelta 1, crea a H2 y sale; H2 crea a H3 y sale; H3 llega a i = 3 y el for se acaba. Árbol en <b>cadena</b>: 4 procesos.</p>
+<div class="arbolwrap"><div class="arbol"><ul><li><span class="nd p0"><b>P0</b> <small>sale con i = 0</small></span><ul>
+<li><span class="nd"><b>H1</b> <small>sale con i = 1</small></span><ul>
+<li><span class="nd"><b>H2</b> <small>sale con i = 2</small></span><ul>
+<li><span class="nd"><b>H3</b> <small>termina el for, i = 3</small></span></li></ul></li></ul></li>
+</ul></li></ul></div></div>
+<p><b>¿En qué orden se imprime?</b> Cada padre hace wait antes del printf, así que espera a que su hijo termine, y ese hijo espera al suyo. El primero que puede imprimir es el último de la cadena: <b>i=3, i=2, i=1, i=0</b>. Comprobado en Linux, en ese orden.</p>
+</section>
+
+<section id="caso-if" data-nav="Caso 6 · fork dentro de un if" data-p="3">
+<h2>Caso 6 · fork dentro de un if: no todos lo hacen</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer y rehacer en papel.</strong> Los dos códigos del profe (2014 y 2015) usan el valor del fork en una condición; aquí está el error más común.</p>
+<pre class="code">pid = fork();          /* F1 */
+if (pid &gt; 0) {         /* solo el padre */
+  fork();              /* F2 */
+  fork();              /* F3 */
+}
+printf("x\n");</pre>
+<p>Con la cuenta por línea:</p>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Línea</th><th>Quiénes la ejecutan</th><th>Después quedan</th></tr></thead><tbody>
+<tr><td>F1</td><td>P0</td><td>P0 y su hijo H1</td></tr>
+<tr><td>if (pid &gt; 0)</td><td>Entra solo P0; H1 tiene pid = 0 y se lo salta</td><td>P0 adentro; H1 afuera</td></tr>
+<tr><td>F2</td><td>P0</td><td>adentro: P0 y H2</td></tr>
+<tr><td>F3</td><td>P0 y H2: los dos están dentro del if</td><td>adentro: P0, H2, H3 y H4</td></tr>
+<tr><td>printf</td><td>H1 y los 4 de adentro</td><td><b>5 «x»</b></td></tr>
+</tbody></table></div>
+<div class="arbolwrap"><div class="arbol"><ul><li><span class="nd p0"><b>P0</b> <small>original</small></span><ul>
+<li><span class="nd"><b>H1</b> <small>nace en F1</small></span></li>
+<li><span class="nd"><b>H2</b> <small>nace en F2</small></span><ul><li><span class="nd"><b>H4</b> <small>nace en F3</small></span></li></ul></li>
+<li><span class="nd"><b>H3</b> <small>nace en F3</small></span></li>
+</ul></li></ul></div></div>
+<p><b>Comprobado en Linux:</b> 5 «x»; P0 tiene tres hijos y H2, uno.</p>
+<div class="box tip"><div class="bt">La clave</div><p>Con condiciones no sirve 2³ = 8: hay que ver <b>quiénes llegan a cada fork</b>. Y ojo con H2: nació dentro del if, así que también hace F3. Un hijo <b>no vuelve a evaluar el if</b>: sigue en la línea siguiente al fork en que nació, aunque esté adentro.</p></div>
+</section>
+
+<section id="caso-logico" data-nav="Caso 7 · fork en una condición" data-p="1">
+<h2>Caso 7 · fork dentro de una condición con &amp;&amp; o ||</h2>
+<p class="prio"><span class="lv p1">Probabilidad baja</span><strong>Si te sobra tiempo.</strong> No salió en los certámenes del profe, pero es un clásico de internet y entrena la regla del valor de retorno.</p>
+<p>Dos reglas de C:</p>
+<ul>
+<li>En el padre, fork() vale el PID del hijo: <b>verdadero</b>. En el hijo vale 0: <b>falso</b>.</li>
+<li><b>Cortocircuito:</b> en <code>A &amp;&amp; B</code>, si A es falso ya no se evalúa B; en <code>A || B</code>, si A es verdadero ya no se evalúa B. Y <code>&amp;&amp;</code> se evalúa antes que <code>||</code>.</li>
+</ul>
+<div class="dos">
+<div><h4>A · <code>fork() || fork();</code></h4>
+<p>P0: el primer fork le da verdadero, así que el || <b>no evalúa</b> el segundo. H1: el primero le dio 0 (falso), así que <b>sí</b> evalúa el segundo y crea a H2. Resultado: <b>3 procesos en cadena</b>.</p>
+<div class="arbolwrap"><div class="arbol"><ul><li><span class="nd p0"><b>P0</b> <small>original</small></span><ul>
+<li><span class="nd"><b>H1</b> <small>1.er fork</small></span><ul><li><span class="nd"><b>H2</b> <small>2.º fork</small></span></li></ul></li>
+</ul></li></ul></div></div></div>
+<div><h4>B · <code>fork() &amp;&amp; fork();</code></h4>
+<p>P0: el primero le da verdadero, así que <b>sí</b> evalúa el segundo y crea a H2. H1: el primero le dio 0, así que el &amp;&amp; <b>corta</b>. Resultado: <b>3 procesos</b>, los dos hijos de P0.</p>
+<div class="arbolwrap"><div class="arbol"><ul><li><span class="nd p0"><b>P0</b> <small>original</small></span><ul>
+<li><span class="nd"><b>H1</b> <small>1.er fork</small></span></li>
+<li><span class="nd"><b>H2</b> <small>2.º fork</small></span></li>
+</ul></li></ul></div></div></div>
+</div>
+<p>Comprobados los dos en Linux. El que mezcla los dos operadores, <code>fork() &amp;&amp; fork() || fork()</code>, es el E5 de la <a href="4-Ejercicios-por-pregunta.html#p2-fork">página 4</a> (5 procesos), y hay otro en la práctica de abajo (código 9).</p>
+</section>
+
+<section id="caso-variables" data-nav="Caso 8 · el valor de cada variable" data-p="3">
+<h2>Caso 8 · Qué valor tiene cada variable</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer y rehacer en papel.</strong> No salió así en los certámenes anteriores, pero es la forma natural de preguntar COW con un código (COW salió dos veces), y el simulacro de la página 4 trae uno.</p>
+<pre class="code">int x = 5;
+pid = fork();                /* F1 */
+if (pid == 0) x = x * 2;     /* el hijo: 10 */
+else          x = x + 1;     /* el padre: 6 */
+fork();                      /* F2: cada uno se copia con SU x */
+printf("x=%d\n", x);</pre>
+<ol>
+<li>Después de F1, P0 y H1 tienen x = 5, cada uno la suya.</li>
+<li>H1, que recibió pid = 0, hace x = 10; P0 hace x = 6.</li>
+<li>F2 lo hacen los dos: P0 crea a H2, que nace con <b>la x de P0 en ese momento</b>, 6; H1 crea a H3, que nace con 10.</li>
+</ol>
+<div class="arbolwrap"><div class="arbol"><ul><li><span class="nd p0"><b>P0</b> <small>x = 6</small></span><ul>
+<li><span class="nd"><b>H1</b> <small>F1 · x = 10</small></span><ul><li><span class="nd"><b>H3</b> <small>F2 · x = 10</small></span></li></ul></li>
+<li><span class="nd"><b>H2</b> <small>F2 · x = 6</small></span></li>
+</ul></li></ul></div></div>
+<p><b>Se imprime 6, 6, 10 y 10</b>, en cualquier orden. Comprobado en Linux.</p>
+<div class="box tip"><div class="bt">La clave</div><p>Para saber qué valor tiene un proceso, recorre el camino desde P0 hasta él en el árbol, aplicando solo las instrucciones que ejecutó cada uno. Un hijo nace con los valores que tenía <b>su padre en el instante del fork</b>, no con los del principio del programa.</p></div>
+</section>
+
+<section id="caso-wait" data-nav="Caso 9 · quién imprime primero" data-p="2">
+<h2>Caso 9 · ¿Quién imprime primero? wait y el orden</h2>
+<p class="prio"><span class="lv p2">Probabilidad media</span><strong>Leer.</strong> Sirve para justificar el orden de una salida y para entender wait antes de llegar a ZOMBIE.</p>
+<div class="dos">
+<div><h4>A · sin wait antes del printf</h4>
+<pre class="code">pid = fork();
+if (pid == 0) {
+  printf("hijo\n");
+  exit(0);
+}
+printf("padre\n");
+wait(NULL);</pre>
+<p>Puede salir «padre, hijo» o «hijo, padre».</p></div>
+<div><h4>B · con wait antes del printf</h4>
+<pre class="code">pid = fork();
+if (pid == 0) {
+  printf("hijo\n");
+  exit(0);
+}
+wait(NULL);
+printf("padre\n");</pre>
+<p>Siempre sale «hijo, padre».</p></div>
+</div>
+<ul>
+<li><b>Sin wait, el orden no se puede saber.</b> Después del fork los dos quedan listos y el <b>scheduler</b> decide quién corre; con varios núcleos pueden correr al mismo tiempo. En 5 corridas en Linux salió siempre «padre, hijo», pero no está garantizado: en el certamen se responde «depende del scheduler».</li>
+<li><b>Con wait, el padre se duerme</b> (SLEEPING) hasta que el hijo termine. Por eso su printf siempre sale después. Comprobado: 5 de 5.</li>
+<li><code>wait()</code> espera a <b>un</b> hijo, cualquiera, y devuelve su PID, o −1 si ya no le quedan hijos. Para esperar a todos se repite: <code>while (wait(NULL) &gt; 0);</code>.</li>
+<li>Si el hijo ya había terminado cuando el padre llama a wait, el wait vuelve enseguida: el hijo estaba en ZOMBIE esperando justo eso (<a href="#caso-zombie">caso 11</a>).</li>
+</ul>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=Dt9z_ohQWHI" target="_blank" rel="noopener">fork(). Parte II. wait, fork, exit status, múltiples hijos</a><div class="meta">WhileTrueThenDream · 10:45 · español</div><div class="why">wait: el padre espera a sus hijos y recibe su estado de salida; un padre con varios hijos.</div></div></div></div>
+</section>
+
+<section id="caso-exec" data-nav="Caso 10 · exec dentro del hijo" data-p="3">
+<h2>Caso 10 · exec dentro del hijo</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer.</strong> exec salió en el C2 2014 (3.4) como concepto; dentro de un código, cambia la cuenta.</p>
+<pre class="code">for (i = 0; i &lt; 2; i++) {
+  pid = fork();
+  if (pid == 0) {
+    execlp("echo", "echo", "hola", NULL);  /* el hijo pasa a ser el programa echo */
+    printf("falló el exec\n");             /* solo si exec falla */
+    exit(1);
+  }
+}
+while (wait(NULL) &gt; 0);
+printf("fin\n");</pre>
+<ul>
+<li>Cada hijo hace exec: su programa se <b>reemplaza</b> por <code>echo</code>, que imprime «hola» y termina. Como el exec funcionó, <b>no vuelve</b>: nunca llega al printf de abajo ni al for.</li>
+<li>Por eso solo P0 sigue en el for: <b>abanico de 3 procesos</b>, «hola» dos veces y «fin» una vez (P0, después de esperar a los dos). Comprobado en Linux: hola, hola, fin.</li>
+<li>El hijo que hace exec <b>conserva su PID</b>: exec no crea un proceso, cambia el programa del mismo. Comprobado: el PID antes y después del exec fue el mismo.</li>
+</ul>
+<div class="box tip"><div class="bt">Por qué va un exit después del exec</div><p>exec <b>solo retorna si falla</b>, por ejemplo si el programa no existe. Si falla y no hay exit, el hijo sigue ejecutando el código del padre: volvería al for y crearía sus propios hijos. El exit lo evita.</p></div>
+<p>Cómo leer <code>execlp("echo", "echo", "hola", NULL)</code>: el primero es el programa que se busca; después vienen los argumentos que recibe (el primero repite el nombre) y un NULL que cierra la lista. Para el certamen no hace falta saber más.</p>
+</section>
+
+<section id="caso-zombie" data-nav="Caso 11 · zombies y huérfanos" data-p="3">
+<h2>Caso 11 · Sin wait: zombies y huérfanos</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer completo.</strong> Salió en el C2 2014 (3.3) y en el C2 2015 (1.7 y 3.1): después de contar, el profe pregunta en qué estado quedan los procesos.</p>
+<pre class="code">for (i = 0; i &lt; 5; i++)
+  if (fork() == 0) exit(0);  /* cada hijo termina de inmediato */
+sleep(30);                   /* el padre duerme sin hacer wait */</pre>
+<ul>
+<li><b>Mientras el padre duerme:</b> el padre está en <b>SLEEPING</b> y sus 5 hijos, en <b>ZOMBIE</b>. Ya terminaron y se liberó su memoria, pero su <b>task sigue existiendo</b>, con el PID y el código de salida, hasta que el padre los recoja con wait. Comprobado: <code>ps</code> mostró 5 hijos con estado Z.</li>
+<li><b>Si el padre termina sin hacer wait:</b> los zombies pasan a ser hijos de <b>INIT</b>, que hace el wait por ellos; pasan a <b>TERMINATED</b> y se liberan sus estructuras.</li>
+<li><b>Al revés, si el padre termina antes que un hijo vivo:</b> el hijo queda <b>huérfano</b>, sigue corriendo y lo adopta INIT, que hará el wait cuando termine (E11 de la <a href="4-Ejercicios-por-pregunta.html#p2-codigo">página 4</a>).</li>
+</ul>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Lo que está haciendo el proceso</th><th>Estado en el grafo de Linux</th></tr></thead><tbody>
+<tr><td>Recién creado por fork</td><td>READY (lámina 11: «poner al hijo en estado Listo»)</td></tr>
+<tr><td>Ejecutando su código, o esperando su turno</td><td>RUNNING (USER o SYSTEM MODE), o READY</td></tr>
+<tr><td>En un sleep(n), en un wait sin hijos terminados o en una lectura sin datos</td><td>SLEEPING</td></tr>
+<tr><td>Hizo exit y su padre todavía no hace wait</td><td>ZOMBIE</td></tr>
+<tr><td>Su padre, o INIT, ya hizo el wait</td><td>TERMINATED: ya no existe</td></tr>
+</tbody></table></div>
+<h3>El del C2 2015 (3.1)</h3>
+<pre class="code">while (1) {
+  pid = fork();
+  switch (pid) {
+    case -1: printf("Error\n");
+    case 0:  exit(1);
+    default: break;
+  }
+}</pre>
+<ul>
+<li><b>¿Cuándo entra al caso −1?</b> Cuando fork falla porque se llegó al <b>límite de procesos</b>, el global o el del usuario. Se llega porque los hijos hacen exit enseguida, pero el padre nunca hace wait: cada hijo queda <b>ZOMBIE</b> y sigue ocupando su entrada.</li>
+<li><b>¿En qué estado quedan los hijos?</b> En <b>ZOMBIE</b>.</li>
+<li><b>¿Qué pasa cuando el padre termina con exit(1)?</b> En el caso −1 <b>no hay break</b>: después de imprimir «Error», el padre sigue con el case 0 y hace exit(1). Los zombies pasan a ser hijos de <b>INIT</b>, que hace el wait: pasan a TERMINATED.</li>
+</ul>
+<p>Comprobado en Linux con el límite de procesos bajado a propósito: el fork falló en la vuelta 22 y el padre terminó con código 1. El detalle está en la <a href="2-Procesos-Linux.html#ej-cert2">página 2</a>.</p>
+<div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=VwjP-KFuZCM" target="_blank" rel="noopener">fork(). Parte I: Creación de un nuevo proceso, hijos, padres, zombies y huérfanos</a><div class="meta">WhileTrueThenDream · 15:08 · español</div><div class="why">En el minuto 12:05 termina al padre y el hijo queda huérfano, con otro padre; en el 13:43 muestra un zombie con estado Z en ps. Es lo mismo del caso 11.</div></div></div></div>
+</section>
+
+<section id="fk-responder" data-nav="Cómo escribir la respuesta" data-grp="En el certamen" data-p="3">
+<h2>Cómo escribir la respuesta</h2>
+<p class="prio"><span class="lv p3">Probabilidad muy alta</span><strong>Leer y usar de plantilla.</strong> En los C2 de 2014 y 2015, las preguntas sobre el código fueron cuántos procesos crea, en qué estado quedan los hijos, cuándo entra al caso −1 y qué pasa cuando el padre termina. La de las variables va por si la combinan con COW, que también salió.</p>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Si preguntan…</th><th>Responde con…</th></tr></thead><tbody>
+<tr><td>«¿Cuántos procesos crea? Justificar.»</td><td>El <b>número</b>, aclarando si cuentas a P0; la <b>regla</b> en una frase («el hijo sigue el for, así que cada vuelta duplica»), y el <b>árbol</b> con P0, H1… y la vuelta en que nace cada uno.</td></tr>
+<tr><td>«¿Qué imprime cada proceso?» o «¿qué valor tiene x?»</td><td>Una <b>tabla</b> proceso → valor, y la razón: cada uno tiene su propia copia desde el fork (<b>COW</b>).</td></tr>
+<tr><td>«¿En qué estado quedan los hijos?»</td><td>El <b>estado</b> (SLEEPING, ZOMBIE…), <b>por qué</b> están ahí (duermen; terminaron y nadie hizo wait) y <b>cómo salen</b> (wakeup; el wait del padre o de INIT).</td></tr>
+<tr><td>«¿Cuándo entra al caso −1?»</td><td>Cuando <b>fork falla</b> porque se llegó al <b>límite de procesos</b>, el global o el del usuario, y por qué este código llega a ese límite.</td></tr>
+<tr><td>«¿Qué pasa cuando el padre termina?»</td><td>Los hijos vivos quedan <b>huérfanos</b> y los adopta <b>INIT</b>; los zombies también pasan a INIT, que hace el <b>wait</b>, y quedan en TERMINATED.</td></tr>
+</tbody></table></div>
+<div class="box tip"><div class="bt">El árbol vale más que el número</div><p>Dibuja siempre el árbol con nombres (P0, H1, H2…) y, al lado de cada hijo, el fork o la vuelta en que nació. Es la justificación más corta y la que muestra tu razonamiento: si te equivocas en una rama, se ve dónde.</p></div>
+<p>Si piden <b>explicar el funcionamiento de fork()</b> (C2 2014 3.1), lo que va es el algoritmo de la lámina 11, en la <a href="2-Procesos-Linux.html#lx-fork">página 2</a>.</p>
+</section>
+
+<section id="fk-errores" data-nav="Errores típicos con fork" data-p="3">
+<h2>Errores típicos con fork</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Leer antes de la práctica.</strong> Son los que más puntos cuestan en los conteos.</p>
+<div class="tablewrap"><table class="compacta"><thead><tr><th>Lo que se piensa mal</th><th>Lo correcto</th></tr></thead><tbody>
+<tr><td>«El hijo ejecuta el programa desde el principio.»</td><td>Parte en el <b>retorno del fork</b>; lo de antes lo hizo solo el padre.</td></tr>
+<tr><td>«Cada fork crea un proceso.»</td><td>Cada fork crea <b>uno por cada proceso que lo ejecuta</b>.</td></tr>
+<tr><td>«En un for, el hijo empieza el for de nuevo» o «el hijo sale del for».</td><td>Sigue el for <b>desde la vuelta siguiente</b>, con el mismo i que tenía el padre.</td></tr>
+<tr><td>«El sleep cambia la cuenta.»</td><td>Solo <b>atrasa</b>; el wait y el printf tampoco crean ni terminan procesos.</td></tr>
+<tr><td>«El hijo que nace dentro de un if vuelve a evaluar el if.»</td><td>No: sigue en la línea siguiente al fork, <b>dentro</b> del if.</td></tr>
+<tr><td>Responder el total cuando piden los creados, o al revés.</td><td>Creados = total − 1. «¿Cuántos crea?» no cuenta a P0.</td></tr>
+<tr><td>«break termina al hijo.»</td><td>break solo lo <b>saca del for</b>: lo que viene después lo ejecuta igual.</td></tr>
+<tr><td>«Las variables globales se comparten.»</td><td>Cada proceso tiene <b>su copia de todas</b> sus variables (COW).</td></tr>
+<tr><td>«El hijo nace con los valores del principio del programa.»</td><td>Nace con los valores de <b>su padre en el momento del fork</b>.</td></tr>
+<tr><td>«El hijo (o el padre) siempre imprime primero.»</td><td>Sin wait, <b>no se puede saber</b>: depende del scheduler.</td></tr>
+<tr><td>«wait espera a todos los hijos.»</td><td>Espera a <b>uno</b>; para esperar a todos se repite en un while.</td></tr>
+<tr><td>«Lo que sigue al exec se ejecuta después.»</td><td>Solo si el <b>exec falló</b>. Si funciona, no vuelve.</td></tr>
+<tr><td>«exec crea un proceso» o «exec cambia el PID».</td><td>Mismo proceso y <b>mismo PID</b>, con otro programa.</td></tr>
+<tr><td>Confundir ZOMBIE con huérfano.</td><td>Zombie: <b>terminó</b> y espera el wait. Huérfano: <b>vivo</b>, su padre terminó, lo adopta INIT.</td></tr>
+</tbody></table></div>
+<div class="box ana"><div class="bt">Si lo pruebas en tu PC y algo sale dos veces</div><p>Un <code>printf</code> sin <code>\n</code> antes del fork (o con la salida redirigida a un archivo) puede salir <b>dos veces</b>: el texto quedó en el buffer de la biblioteca de C, y el hijo copia también ese buffer. No es materia del ramo: en el certamen, cada printf imprime una vez por cada proceso que lo ejecuta.</p></div>
+</section>
+
+<section id="fk-practica" data-nav="Práctica: nueve códigos" data-grp="Practicar" data-p="3">
+<h2>Práctica: nueve códigos</h2>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Hacer en papel con el método: el árbol primero, el número después.</strong> Escribe el número en la casilla y aprieta «Comprobar» (o Enter); si te equivocas con un error típico, el mensaje te dice cuál fue. Si te trabas, abre <b>una pista</b>, no la solución. Todos se corrieron en Linux.</p>
+
+<div class="part"><p class="pq"><b class="pn">Código 1.</b> ¿Cuántos procesos <b>crea</b> este código, sin contar a P0?</p>
+<pre class="code">for (i = 0; i &lt; 4; i++)
+  fork();</pre>
+<div class="chk"><label><span>Procesos creados:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="15" data-tol="0" data-kind="num" data-errs='[[16,0,"16 es el total contando a P0; la pregunta pide los creados."],[4,0,"Cada vuelta la hacen todos los procesos que existen, no solo P0."],[8,0,"Son 4 vueltas: 2 elevado a 4 = 16 en total, no 2 elevado a 3."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<div class="hints"><button class="btn hint-btn" type="button">Ver pista</button><ol>
+<li hidden>¿Algo saca al hijo del for? Si no, es como 4 fork seguidos.</li>
+<li hidden>Cada vuelta duplica: 1 → 2 → 4 → … Y a P0 no lo creó el código.</li></ol></div>
+<details class="sol"><summary>Ver la solución</summary><p>Nada saca al hijo del for, así que cada vuelta duplica: 2⁴ = 16 en total, <b>15 creados</b>. Comprobado: 16 procesos.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">Código 2.</b> ¿Cuántas «x» se imprimen?</p>
+<pre class="code">fork();                 /* F1 */
+if (fork() == 0)        /* F2 */
+  fork();               /* F3 */
+printf("x\n");</pre>
+<div class="chk"><label><span>Veces:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="6" data-tol="0" data-kind="num" data-errs='[[8,0,"F3 no lo hacen todos: solo los que recibieron 0 en F2, o sea, los hijos de F2."],[4,0,"Te faltan los hijos de F3: los hijos de F2 entran al if y hacen otro fork."],[5,0,"Revisa los dos procesos que llegan a F2 (P0 y H1): cada uno tiene un hijo que entra al if."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<div class="hints"><button class="btn hint-btn" type="button">Ver pista</button><ol>
+<li hidden>Después de F1 hay 2 procesos. ¿Cuántos llegan a F2?</li>
+<li hidden>Los 2 hacen F2 y nacen 2 hijos. Solo esos hijos, que reciben 0, entran al if.</li>
+<li hidden>2 después de F1, 4 después de F2, y 2 más por F3.</li></ol></div>
+<details class="sol"><summary>Ver la solución</summary><p>F1: P0 crea a H1 (2 procesos). F2 lo hacen los dos: P0 crea a H2 y H1 crea a H3 (4 procesos). Solo H2 y H3 recibieron 0, así que solo ellos entran al if: H2 crea a H4 y H3 crea a H5. <b>6 procesos, 6 «x»</b>. Comprobado.</p>
+<div class="arbolwrap"><div class="arbol"><ul><li><span class="nd p0"><b>P0</b> <small>original</small></span><ul>
+<li><span class="nd"><b>H1</b> <small>F1</small></span><ul><li><span class="nd"><b>H3</b> <small>F2</small></span><ul><li><span class="nd"><b>H5</b> <small>F3</small></span></li></ul></li></ul></li>
+<li><span class="nd"><b>H2</b> <small>F2</small></span><ul><li><span class="nd"><b>H4</b> <small>F3</small></span></li></ul></li>
+</ul></li></ul></div></div></details></div>
+
+<div class="part"><p class="pq"><b class="pn">Código 3.</b> ¿Cuántas líneas se imprimen?</p>
+<pre class="code">for (i = 0; i &lt; 3; i++) {
+  printf("%d\n", i);
+  fork();
+}</pre>
+<div class="chk"><label><span>Líneas:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="7" data-tol="0" data-kind="num" data-errs='[[14,0,"Eso sería con el printf después del fork. Aquí, en cada vuelta imprimen los que había ANTES del fork."],[8,0,"8 son los procesos al final, pero en la vuelta 0 imprime uno solo."],[3,0,"En cada vuelta imprimen todos los procesos que existen, no solo P0."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<div class="hints"><button class="btn hint-btn" type="button">Ver pista</button><ol>
+<li hidden>¿Cuántos procesos hay justo antes del fork de la vuelta 0? ¿Y de la vuelta 1?</li>
+<li hidden>1 + 2 + 4.</li></ol></div>
+<details class="sol"><summary>Ver la solución</summary><p>En la vuelta 0 imprime 1 (solo P0), en la vuelta 1 imprimen 2 y en la vuelta 2, 4: <b>7 líneas</b>, un 0, dos 1 y cuatro 2. Es el caso 3 B. Comprobado.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">Código 4.</b> ¿Cuántas veces se imprime «fin»?</p>
+<pre class="code">for (i = 0; i &lt; 3; i++) {
+  if (fork() == 0) break;
+}
+printf("fin\n");</pre>
+<div class="chk"><label><span>Veces:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="4" data-tol="0" data-kind="num" data-errs='[[1,0,"break saca al hijo del for, pero no lo termina: sigue con el printf de después."],[8,0,"Los hijos salen del for apenas nacen: no hacen más fork (abanico)."],[3,0,"El padre también imprime cuando termina el for."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<details class="sol"><summary>Ver la solución</summary><p>Abanico de 4 procesos. Los 3 hijos salen con break y llegan al printf; P0 llega cuando termina el for: <b>4 «fin»</b>. Comprobado.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">Código 5.</b> ¿Cuántos procesos hay en total, contando a P0? Y después: ¿qué imprime cada uno?</p>
+<pre class="code">for (i = 0; i &lt; 4; i++) {
+  if (fork() != 0) break;
+}
+printf("%d\n", i);</pre>
+<div class="chk"><label><span>Procesos en total:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="5" data-tol="0" data-kind="num" data-errs='[[16,0,"El padre sale del for apenas crea a su hijo: solo sigue el hijo (cadena)."],[4,0,"Cuenta también al último hijo, el que termina el for."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<details class="sol"><summary>Ver la solución</summary><p>Ahora sale el padre y sigue el hijo: <b>cadena de 5 procesos</b>, P0 → H1 → H2 → H3 → H4. Cada uno imprime la vuelta en que salió: P0 imprime 0, H1 1, H2 2 y H3 3; H4 termina el for e imprime 4. Sin wait, las líneas pueden salir en cualquier orden. Comprobado.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">Código 6.</b> ¿Cuántas líneas dicen 22?</p>
+<pre class="code">int x = 1;
+pid = fork();
+if (pid == 0) x = x + 10;
+fork();
+x = x * 2;
+printf("%d\n", x);</pre>
+<div class="chk"><label><span>Líneas con 22:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="2" data-tol="0" data-kind="num" data-errs='[[1,0,"El hijo que H1 crea en el segundo fork copia x = 11: también imprime 22."],[4,0,"Cada proceso tiene su propia x: el +10 solo lo hizo H1 (y lo heredó su hijo)."],[0,0,"H1 suma 10 antes del segundo fork: 11 × 2 = 22."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<div class="hints"><button class="btn hint-btn" type="button">Ver pista</button><ol>
+<li hidden>¿Qué x tiene cada uno justo antes del segundo fork?</li>
+<li hidden>P0 tiene 1 y H1 tiene 11; cada uno se copia con su valor.</li></ol></div>
+<details class="sol"><summary>Ver la solución</summary><p>Antes del segundo fork, P0 tiene x = 1 y H1, x = 11. El segundo fork lo hacen los dos: el hijo de P0 nace con 1 y el de H1, con 11. Después todos multiplican por 2: se imprime <b>2, 2, 22 y 22</b>, así que <b>2 líneas</b> dicen 22. Comprobado.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">Código 7.</b> ¿Cuántas veces se imprime «hola»?</p>
+<pre class="code">for (i = 0; i &lt; 3; i++) {
+  pid = fork();
+  if (pid == 0) execlp("echo", "echo", "hola", NULL);
+}
+while (wait(NULL) &gt; 0);
+printf("fin\n");</pre>
+<div class="chk"><label><span>Veces:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="3" data-tol="0" data-kind="num" data-errs='[[7,0,"El hijo que hace exec no vuelve: ya no ejecuta este programa, así que no sigue el for."],[1,0,"Cada vuelta del padre crea un hijo nuevo que hace exec."],[4,0,"«hola» solo lo imprimen los hijos (con echo); el padre imprime «fin»."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<details class="sol"><summary>Ver la solución</summary><p>Solo P0 sigue en el for: es un <b>abanico</b>. Sus 3 hijos se convierten en echo e imprimen «hola»: <b>3 veces</b>. Después P0 espera a los 3 e imprime «fin» una sola vez. Comprobado: hola, hola, hola, fin.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">Código 8.</b> Mientras el padre duerme, ¿cuántos procesos están en estado ZOMBIE?</p>
+<pre class="code">for (i = 0; i &lt; 5; i++)
+  if (fork() == 0) exit(0);
+sleep(30);</pre>
+<div class="chk"><label><span>Zombies:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="5" data-tol="0" data-kind="num" data-errs='[[0,0,"Terminaron, pero su padre no ha hecho wait: siguen en ZOMBIE."],[6,0,"El padre no es zombie: está durmiendo (SLEEPING)."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<details class="sol"><summary>Ver la solución</summary><p>Los 5 hijos hicieron exit, pero el padre no ha hecho wait: los <b>5</b> están en <b>ZOMBIE</b>, y el padre, en SLEEPING. Cuando el padre termine, INIT los adopta y hace el wait. Comprobado con <code>ps</code>: 5 con estado Z.</p></details></div>
+
+<div class="part"><p class="pq"><b class="pn">Código 9.</b> (Opcional, como el caso 7.) ¿Cuántas «x» se imprimen?</p>
+<pre class="code">if (fork() || fork())   /* F1 y F2 */
+  fork();               /* F3 */
+printf("x\n");</pre>
+<div class="chk"><label><span>Veces:</span><input type="text" inputmode="numeric" autocomplete="off" data-ans="5" data-tol="0" data-kind="num" data-errs='[[8,0,"No todos hacen los tres fork: en P0 el || corta, porque para él F1 es verdadero."],[6,0,"Revisa el hijo de F2: para él la condición es 0 || 0, falsa, así que no hace F3."],[4,0,"P0 sí hace F3: para él la condición es verdadera."]]'></label><button class="btn" type="button">Comprobar</button><span class="res"></span></div>
+<div class="hints"><button class="btn hint-btn" type="button">Ver pista</button><ol>
+<li hidden>En el padre, fork() es verdadero; en el hijo vale 0, falso.</li>
+<li hidden>En A || B, si A es verdadero, B no se evalúa.</li>
+<li hidden>Sigue por separado a P0, al hijo de F1 y al hijo de F2.</li></ol></div>
+<details class="sol"><summary>Ver la solución</summary><p>P0: F1 es verdadero, el || corta y la condición es verdadera: hace F3 y crea a H2. H1, el hijo de F1: F1 le dio 0, así que evalúa F2 y crea a H3; para H1, F2 es verdadero, así que hace F3 y crea a H4. H3, el hijo de F2: 0 || 0 es falso, no hace F3. H2 y H4 nacen en F3 y no hacen nada más. <b>5 procesos, 5 «x»</b>. Comprobado.</p>
+<div class="arbolwrap"><div class="arbol"><ul><li><span class="nd p0"><b>P0</b> <small>original</small></span><ul>
+<li><span class="nd"><b>H1</b> <small>F1</small></span><ul><li><span class="nd"><b>H3</b> <small>F2</small></span></li><li><span class="nd"><b>H4</b> <small>F3</small></span></li></ul></li>
+<li><span class="nd"><b>H2</b> <small>F3</small></span></li>
+</ul></li></ul></div></div></details></div>
+
+<p><b>¿Terminaste?</b> Sigue con los E1 a E11 de la <a href="4-Ejercicios-por-pregunta.html#p2-fork">página 4</a> y, en la noche, con el <a href="4-Ejercicios-por-pregunta.html#simulacro">simulacro</a>, que trae un código con fork y una variable.</p>
+</section>
+
+<section id="fk-resumen" data-nav="Resumen para el último repaso" data-p="3">
+<h2>Resumen para el último repaso</h2>
+<p class="prio"><span class="lv p3">Para mañana en la mañana</span><strong>Leer en voz alta.</strong></p>
+<div class="box formula"><div class="bt">fork en once frases</div>
+<ol>
+<li>El hijo es una copia del padre y parte en el <b>retorno del fork</b>, no al inicio del main.</li>
+<li>fork devuelve el <b>PID del hijo al padre</b>, <b>0 al hijo</b> y <b>−1</b> si falla (límite de procesos).</li>
+<li>Cada fork lo hacen <b>todos los procesos que llegan a esa línea</b>.</li>
+<li>n fork seguidos, o un for de n vueltas sin salidas: <b>2ⁿ en total, 2ⁿ − 1 creados</b>.</li>
+<li>En un for, el hijo <b>sigue desde la vuelta siguiente</b>; el sleep solo atrasa.</li>
+<li>Hijo con break o exit: <b>abanico</b>. Padre con break: <b>cadena</b>. En los dos, n + 1 procesos. break no termina: lo que viene después del for se ejecuta igual.</li>
+<li>Un printf sale <b>una vez por cada proceso que lo ejecuta</b>: que esté antes o después del fork cambia la cuenta.</li>
+<li>Cada uno tiene <b>su copia de las variables</b>, también las globales, desde el fork: COW.</li>
+<li>Sin wait, el orden de la salida <b>no se sabe</b>. wait duerme al padre hasta que termine <b>un</b> hijo.</li>
+<li>exec: <b>mismo PID</b>, otro programa; <b>no vuelve</b> salvo error, y no crea procesos.</li>
+<li>Hijo que termina sin el wait de su padre: <b>ZOMBIE</b>. Padre que termina antes: el hijo es <b>huérfano</b> y lo adopta <b>INIT</b>, que hace el wait.</li>
+</ol></div>
+</section>
+
+<nav class="pager"><a href="2-Procesos-Linux.html"><small>Anterior</small>Procesos Linux</a><a href="4-Ejercicios-por-pregunta.html" style="text-align:right"><small>Siguiente</small>Ejercicios por pregunta</a></nav>
+</main>
+</div>
+<button class="btn backtop" id="backtop" type="button">↑ Arriba</button>
+<script>
+(function(){
+  var root=document.documentElement;
+  function setTheme(t){ if(t){root.setAttribute('data-theme',t);} try{localStorage.setItem('so-c3-theme',t||'');}catch(e){} }
+  try{var st=localStorage.getItem('so-c3-theme'); if(st) root.setAttribute('data-theme',st);}catch(e){}
+  var tb=document.getElementById('themeBtn');
+  if(tb) tb.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+    setTheme(cur==='dark'?'light':'dark');
+  });
+  var pb=document.getElementById('printBtn'); if(pb) pb.addEventListener('click',function(){
+    document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','');}); window.print();});
+  var ob=document.getElementById('openAll'); if(ob) ob.addEventListener('click',function(){
+    var ds=document.querySelectorAll('details.ex'); var anyClosed=[].some.call(ds,function(d){return !d.open;});
+    ds.forEach(function(d){d.open=anyClosed;}); ob.textContent=anyClosed?'Cerrar ejercicios':'Abrir ejercicios';});
+  var sb=document.getElementById('sidebar'), sc=document.getElementById('scrim'), mt=document.getElementById('menuToggle');
+  function closeM(){sb.classList.remove('open');sc.classList.remove('on');}
+  if(mt) mt.addEventListener('click',function(){sb.classList.toggle('open');sc.classList.toggle('on');});
+  if(sc) sc.addEventListener('click',closeM);
+  var bt=document.getElementById('backtop');
+  if(bt) bt.addEventListener('click',function(){window.scrollTo({top:0});});
+
+  var links=[].slice.call(document.querySelectorAll('#nav a.sec'));
+  links.forEach(function(a){a.addEventListener('click',function(){ if(window.innerWidth<=900) closeM(); });});
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  var ticking=false;
+  function sync(){
+    ticking=false;
+    if(bt) bt.classList.toggle('on',window.scrollY>900);
+    var y=window.scrollY+120, idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top+window.scrollY<=y) idx=i;
+    }
+    if((window.innerHeight+window.scrollY)>=document.body.scrollHeight-4) idx=targets.length-1;
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+    var act=links[idx];
+    if(act && sb && window.innerWidth>900){
+      var top=act.offsetTop, h=act.offsetHeight;
+      if(top<sb.scrollTop+60 || top+h>sb.scrollTop+sb.clientHeight-60){ sb.scrollTop=top-sb.clientHeight/2; }
+    }
+  }
+  window.addEventListener('scroll',function(){ if(!ticking){ticking=true;requestAnimationFrame(sync);} },{passive:true});
+  window.addEventListener('load',sync);
+  sync();
+
+  /* Pistas de a una */
+  document.querySelectorAll('.hints').forEach(function(h){
+    var btn=h.querySelector('.hint-btn'), items=[].slice.call(h.querySelectorAll('li')), n=0;
+    if(!btn) return;
+    function lab(){ btn.textContent = n<items.length ? ('Ver pista '+(n+1)+' de '+items.length) : 'No hay más pistas'; btn.disabled = n>=items.length; }
+    lab();
+    btn.addEventListener('click',function(){ if(n<items.length){ items[n].hidden=false; n++; lab(); } });
+  });
+
+  /* Comprobar resultados */
+  function candidatos(txt){
+    var s=String(txt).trim().replace(/[\s$%]/g,'').replace(/−/g,'-');
+    if(!s) return [];
+    var out=[], a=s.replace(/\./g,'').replace(',','.'), b=s.replace(/,/g,'');
+    [a,b].forEach(function(x){ if(/^-?\d*\.?\d+$/.test(x)){ var v=parseFloat(x); if(!isNaN(v)) out.push(v); } });
+    return out;
+  }
+  function fmt(v,kind){
+    if(kind==='pct') return v.toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:4})+' %';
+    if(kind==='num') return v.toLocaleString('es-CL',{maximumFractionDigits:4});
+    return '$'+Math.round(v).toLocaleString('es-CL');
+  }
+  document.querySelectorAll('.chk').forEach(function(c){
+    var inp=c.querySelector('input,select'), btn=c.querySelector('button'), res=c.querySelector('.res');
+    if(!inp||!btn||!res) return;
+    if(inp.tagName==='SELECT'){
+      btn.addEventListener('click',function(){
+        inp.classList.remove('ok','bad'); res.classList.remove('ok','bad');
+        if(!inp.value){ res.textContent=''; return; }
+        var ok=inp.value===inp.getAttribute('data-ans');
+        inp.classList.add(ok?'ok':'bad'); res.classList.add(ok?'ok':'bad');
+        res.textContent=ok?'Correcto.':('No es. '+(inp.getAttribute('data-msg')||'Revisa la pista.'));
+      });
+      return;
+    }
+    var ans=parseFloat(inp.getAttribute('data-ans')), tol=parseFloat(inp.getAttribute('data-tol')||'0');
+    var kind=inp.getAttribute('data-kind')||'money', errs=[];
+    try{ errs=JSON.parse(inp.getAttribute('data-errs')||'[]'); }catch(e){ errs=[]; }
+    function cerca(v,x,t){ return Math.abs(v-x)<=t; }
+    function revisar(){
+      var cs=candidatos(inp.value);
+      inp.classList.remove('ok','bad'); res.classList.remove('ok','bad');
+      if(!cs.length){ res.textContent=''; return; }
+      var prueba=[];
+      cs.forEach(function(v){ prueba.push(v); if(kind==='pct') prueba.push(v*100); });
+      var bien=prueba.some(function(v){ return cerca(v,ans,tol); });
+      if(bien){
+        inp.classList.add('ok'); res.classList.add('ok');
+        res.textContent='Correcto. La pauta da '+fmt(ans,kind)+'.';
+        return;
+      }
+      inp.classList.add('bad'); res.classList.add('bad');
+      var msg=null;
+      errs.forEach(function(e){ if(msg) return; if(prueba.some(function(v){ return cerca(v,e[0],e[1]); })) msg=e[2]; });
+      res.textContent = msg ? ('No es. '+msg) : ('No coincide. '+(inp.getAttribute('data-msg')||'Revisa el procedimiento con las pistas.'));
+    }
+    btn.addEventListener('click',revisar);
+    inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); revisar(); } });
+  });
+
+  /* Banco de verdadero o falso */
+  if(window.VFBANK){
+    var TAGS=window.VFTAGS||{}, KEY='imafi-c2vf-wrong';
+    var loadW=function(){ try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return {};} };
+    var saveW=function(w){ try{localStorage.setItem(KEY,JSON.stringify(w));}catch(e){} };
+    var shuffle=function(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; };
+    document.querySelectorAll('.vfquiz').forEach(function(box){
+      var BANK=window.VFBANK, stt={ok:0,done:0,total:0}, current=BANK.slice();
+      var bar='<div class="qz-bar"><select class="qz-tag"><option value="all">Todos los temas ('+BANK.length+')</option>';
+      Object.keys(TAGS).forEach(function(k){ var c=BANK.filter(function(q){return q.t===k;}).length; if(c) bar+='<option value="'+k+'">'+TAGS[k]+' ('+c+')</option>'; });
+      var nAy=BANK.filter(function(q){return q.ay;}).length;
+      bar+='</select><select class="qz-src"><option value="all">Todas las fuentes</option><option value="ay">Solo las de las ayudantías ('+nAy+')</option><option value="new">Solo las nuevas ('+(BANK.length-nAy)+')</option></select>'+
+        '<button class="btn primary qz-sim">Simulacro: 10 al azar</button><button class="btn qz-wrong">Solo las que fallé</button>'+
+        '<button class="btn qz-show">Ver todas las respuestas</button><button class="btn qz-re">Reiniciar</button><span class="qz-score"></span></div><div class="qz-list"></div>';
+      box.innerHTML=bar;
+      function upd(){ box.querySelector('.qz-score').textContent=stt.ok+' / '+stt.done+' correctas · '+stt.total+' afirmaciones'; }
+      function reveal(d,q){ d.classList.add('done'); d.querySelectorAll('.opt')[q.a?0:1].classList.add('ok'); }
+      function render(list, mostrar){
+        var cont=box.querySelector('.qz-list'); cont.innerHTML=''; stt.ok=0; stt.done=0; stt.total=list.length; upd();
+        list.forEach(function(q,i){
+          var d=document.createElement('div'); d.className='qz'; d.setAttribute('data-id',q.id);
+          d.innerHTML='<div class="qh"><span class="qn">'+(i+1)+'.</span><span class="pill a">'+(TAGS[q.t]||q.t)+'</span>'+(q.ay?'<span class="pill c">Ayudantía</span>':'')+'</div><p class="qt">'+q.q+'</p>'+
+            '<p class="jtxt">Antes de elegir, di (o escribe) tu justificación.</p>'+
+            '<button class="opt" data-v="1"><span class="l">V</span><span>Verdadero</span></button><button class="opt" data-v="0"><span class="l">F</span><span>Falso</span></button>'+
+            '<div class="exp"><b>'+(q.a?'Verdadero.':'Falso.')+'</b> '+q.j+(q.tr?'<span class="trampa"><b>La trampa:</b> '+q.tr+'</span>':'')+'<div class="src">Fuente: '+q.src+'</div></div>';
+          d.querySelectorAll('.opt').forEach(function(b){ b.addEventListener('click',function(){
+            if(d.classList.contains('done')) return;
+            var v=b.getAttribute('data-v')==='1'; reveal(d,q); var w=loadW();
+            if(v!==q.a){ b.classList.add('bad'); w[q.id]=1; } else { stt.ok++; delete w[q.id]; }
+            saveW(w); stt.done++; upd(); });});
+          if(mostrar) reveal(d,q);
+          cont.appendChild(d);
+        });
+      }
+      var sel=box.querySelector('.qz-tag'), src=box.querySelector('.qz-src');
+      function pool(){ return BANK.filter(function(q){
+        return (sel.value==='all'||q.t===sel.value) && (src.value==='all'||(src.value==='ay')===!!q.ay); }); }
+      render(current,false);
+      sel.addEventListener('change',function(){ current=pool(); render(current,false); });
+      src.addEventListener('change',function(){ current=pool(); render(current,false); });
+      box.querySelector('.qz-re').addEventListener('click',function(){ render(current,false); });
+      box.querySelector('.qz-show').addEventListener('click',function(){ render(current,true); });
+      box.querySelector('.qz-sim').addEventListener('click',function(){ current=shuffle(pool()).slice(0,10); render(current,false); box.scrollIntoView(); });
+      box.querySelector('.qz-wrong').addEventListener('click',function(){ var w=loadW(); var l=BANK.filter(function(q){return w[q.id];});
+        if(!l.length){ alert('No tienes afirmaciones falladas guardadas (o tu navegador no guarda datos locales).'); return; } current=l; render(current,false); });
+    });
+  }
+})();
+
+</script>
+</body>
+</html>

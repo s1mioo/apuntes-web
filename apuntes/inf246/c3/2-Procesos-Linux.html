@@ -367,6 +367,26 @@ table.compacta td,table.compacta th{padding:6px 10px}
 @media (max-width:760px){.dos{grid-template-columns:1fr}}
 .dos > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
 .dos h4{margin:0 0 6px}
+/* ---- página 3: árboles de procesos y código anotado ---- */
+.arbolwrap{overflow-x:auto;margin:14px 0;padding:4px 0}
+.arbol{display:flex;justify-content:center;min-width:max-content;padding:0 4px}
+.arbol ul{display:flex;justify-content:center;margin:0;padding:16px 0 0;position:relative}
+.arbol>ul{padding-top:0}
+.arbol li{list-style:none;margin:0;padding:16px 3px 0;position:relative;text-align:center}
+.arbol li::before,.arbol li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:16px;border-top:1.5px solid var(--muted)}
+.arbol li::after{right:auto;left:50%;border-left:1.5px solid var(--muted)}
+.arbol li:only-child::before,.arbol li:only-child::after{display:none}
+.arbol li:only-child{padding-top:0}
+.arbol li:first-child::before,.arbol li:last-child::after{border:0 none}
+.arbol li:last-child::before{border-right:1.5px solid var(--muted);border-radius:0 6px 0 0}
+.arbol li:first-child::after{border-radius:6px 0 0 0}
+.arbol ul ul::before{content:"";position:absolute;top:0;left:50%;height:16px;border-left:1.5px solid var(--muted)}
+.arbol .nd{display:inline-block;border:1.5px solid var(--ex);background:var(--panel);border-radius:8px;padding:3px 9px;line-height:1.25;white-space:nowrap}
+.arbol .nd b{display:block;font-size:14px}
+.arbol .nd small{display:block;font-size:11.5px;color:var(--muted)}
+.arbol .nd.p0{border-color:var(--brand);background:var(--brand-soft)}
+pre.code .cm{color:var(--muted)}
+pre.code .aqui{background:var(--brand-soft);color:var(--brand);font-weight:700;border-radius:4px}
 
 
 </style>
@@ -382,10 +402,11 @@ table.compacta td,table.compacta th{padding:6px 10px}
 <a class="page" href="0-Guia-de-estudio-C3.html"><span class="pn">0</span><span>Guía de estudio</span></a>
 <a class="page" href="1-Interfaces-y-procesos.html"><span class="pn">1</span><span>Interfaces y procesos</span></a>
 <a class="page cur" href="2-Procesos-Linux.html"><span class="pn">2</span><span>Procesos Linux</span></a>
+<a class="page" href="3-Fork-paso-a-paso.html"><span class="pn">3</span><span>fork paso a paso</span></a>
 <a class="page" href="4-Ejercicios-por-pregunta.html"><span class="pn">4</span><span>Ejercicios por pregunta</span></a>
 <a class="page" href="5-Flashcards.html"><span class="pn">5</span><span>Flashcards</span></a>
 <div class="grp">No entra en el C3</div>
-<a class="page" href="3-Gestion-de-discos.html"><span class="pn">3</span><span>Gestión de discos (no entra)</span></a>
+<a class="page" href="6-Gestion-de-discos.html"><span class="pn">6</span><span>Gestión de discos (no entra)</span></a>
 <div class="grp">Estructura</div>
 <a class="sec" href="#lx-estructura"><span class="nt">Estructura de un proceso</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
 <a class="sec" href="#lx-task"><span class="nt">La estructura task</span><span class="pd p3" title="Probabilidad alta o muy alta"><i class="on"></i><i class="on"></i><i class="on"></i></span></a>
@@ -575,14 +596,14 @@ switch (pid) {
 <p><b>Cuando uno de los dos escribe</b> en una página compartida, el sistema <b>hace una copia de esa página</b>, que desde ese momento es distinta para los dos procesos (lámina 14). En la figura, el proceso 2 escribe en la página 2: aparece la «Page K», que es solo suya.</p>
 <figure class="fig media"><img src="img/lx-cow.png" alt="Antes y después de escribir en la página 2: el Data Segment 2 pasa a apuntar a una copia, Page K"><figcaption>Lámina 14, COPY ON WRITE.</figcaption></figure>
 <div class="box ana"><div class="bt">Por qué conviene</div>
-<p>Copiar todo el segmento de datos en cada fork sería caro y muchas veces inútil: lo típico es que el hijo haga <code>exec()</code> enseguida y tire todo. Con COW el fork es rápido y solo se copian las páginas que de verdad alguien modifica. Por eso, en el código, <b>cada proceso ve su propia variable</b> después del fork: si el hijo cambia <code>x</code>, el padre no lo ve (ejercicio 7 de la <a href="4-Ejercicios-por-pregunta.html#p2-codigo">página 4</a>).</p></div>
+<p>Copiar todo el segmento de datos en cada fork sería caro y muchas veces inútil: lo típico es que el hijo haga <code>exec()</code> enseguida y tire todo. Con COW el fork es rápido y solo se copian las páginas que de verdad alguien modifica. Por eso, en el código, <b>cada proceso ve su propia variable</b> después del fork: si el hijo cambia <code>x</code>, el padre no lo ve (el <a href="3-Fork-paso-a-paso.html#caso-variables">caso 8 de la página 3</a> y el E8 de la <a href="4-Ejercicios-por-pregunta.html#p2-codigo">página 4</a>).</p></div>
 <p><b>Cómo lo nota el sistema:</b> al escribir en una página con COW = 1, la MMU genera una excepción (un TRAP); el sistema copia la página, la deja solo para el proceso que escribió (sin COW) y repite la instrucción. Es otra vez el caso de «la misma instrucción se ejecuta de nuevo». (En la tabla de la lámina 12 las páginas tienen W = 1: lo que manda es el bit COW.)</p>
 <div class="videos"><h4>Videos para esta parte</h4><div class="video"><div class="vi">▶</div><div><a href="https://www.youtube.com/watch?v=Iwfe5d-DlVU" target="_blank" rel="noopener">Using COW in Unix processes and database B-trees (Copy-on-write)</a><div class="meta">Ben Dicken · 10:27 · inglés, con doblaje automático al español</div><div class="why">Los primeros 2 minutos: cómo el fork comparte las páginas y solo copia la que alguien escribe. El resto es de bases de datos, no hace falta.</div></div></div></div>
 </section>
 
 <section id="lx-contar" data-nav="Contar procesos con fork" data-p="3">
 <h2>Contar los procesos de un código con fork</h2>
-<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Practicar con los ejercicios de la página 4.</strong> C2 2014 3.2 («¿Cuántos procesos crea este código en total? Justificar») y C2 2015 3.1.</p>
+<p class="prio"><span class="lv p3">Probabilidad alta</span><strong>Aquí va lo justo; el paso a paso, con once casos y una práctica, está en la <a href="3-Fork-paso-a-paso.html">página 3</a>.</strong> C2 2014 3.2 («¿Cuántos procesos crea este código en total? Justificar») y C2 2015 3.1.</p>
 <p>El método que nunca falla: <b>dibujar el árbol</b> y, para cada proceso, anotar <b>en qué línea va</b> y <b>el valor de i</b> (si hay un for). Las reglas:</p>
 <ol>
 <li>Después de un <code>fork()</code> hay <b>dos procesos en la misma línea</b>, con las mismas variables (copias) y el mismo valor de i. El hijo ve <code>pid == 0</code>; el padre, el PID del hijo.</li>
@@ -690,7 +711,7 @@ switch (pid) {
 <p>Marca las páginas compartidas entre padre e hijo después de un fork (segmento de datos). Cuando uno escribe en una de esas páginas, el sistema hace una copia para que cada proceso tenga la suya. Sirve para que el fork sea rápido y solo se copie lo que de verdad se modifica.</p></div></details>
 </section>
 
-<nav class="pager"><a href="1-Interfaces-y-procesos.html"><small>Anterior</small>Interfaces y procesos</a><a href="4-Ejercicios-por-pregunta.html" style="text-align:right"><small>Siguiente</small>Ejercicios por pregunta</a></nav>
+<nav class="pager"><a href="1-Interfaces-y-procesos.html"><small>Anterior</small>Interfaces y procesos</a><a href="3-Fork-paso-a-paso.html" style="text-align:right"><small>Siguiente</small>fork paso a paso</a></nav>
 </main>
 </div>
 <button class="btn backtop" id="backtop" type="button">↑ Arriba</button>
